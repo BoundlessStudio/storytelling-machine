@@ -252,3 +252,44 @@ test('empty guide endpoints report the reset without a model request', async () 
     assert.equal(requests, 0);
   } finally { globalThis.fetch = original; }
 });
+
+test('desk textures use the same approved R2 image through a same-origin route', async () => {
+  const key = 'story-covers/example.' + 'a'.repeat(64) + '.png';
+  const url = 'https://stories.example/api/' + key;
+  const env: Env = {
+    ASSETS: { fetch: async () => { throw new Error('Unexpected static asset read'); } },
+    GUIDE_LIMIT: { limit: async () => ({ success: true }) },
+    OPENROUTER_API_KEY: '',
+  };
+  const original = globalThis.fetch;
+  const reads: string[] = [];
+  globalThis.fetch = async (input, options) => {
+    assert.equal(String(input), 'https://art.rgbknights.com/' + key);
+    assert.equal(options?.redirect, 'manual');
+    const headers = new Headers(options?.headers);
+    assert.equal(headers.get('Cookie'), null);
+    reads.push(options?.method ?? 'GET');
+    if (headers.get('If-None-Match') === '"approved"') return new Response(null, { status: 304 });
+    return new Response(options?.method === 'HEAD' ? null : 'cover', {
+      headers: { 'Content-Type': 'image/png', ETag: '"approved"' },
+    });
+  };
+  try {
+    const cover = await worker.fetch(new Request(url, { headers: { Cookie: 'library=1' } }), env);
+    assert.equal(cover.status, 200);
+    assert.equal(cover.headers.get('Content-Type'), 'image/png');
+    assert.equal(cover.headers.get('ETag'), '"approved"');
+    assert.equal(await cover.text(), 'cover');
+    const head = await worker.fetch(new Request(url, { method: 'HEAD' }), env);
+    assert.equal(head.status, 200);
+    assert.equal(await head.text(), '');
+    const unchanged = await worker.fetch(new Request(url, { headers: { 'If-None-Match': '"approved"' } }), env);
+    assert.equal(unchanged.status, 304);
+    assert.equal((await worker.fetch(new Request(url, { method: 'PUT' }), env)).status, 405);
+    const invalid = await worker.fetch(new Request('https://stories.example/api/story-covers/example.png'), env);
+    assert.equal(invalid.status, 404);
+    assert.deepEqual(reads, ['GET', 'HEAD', 'GET']);
+  } finally {
+    globalThis.fetch = original;
+  }
+});

@@ -33,6 +33,32 @@ async function getCatalog(env: Env): Promise<GuideStory[]> {
   return stories;
 }
 
+async function serveCover(request: Request, path: string): Promise<Response> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+  }
+  const headers = new Headers({ Accept: 'image/png' });
+  const etag = request.headers.get('If-None-Match');
+  if (etag) headers.set('If-None-Match', etag);
+  const origin = new URL(path, 'https://art.rgbknights.com');
+  const upstream = await fetch(origin, { method: request.method, headers, redirect: 'manual' })
+    .catch(() => null);
+  if (upstream?.status === 404) return new Response(null, { status: 404 });
+  const contentType = upstream?.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+  if (!upstream || (upstream.status !== 304 && (upstream.status !== 200 || contentType !== 'image/png'))) {
+    await upstream?.body?.cancel();
+    return new Response(null, { status: 502 });
+  }
+  const outgoing = new Headers({
+    'Content-Type': 'image/png',
+    'Cache-Control': 'public, max-age=31536000, immutable',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  const publicEtag = upstream.headers.get('ETag');
+  if (publicEtag) outgoing.set('ETag', publicEtag);
+  return new Response(upstream.body, { status: upstream.status, headers: outgoing });
+}
+
 async function readPayload(request: Request): Promise<{ rating: unknown; turns: unknown }> {
   if (!request.headers.get('content-type')?.startsWith('application/json')) throw new Error('Send JSON');
   const raw = await request.text();
@@ -84,6 +110,12 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/' && (url.searchParams.has('q') || url.searchParams.has('rating'))) {
       return Response.redirect(new URL(`/library/${url.search}`, url.origin), 302);
+    }
+    if (url.pathname.startsWith('/api/story-covers/')) {
+      if (!/^\/api\/story-covers\/[a-z0-9]+(?:-[a-z0-9]+)*\.[0-9a-f]{64}\.png$/.test(url.pathname)) {
+        return new Response(null, { status: 404 });
+      }
+      return serveCover(request, url.pathname.slice('/api'.length));
     }
     if (url.pathname.startsWith('/api/media/')) return new Response(null, { status: 404 });
     if (!url.pathname.startsWith('/api/guide/')) return env.ASSETS.fetch(request);

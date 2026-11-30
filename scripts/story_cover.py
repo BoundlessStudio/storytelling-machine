@@ -1,6 +1,7 @@
-"""Prepare a story cover prompt, review the candidate, and save the finished PNG."""
+"""Prepare, review, and publish one story cover."""
 
 import argparse
+from contextlib import contextmanager
 from hashlib import sha256
 from html import unescape
 from io import BytesIO
@@ -14,8 +15,14 @@ import unicodedata
 
 from PIL import Image
 
+if __package__:
+    from .publish_covers import upload_cover
+else:
+    from publish_covers import upload_cover
 
-COVERS = Path(__file__).resolve().parents[1] / "static" / "story-covers"
+ROOT = Path(__file__).resolve().parents[1]
+COVERS = ROOT / "static" / "story-covers"
+CATALOG = ROOT / "content" / "catalog.json"
 VISUAL_FIELDS = ("thumbnail", "space", "physical", "finish", "visibleTitle")
 STORY_FIELDS = ("excerpt", "fidelity")
 
@@ -128,12 +135,8 @@ def check_story_review(review: dict, edition: dict, story: str) -> None:
         raise ValueError("Copy the review excerpt directly from the story.")
 
 
-def save_cover(slug: str, image: Path | bytes) -> Path:
-    data = image if isinstance(image, bytes) else image.read_bytes()
-    cover_size(data)
-    COVERS.mkdir(parents=True, exist_ok=True)
-    destination = COVERS / f"{slug}.png"
-    draft = NamedTemporaryFile(dir=COVERS, delete=False)
+def replace_file(destination: Path, data: bytes) -> None:
+    draft = NamedTemporaryFile(dir=destination.parent, delete=False)
     temporary = Path(draft.name)
     try:
         with draft:
@@ -141,7 +144,58 @@ def save_cover(slug: str, image: Path | bytes) -> Path:
         os.replace(temporary, destination)
     finally:
         temporary.unlink(missing_ok=True)
+
+
+def save_cover(slug: str, image: Path | bytes) -> Path:
+    data = image if isinstance(image, bytes) else image.read_bytes()
+    cover_size(data)
+    COVERS.mkdir(parents=True, exist_ok=True)
+    destination = COVERS / f"{slug}.png"
+    replace_file(destination, data)
     return destination
+
+
+def catalog_entry(catalog: dict, slug: str, title: str, story: str) -> dict | None:
+    matches = [item for item in catalog["stories"] if item["slug"] == slug]
+    if len(matches) > 1:
+        raise ValueError(f"The site catalog has multiple entries for {slug}.")
+    if not matches:
+        return None
+    entry = matches[0]
+    if entry["title"] != title or entry["body"].strip() != story:
+        raise ValueError(f"The site catalog entry for {slug} must match the reviewed story revision.")
+    return entry
+
+
+@contextmanager
+def catalog_write_lock():
+    cache = CATALOG.parent.parent / ".cache"
+    cache.mkdir(exist_ok=True)
+    with (cache / "cover-catalog.lock").open("a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        yield
+
+
+def publish_cover(slug: str, title: str, story: str, data: bytes) -> str:
+    cover_size(data)
+    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    catalog_entry(catalog, slug, title, story)
+    url = upload_cover(slug, data)
+    with catalog_write_lock():
+        catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+        entry = catalog_entry(catalog, slug, title, story)
+        if entry is not None and entry.get("cover") != url:
+            entry["cover"] = url
+            replace_file(CATALOG, (json.dumps(catalog, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    return url
 
 
 def main() -> None:
@@ -154,13 +208,15 @@ def main() -> None:
     modes.add_argument("--review-image", type=Path, metavar="COVER.png", help="Start visual review of a candidate.")
     modes.add_argument("--review-story", type=Path, metavar="COVER.png", help="Open story review after visual approval.")
     modes.add_argument("--save", type=Path, metavar="COVER.png", help="Save a cover with both reviews passed.")
+    modes.add_argument("--publish", type=Path, metavar="COVER.png",
+                       help="Upload a cover with both reviews passed and record its verified R2 URL.")
     parser.add_argument("--review", type=Path, metavar="REVIEW.json", help="The cover's review record.")
     args = parser.parse_args()
-    image = args.review_image or args.review_story or args.save
+    image = args.review_image or args.review_story or args.save or args.publish
     if image and (args.direction is not None or args.excerpt is not None):
         parser.error("--direction and --excerpt are for preparing a cover prompt.")
-    if bool(args.review) != bool(args.review_story or args.save):
-        parser.error("Use --review with --review-story or --save.")
+    if bool(args.review) != bool(args.review_story or args.save or args.publish):
+        parser.error("Use --review with --review-story, --save, or --publish.")
     if image is None:
         _, title, story = read_story(args.source, args.title)
         print(cover_prompt(title, story, direction=args.direction, excerpt=args.excerpt))
@@ -181,7 +237,10 @@ def main() -> None:
         print(json.dumps(review, ensure_ascii=False, indent=2))
     else:
         check_story_review(review, edition, story)
-        print(save_cover(slug, data))
+        if args.publish is not None:
+            print(publish_cover(slug, title, story, data))
+        else:
+            print(save_cover(slug, data))
 
 
 if __name__ == "__main__":

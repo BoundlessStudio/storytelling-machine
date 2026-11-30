@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -140,6 +141,21 @@ class SiteBuildTests(unittest.TestCase):
                 self.assertIn('content="0;url=/test/library/"', (output / "art/index.html").read_text(encoding="utf-8"))
                 for feed in ("cover-feed.json", "guide-catalog.json"):
                     self.assertEqual(json.loads((output / feed).read_text())[0]["cover"], url)
+
+                # A verified catalog URL takes priority over the existing local PNG.
+                digest = sha256((covers / "example.png").read_bytes()).hexdigest()
+                key = f"story-covers/example.{digest}.png"
+                r2_url = "https://art.rgbknights.com/" + key
+                story["cover"] = r2_url
+                site.build(output, "/test/", "https://example.org")
+                self.assertFalse((output / "story-covers").exists())
+                scene = scene_from((output / "index.html").read_text(encoding="utf-8"))
+                self.assertEqual(scene["stories"][0]["cover"], "/api/" + key)
+                self.assertEqual(scene["atlasSrc"], "/api/" + key)
+                for page in ("library/index.html", "stories/example/index.html"):
+                    self.assertIn(f'src="{r2_url}"', (output / page).read_text(encoding="utf-8"))
+                for feed in ("cover-feed.json", "guide-catalog.json"):
+                    self.assertEqual(json.loads((output / feed).read_text())[0]["cover"], r2_url)
 
     def test_prose_does_not_repeat_matching_title(self) -> None:
         self.assertEqual(site.prose_markup("# A Test Story\n\nThe end.", "A Test Story"), "<p>The end.</p>")

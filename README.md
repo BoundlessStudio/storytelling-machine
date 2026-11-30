@@ -2,13 +2,17 @@
 
 This repository publishes the Living Library, story readers, and their covers. The writing collection lives in the [source repository](https://github.com/BoundlessStudio/story-computing-machine). [Visit the library](https://stories.rgbknights.com/).
 
-The website’s publication catalogs were reset to zero on November 30, 2026. The empty homepage renders the marble shelves, brass loom and walnut desk. The header counts published stories and covers, and the library shows its publication status with or without JavaScript. Former gallery URLs redirect to the library. Both room themes and the accessible fallback work with an empty catalog.
+The website’s publication catalogs were reset on November 30, 2026. The header counts published stories and covers, and the library shows its publication status with or without JavaScript. Former gallery URLs redirect to the library. Both room themes and the accessible fallback work with an empty catalog.
 
 The build reads the local publication snapshots in `content/catalog.json` and `content/art.json`. It prepares the new site in a temporary directory before replacing the previous output. It protects the site sources and only includes published stories in the readers, feeds and sitemap. The guide checks the published catalog before requesting questions or recommendations from OpenRouter.
 
 ## Story covers
 
-Read the story and choose a visual idea that invites the reader in. Generate one portrait with the exact title. Review the image on its own first for composition, coherent space, believable actions, and legible lettering. Then check the same image against the story, allowing deliberate changes to the staging. Save the approved cover to `static/story-covers/<slug>.png`. The site build picks it up when the story is in the publication catalog. [Cover instructions](.agents/skills/story-covers/SKILL.md)
+Read the story and choose a visual idea that invites the reader in. Generate one portrait with the exact title. Review the image on its own first for composition, coherent space, believable actions, and legible lettering. Then check the same image against the story, allowing deliberate changes to the staging. [Cover instructions](.agents/skills/story-covers/SKILL.md)
+
+Finish a passing cover with `python scripts/story_cover.py SOURCE --publish COVER.png --review REVIEW.json`. The command uploads to the existing RGBKnights `story-computing-machine` R2 bucket and verifies the PNG at its public `https://art.rgbknights.com/story-covers/<slug>.<sha256>.png` URL. It prints the URL and records it in `content/catalog.json` when the matching story revision is already listed. If the story is awaiting publication, use the printed URL in its `cover` field when adding it.
+
+Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_R2_API_TOKEN` in the environment running the cover command. Use a Cloudflare API token with Workers R2 Storage Write access for RGBKnights. An existing R2 URL can be recorded by running the same command without the token when the public PNG matches the approved bytes. Use `--save` for local review files.
 
 ## Run locally
 
@@ -31,4 +35,4 @@ The Worker serves the API and static `_site` assets together. It requires a Clou
 
 The `.github/workflows/worker.yml` workflow deploys a `workers.dev` preview when manually dispatched with the default `preview` target. Set the GitHub Actions secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `OPENROUTER_API_KEY` first; the workflow uploads the last value as a Worker secret. The production deployment runs on pushes to `main` when the repository variable `CLOUDFLARE_ENABLED=true`, or through a manual `production` dispatch. The `stories.rgbknights.com` custom domain is configured in `wrangler.jsonc` and served by the Worker. GitHub Pages has been removed from this repository; `.github/workflows/site-check.yml` only builds and tests the site.
 
-Cloudflare assets serve the published reader paths and site pages; the Worker handles `/` and `/api/*`. If OpenRouter is unavailable, the guide presents a link to `/library/`. The catalog and full story text are already public content; the built `guide-catalog.json` is served as a static asset.
+Cloudflare assets serve the reader paths and site pages. Library cards and readers use the cover URLs from the catalog. The Worker loads the same PNGs through the site's origin for 3D textures. The build can also use existing local covers for stories awaiting an R2 URL. If OpenRouter is unavailable, the guide presents a link to `/library/`. The built `guide-catalog.json` serves the public catalog and full story text.
