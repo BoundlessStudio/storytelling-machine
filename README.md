@@ -12,7 +12,14 @@ Read the story and choose a visual idea that invites the reader in. Generate one
 
 Finish a passing cover with `python scripts/story_cover.py SOURCE --publish COVER.png --review REVIEW.json`. The command uploads to the existing RGBKnights `story-computing-machine` R2 bucket and verifies the PNG at its public `https://art.rgbknights.com/story-covers/<slug>.<sha256>.png` URL. It prints the URL and records it in `content/catalog.json` when the matching story revision is already listed. If the story is awaiting publication, use the printed URL in its `cover` field when adding it.
 
-Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_R2_API_TOKEN` in the environment running the cover command. Use a Cloudflare API token with Workers R2 Storage Write access for RGBKnights. An existing R2 URL can be recorded by running the same command without the token when the public PNG matches the approved bytes. Use `--save` for local review files.
+For local cover runs, authorize the dedicated `rgbknights-story-covers` Wrangler profile and select only RGBKnights. Wrangler stores the login with the OS keyring.
+
+```powershell
+$env:CLOUDFLARE_AUTH_USE_KEYRING = "true"
+npx wrangler auth create rgbknights-story-covers --scopes account:read user:read workers:write
+```
+
+A runner can also use `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_R2_API_TOKEN` with Workers R2 Storage Write access for RGBKnights. That token takes precedence. The command can verify and record an existing public R2 cover without a login when the PNG matches the approved bytes. Use `--save` for local review files.
 
 ## Run locally
 
