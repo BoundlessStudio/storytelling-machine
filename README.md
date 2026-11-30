@@ -8,7 +8,7 @@ The build reads the local publication snapshots in `content/catalog.json` and `c
 
 ## Story covers
 
-Ask for a cover by story. The image generator reads the complete story and draws one portrait cover featuring the exact title. The finished image lives at `static/story-covers/<slug>.png`. A replacement uses the same filename. The next site build picks up the cover when the story is in the publication catalog. [Cover instructions](.agents/skills/story-covers/SKILL.md)
+Read the story and choose a visual idea that invites the reader in. Generate one portrait with the exact title. Review the image on its own first for composition, coherent space, believable actions, and legible lettering. Then check the same image against the story, allowing deliberate changes to the staging. Save the approved cover to `static/story-covers/<slug>.png`. The site build picks it up when the story is in the publication catalog. [Cover instructions](.agents/skills/story-covers/SKILL.md)
 
 ## Run locally
 

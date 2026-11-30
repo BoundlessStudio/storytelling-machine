@@ -1,18 +1,23 @@
-"""Make one cover prompt from the story and save its finished portrait PNG."""
+"""Prepare a story cover prompt, review the candidate, and save the finished PNG."""
 
 import argparse
+from hashlib import sha256
 from html import unescape
 from io import BytesIO
+import json
 import os
 from pathlib import Path
 import re
 import sys
 from tempfile import NamedTemporaryFile
+import unicodedata
 
 from PIL import Image
 
 
 COVERS = Path(__file__).resolve().parents[1] / "static" / "story-covers"
+VISUAL_FIELDS = ("thumbnail", "space", "physical", "finish", "visibleTitle")
+STORY_FIELDS = ("excerpt", "fidelity")
 
 
 def read_story(source: Path, supplied_title: str | None = None) -> tuple[str, str, str]:
@@ -43,24 +48,89 @@ def read_story(source: Path, supplied_title: str | None = None) -> tuple[str, st
     return slug, title, story
 
 
-def cover_prompt(title: str, story: str) -> str:
+def cover_prompt(title: str, story: str, *, direction: str | None = None, excerpt: str | None = None) -> str:
+    instructions = (
+        "Illustrate one full-bleed front cover in a 9:16 portrait frame. Make a specific "
+        "moment from the story readable at thumbnail size with the title covered. Give "
+        "the image a clear focal point and show an action, reaction, or change that makes "
+        "a reader curious about what happens next. Include a detail distinctive to this story. "
+        "Use broad value shapes with the sharpest detail on the focal subject. Default to "
+        "clean comic-book contours and flat color shapes. Follow any medium specified in "
+        "the cover direction. Use connected shadows that clarify the forms. "
+        "Stage the scene for the cover. Simplify the surroundings and move incidental details "
+        "when it makes the action clearer. Draw a coherent viewpoint, usable routes, and "
+        "believable scale, contact and support. Make any story-specific impossibility legible. "
+        "Let the palette and viewpoint fit the scene. Give the title clear space and strong "
+        "contrast. Draw the exact title once as the only cover lettering. Preserve its spelling, "
+        "capitalization, accents, and punctuation."
+    )
+    heading = f"{instructions}\n\nTitle: {title}"
+    if direction is None and excerpt is None:
+        return f"{heading}\n\nStory:\n{story}"
+    if not (direction and direction.strip() and excerpt and excerpt.strip()):
+        raise ValueError("Supply a nonempty --direction and --excerpt together.")
+    if " ".join(excerpt.split()) not in " ".join(story.split()):
+        raise ValueError("Copy the excerpt directly from the story.")
     return (
-        "Illustrate one portrait front cover for the story below, in a 9:16 frame. "
-        "Choose a specific moment that makes a new reader curious. Let the action, setting "
-        "and mood come from the story. Use clean comic-book linework and a composition "
-        "that reads at thumbnail size. Draw the exact title once as the only cover lettering.\n\n"
-        f"Title: {title}\n\nStory:\n{story}"
+        f"{heading}\n\nCover direction:\n{direction.strip()}"
+        f"\n\nStory excerpt for visual context:\n{excerpt.strip()}"
     )
 
 
-def save_cover(slug: str, image: Path) -> Path:
-    data = image.read_bytes()
+def cover_size(data: bytes) -> tuple[int, int]:
     with Image.open(BytesIO(data), formats=["PNG"]) as cover:
         if cover.is_animated or cover.width >= cover.height:
             raise ValueError("Supply one static portrait PNG.")
         cover.verify()
     with Image.open(BytesIO(data)) as cover:
         cover.load()
+        return cover.size
+
+
+def review_packet(data: bytes) -> dict:
+    return {"imageSha256": sha256(data).hexdigest(), "size": list(cover_size(data)),
+            "visual": {"verdict": "pending", **dict.fromkeys(VISUAL_FIELDS, "")}}
+
+
+def passing_review(review: dict, stage: str, fields: tuple[str, ...]) -> dict:
+    section = review.get(stage)
+    if not isinstance(section, dict) or section.get("verdict") != "pass":
+        raise ValueError(f"The cover needs a passing {stage} review.")
+    missing = [field for field in fields if not isinstance(section.get(field), str) or not section[field].strip()]
+    if missing:
+        raise ValueError(f"The {stage} reviewer needs to record {', '.join(missing)}.")
+    return section
+
+
+def visual_review(data: bytes, review: object) -> dict:
+    if not isinstance(review, dict) or review.get("imageSha256") != sha256(data).hexdigest():
+        raise ValueError("The visual review must match this cover image. Review the current candidate.")
+    return passing_review(review, "visual", VISUAL_FIELDS)
+
+
+def check_review_title(visible_title: str, title: str) -> None:
+    def printed(text: str) -> str:
+        return unicodedata.normalize("NFC", " ".join(text.split()))
+
+    if printed(visible_title) != printed(title):
+        raise ValueError(f"The title on the cover must read {title!r}. Review the corrected image.")
+
+
+def story_revision(slug: str, title: str, story: str) -> dict:
+    return {"slug": slug, "title": title, "sourceSha256": sha256(story.encode("utf-8")).hexdigest()}
+
+
+def check_story_review(review: dict, edition: dict, story: str) -> None:
+    section = passing_review(review, "story", STORY_FIELDS)
+    if any(section.get(key) != value for key, value in edition.items()):
+        raise ValueError("The story review must match the current story and title.")
+    if " ".join(section["excerpt"].split()) not in " ".join(story.split()):
+        raise ValueError("Copy the review excerpt directly from the story.")
+
+
+def save_cover(slug: str, image: Path | bytes) -> Path:
+    data = image if isinstance(image, bytes) else image.read_bytes()
+    cover_size(data)
     COVERS.mkdir(parents=True, exist_ok=True)
     destination = COVERS / f"{slug}.png"
     draft = NamedTemporaryFile(dir=COVERS, delete=False)
@@ -78,10 +148,40 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="The complete story Markdown file.")
     parser.add_argument("--title", help="Exact title for a standalone story without a heading or index entry.")
-    parser.add_argument("--save", type=Path, metavar="COVER.png", help="Save the image generator's finished cover.")
+    parser.add_argument("--direction", help="Describe the moment and how the cover shows it.")
+    parser.add_argument("--excerpt", help="A verbatim passage for the cover direction.")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--review-image", type=Path, metavar="COVER.png", help="Start visual review of a candidate.")
+    modes.add_argument("--review-story", type=Path, metavar="COVER.png", help="Open story review after visual approval.")
+    modes.add_argument("--save", type=Path, metavar="COVER.png", help="Save a cover with both reviews passed.")
+    parser.add_argument("--review", type=Path, metavar="REVIEW.json", help="The cover's review record.")
     args = parser.parse_args()
+    image = args.review_image or args.review_story or args.save
+    if image and (args.direction is not None or args.excerpt is not None):
+        parser.error("--direction and --excerpt are for preparing a cover prompt.")
+    if bool(args.review) != bool(args.review_story or args.save):
+        parser.error("Use --review with --review-story or --save.")
+    if image is None:
+        _, title, story = read_story(args.source, args.title)
+        print(cover_prompt(title, story, direction=args.direction, excerpt=args.excerpt))
+        return
+
+    data = image.read_bytes()
+    if args.review_image is not None:
+        print(json.dumps(review_packet(data), ensure_ascii=False, indent=2))
+        return
+
+    review = json.loads(args.review.read_text(encoding="utf-8-sig"))
+    visual = visual_review(data, review)
     slug, title, story = read_story(args.source, args.title)
-    print(save_cover(slug, args.save) if args.save is not None else cover_prompt(title, story))
+    check_review_title(visual["visibleTitle"], title)
+    edition = story_revision(slug, title, story)
+    if args.review_story is not None:
+        review["story"] = {**edition, "verdict": "pending", **dict.fromkeys(STORY_FIELDS, ""), "creativeChoices": ""}
+        print(json.dumps(review, ensure_ascii=False, indent=2))
+    else:
+        check_story_review(review, edition, story)
+        print(save_cover(slug, data))
 
 
 if __name__ == "__main__":
