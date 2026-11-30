@@ -178,3 +178,22 @@ class StoryCoverTests(unittest.TestCase):
             self.assertTrue(request.call_args_list[1].args[0].endswith("/objects/" + key))
             self.assertEqual(request.call_args_list[1].kwargs["png"], image)
             verify.assert_called_once_with(url, digest)
+
+    def test_local_cover_upload_selects_rgbknights_from_the_named_profile(self):
+        image = b"approved image"
+        key = f"story-covers/example.{sha256(image).hexdigest()}.png"
+        account = "b" * 32
+        payload = json.dumps({"type": "oauth", "token": "profile-test-token"})
+        accounts = [{"name": "Robyn", "id": "a" * 32}, {"name": "RGBKnights", "id": account}]
+        with patch.dict("os.environ", {"CLOUDFLARE_API_TOKEN": "worker-token"}, clear=True), \
+             patch.object(Path, "is_file", return_value=True), \
+             patch.object(publish_covers.subprocess, "run", return_value=subprocess.CompletedProcess(
+                 [], 0, stdout=payload)) as auth, \
+             patch.object(publish_covers, "cloudflare", side_effect=[
+                accounts, {"domain": "art.rgbknights.com", "enabled": True}, {"key": key},
+             ]) as request, patch.object(publish_covers, "verify_cover"):
+            self.assertEqual(publish_covers.upload_cover("example", image), f"https://art.rgbknights.com/{key}")
+        self.assertEqual(auth.call_args.args[0][-3:], ["--profile", "rgbknights-story-covers", "--json"])
+        self.assertNotIn("CLOUDFLARE_API_TOKEN", auth.call_args.kwargs["env"])
+        self.assertIn(f"/accounts/{account}/r2/", request.call_args_list[-1].args[0])
+        self.assertEqual(request.call_args_list[-1].args[1], "profile-test-token")
