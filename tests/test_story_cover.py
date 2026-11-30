@@ -1,4 +1,5 @@
 from contextlib import redirect_stderr, redirect_stdout
+from hashlib import sha256
 from io import StringIO
 import json
 from pathlib import Path
@@ -8,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts import story_cover
+from scripts import publish_covers, story_cover
 
 
 STATIC = Path(story_cover.__file__).resolve().parents[1] / "static"
@@ -80,10 +81,15 @@ class StoryCoverTests(unittest.TestCase):
             other_image = STATIC / "book-back-cover-9x16.png"
             review_file = root / "review.json"
             covers = root / "covers"
+            catalog = root / "content" / "catalog.json"
+            catalog.parent.mkdir()
+            entry = {"slug": "the-flood", "title": "The Flood", "body": story, "cover": "previous-cover"}
+            snapshot = {"schemaVersion": 4, "stories": [entry]}
+            catalog.write_text(json.dumps(snapshot), encoding="utf-8")
 
             def run(*args):
                 argv = ["story_cover.py", str(source), *map(str, args)]
-                with patch.object(sys, "argv", argv), patch.object(story_cover, "COVERS", covers):
+                with patch.object(sys, "argv", argv), patch.multiple(story_cover, COVERS=covers, CATALOG=catalog):
                     with redirect_stdout(StringIO()) as output, redirect_stderr(StringIO()):
                         story_cover.main()
                         return output.getvalue().strip()
@@ -117,6 +123,10 @@ class StoryCoverTests(unittest.TestCase):
             record(complete)
             with self.assertRaisesRegex(ValueError, "passing story review"):
                 run("--save", original, "--review", review_file)
+            with patch.object(story_cover, "upload_cover") as upload:
+                with self.assertRaisesRegex(ValueError, "passing story review"):
+                    run("--publish", original, "--review", review_file)
+                upload.assert_not_called()
             complete["story"].update(verdict="pass", excerpt="The tide fell.",
                                      fidelity="The water has reached the stairs.", creativeChoices="Add a handrail.")
             record(complete)
@@ -134,3 +144,37 @@ class StoryCoverTests(unittest.TestCase):
             source.write_text(story, encoding="utf-8")
             destination = Path(run("--save", original, "--review", review_file))
             self.assertEqual(destination.read_bytes(), original.read_bytes())
+
+            with patch.object(story_cover, "upload_cover", side_effect=OSError("Upload failed")):
+                with self.assertRaisesRegex(OSError, "Upload failed"):
+                    run("--publish", original, "--review", review_file)
+            self.assertEqual(json.loads(catalog.read_text()), snapshot)
+
+            image = original.read_bytes()
+            url = "https://art.rgbknights.com/story-covers/the-flood." + sha256(image).hexdigest() + ".png"
+
+            def verify_upload(slug, data):
+                self.assertEqual((slug, data), ("the-flood", image))
+                self.assertEqual(json.loads(catalog.read_text()), snapshot)
+                return url
+
+            with patch.object(story_cover, "upload_cover", side_effect=verify_upload):
+                self.assertEqual(run("--publish", original, "--review", review_file), url)
+            self.assertEqual(json.loads(catalog.read_text()), snapshot | {"stories": [entry | {"cover": url}]})
+
+    def test_r2_checks_the_bucket_then_verifies_the_public_object(self):
+        image = b"approved image"
+        digest = sha256(image).hexdigest()
+        key = f"story-covers/example.{digest}.png"
+        url = f"https://art.rgbknights.com/{key}"
+        env = {"CLOUDFLARE_ACCOUNT_ID": "a" * 32, "CLOUDFLARE_R2_API_TOKEN": "r2-test-token"}
+        with patch.dict("os.environ", env), patch.object(publish_covers, "cloudflare", side_effect=[
+            {"domain": "art.rgbknights.com", "enabled": True}, {"key": key},
+        ]) as request, patch.object(publish_covers, "verify_cover") as verify:
+            self.assertEqual(publish_covers.upload_cover("example", image), url)
+            self.assertTrue(request.call_args_list[0].args[0].endswith(
+                "/r2/buckets/story-computing-machine/domains/custom/art.rgbknights.com"
+            ))
+            self.assertTrue(request.call_args_list[1].args[0].endswith("/objects/" + key))
+            self.assertEqual(request.call_args_list[1].kwargs["png"], image)
+            verify.assert_called_once_with(url, digest)

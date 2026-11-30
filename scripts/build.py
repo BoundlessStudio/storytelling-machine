@@ -16,6 +16,11 @@ from urllib.parse import quote, urlsplit
 
 import markdown
 
+if __package__:
+    from .publish_covers import catalog_cover_key
+else:
+    from publish_covers import catalog_cover_key
+
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"
@@ -110,15 +115,20 @@ def shell(title: str, description: str, body: str, active: str, base: str,
 
 
 def catalog_art(stories: list[dict], base: str) -> list[dict]:
-    published = dict.fromkeys(story["slug"] for story in stories)
-    local_covers = {}
-    for slug in published:
+    published = {story["slug"] for story in stories}
+    approved_covers = {}
+    for story in stories:
+        slug = story["slug"]
+        url = story.get("cover") or ""
+        key = catalog_cover_key(slug, url)
         path = f"story-covers/{slug}.png"
-        if re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) and (STATIC / path).is_file():
-            local_covers[slug] = {"slug": slug, "type": "Covers", "full": base + path}
+        if key:
+            approved_covers[slug] = {"slug": slug, "type": "Covers", "full": url, "texture": f"/api/{key}"}
+        elif re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) and (STATIC / path).is_file():
+            approved_covers[slug] = {"slug": slug, "type": "Covers", "full": base + path, "texture": base + path}
     records = [item for item in read_json("art.json")
-               if item["slug"] in published and item["slug"] not in local_covers]
-    return [*records, *local_covers.values()]
+               if item["slug"] in published and item["slug"] not in approved_covers]
+    return [*records, *approved_covers.values()]
 
 
 def cover_image(cover: str, title: str, *, lazy: bool = False) -> str:
@@ -173,8 +183,8 @@ def library_scene_data(stories: list[dict], art: list[dict], base: str) -> dict:
     catalog = sorted(stories, key=lambda story: story["createdAt"], reverse=True)
     atlas = read_json("panorama.json")["atlas"]
     covers = {item["slug"]: item["full"] for item in art if item["type"] == "Covers"}
-    local = {slug for slug, url in covers.items() if url == f"{base}story-covers/{slug}.png"}
-    prepared = read_json("story-locations.json") if atlas and len(local) < len(stories) else {}
+    approved = {item["slug"]: item["texture"] for item in art if "texture" in item}
+    prepared = read_json("story-locations.json") if atlas and len(approved) < len(stories) else {}
     cover_slots = {slug: slot for slot, (slug, kind) in enumerate(atlas["tiles"]) if kind == "cover"} if atlas else {}
     references = defaultdict(list)
     for item in art:
@@ -184,8 +194,8 @@ def library_scene_data(stories: list[dict], art: list[dict], base: str) -> dict:
     books = []
     for story in catalog:
         slug = story["slug"]
-        if slug in local:
-            books.append(story_fields(story) | {"cover": covers[slug], "references": []})
+        if slug in approved:
+            books.append(story_fields(story) | {"cover": approved[slug], "references": []})
             continue
         texture = prepared.get("covers", {}).get(slug)
         cover = base + texture if texture else covers.get(slug)
@@ -217,7 +227,7 @@ def library_scene_data(stories: list[dict], art: list[dict], base: str) -> dict:
     room = {"base": base, "total": len(books), "stories": books}
     if atlas and books and all("slot" in book for book in books):
         room.update(atlasSrc=base + atlas["src"], atlas={"cols": atlas["cols"], "rows": atlas["rows"]})
-    elif len(books) == 1 and books[0]["slug"] in local:
+    elif len(books) == 1 and books[0]["slug"] in approved:
         books[0]["slot"] = 0
         room.update(atlasSrc=books[0]["cover"], atlas={"cols": 1, "rows": 1})
     return room
@@ -394,7 +404,8 @@ def render_site(output: Path, base: str, site_url: str) -> tuple[int, int]:
         urls.add(book["cover"])
         for study in book["references"]:
             urls.update((study["src"], study["full"]))
-    for url in urls:
+    r2_textures = {item["texture"] for item in art if item.get("texture", "").startswith("/api/story-covers/")}
+    for url in urls - r2_textures:
         if urlsplit(url).scheme == "https":
             continue
         if not url.startswith(base) or url.startswith("//"):
@@ -405,13 +416,6 @@ def render_site(output: Path, base: str, site_url: str) -> tuple[int, int]:
         destination = output / path
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(STATIC / path, destination)
-    cover_objects = {}
-    for slug, url in covers.items():
-        path = f"story-covers/{slug}.png"
-        if url == base + path:
-            digest = sha256((output / path).read_bytes()).hexdigest()
-            cover_objects[path] = f"story-covers/{slug}/{digest}.png"
-    (output / "cover-objects.json").write_text(json.dumps(cover_objects), encoding="utf-8")
     shutil.copytree(STATIC / "vendor", output / "vendor")
     (output / "index.html").write_text(
         build_living_library(base, site_url, stories, scene, cover_count=cover_count), encoding="utf-8")
