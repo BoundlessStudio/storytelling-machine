@@ -6,7 +6,9 @@ import argparse
 from collections import defaultdict
 from hashlib import sha256
 import html
+from io import BytesIO
 import json
+from math import ceil, sqrt
 import os
 from pathlib import Path
 import re
@@ -15,11 +17,12 @@ from tempfile import mkdtemp
 from urllib.parse import quote, urlsplit
 
 import markdown
+from PIL import Image
 
 if __package__:
-    from .publish_covers import catalog_cover_key
+    from .publish_covers import catalog_cover_key, verify_cover
 else:
-    from publish_covers import catalog_cover_key
+    from publish_covers import catalog_cover_key, verify_cover
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -233,6 +236,58 @@ def library_scene_data(stories: list[dict], art: list[dict], base: str) -> dict:
     return room
 
 
+def swarm_cover_bytes(book: dict, cover: str, output: Path, base: str, *, offline: bool) -> bytes | None:
+    slug = book["slug"]
+    key = catalog_cover_key(slug, cover)
+    if key:
+        digest = key.rsplit(".", 2)[1]
+        local = STATIC / "story-covers" / f"{slug}.png"
+        if local.is_file():
+            data = local.read_bytes()
+            if sha256(data).hexdigest() == digest:
+                return data
+        if not offline:
+            return verify_cover(cover, digest)
+    elif book["cover"].startswith(base) and urlsplit(book["cover"]).scheme == "":
+        published = output / book["cover"][len(base):]
+        if published.is_file():
+            return published.read_bytes()
+    return None
+
+
+def render_swarm_atlas(scene: dict, covers: dict[str, str], output: Path, base: str, *, offline: bool) -> None:
+    books = scene["stories"]
+    if not books or scene.get("atlasSrc"):
+        return
+    cols = min(len(books), ceil(sqrt(len(books) * 16 / 9)))
+    rows = ceil(len(books) / cols)
+    # Fit one texture into the room's rendering budget, even as the catalog grows.
+    width = max(1, min(144, 2048 // cols, (2048 // rows) * 9 // 16))
+    height = round(width * 16 / 9)
+    atlas = Image.new("RGBA", (cols * width, rows * height))
+    painted = 0
+    for slot, book in enumerate(books):
+        data = swarm_cover_bytes(book, covers[book["slug"]], output, base, offline=offline)
+        if data is None:
+            continue
+        with Image.open(BytesIO(data)) as cover:
+            tile = cover.convert("RGBA").resize((width, height), Image.Resampling.LANCZOS)
+        atlas.paste(tile, (slot % cols * width, slot // cols * height))
+        painted += 1
+    if not painted:
+        return
+    encoded = BytesIO()
+    atlas.save(encoded, format="WEBP", quality=84)
+    data = encoded.getvalue()
+    path = f"panorama/swarm-covers.{sha256(data).hexdigest()[:12]}.webp"
+    destination = output / path
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_bytes(data)
+    for slot, book in enumerate(books):
+        book["slot"] = slot
+    scene.update(atlasSrc=base + path, atlas={"cols": cols, "rows": rows})
+
+
 def build_living_library(base: str, site_url: str, stories: list[dict], scene: dict, *, cover_count: int) -> str:
     data = json.dumps(scene, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     if not scene["stories"]:
@@ -344,7 +399,7 @@ def redirect_page(destination: str, title: str) -> str:
             f'<p><a href="{esc(destination)}">Continue to {esc(title)}</a></p></html>')
 
 
-def build(output: Path, base: str, site_url: str) -> None:
+def build(output: Path, base: str, site_url: str, *, offline: bool = False) -> None:
     if not base.startswith("/") or not base.endswith("/") or "//" in base:
         raise ValueError("Base path must start and end with / and contain no //")
     destination = output.resolve()
@@ -360,7 +415,7 @@ def build(output: Path, base: str, site_url: str) -> None:
     workspace = Path(mkdtemp(prefix=".story-site-", dir=destination.parent))
     draft, previous = workspace / "next", workspace / "previous"
     try:
-        stories, covers = render_site(draft, base, site_url)
+        stories, covers = render_site(draft, base, site_url, offline=offline)
         if destination.exists():
             destination.rename(previous)
         try:
@@ -378,7 +433,7 @@ def build(output: Path, base: str, site_url: str) -> None:
     print(f"Built site from local catalogs (stories={stories}, covers={covers})")
 
 
-def render_site(output: Path, base: str, site_url: str) -> tuple[int, int]:
+def render_site(output: Path, base: str, site_url: str, *, offline: bool = False) -> tuple[int, int]:
     stories = read_json("catalog.json")["stories"]
     art = catalog_art(stories, base)
     covers = {story["slug"]: "" for story in stories}
@@ -416,6 +471,7 @@ def render_site(output: Path, base: str, site_url: str) -> tuple[int, int]:
         destination = output / path
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(STATIC / path, destination)
+    render_swarm_atlas(scene, covers, output, base, offline=offline)
     shutil.copytree(STATIC / "vendor", output / "vendor")
     (output / "index.html").write_text(
         build_living_library(base, site_url, stories, scene, cover_count=cover_count), encoding="utf-8")
@@ -473,6 +529,6 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=ROOT / "_site")
     parser.add_argument("--base-path", default="/")
     parser.add_argument("--site-url", default=DEFAULT_SITE_URL)
-    parser.add_argument("--offline", action="store_true", help="Build from local catalogs (also the default)")
+    parser.add_argument("--offline", action="store_true", help="Build the swarm texture using local images only")
     args = parser.parse_args()
-    build(args.output, args.base_path, args.site_url)
+    build(args.output, args.base_path, args.site_url, offline=args.offline)

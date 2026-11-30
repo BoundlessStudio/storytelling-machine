@@ -1,8 +1,8 @@
 import * as THREE from './vendor/three.module.min.js';
 import { initialRenderQuality, RenderBudget, SpatialGrid } from './library-performance.js';
 
-/* The desk loads each book's cover directly. Prepared editions can also
- * texture the flying books with a shared atlas. */
+/* The desk loads each book's cover directly. The flying books share a
+ * compact texture built from the published covers. */
 const $ = id => document.getElementById(id);
 const root = $('living-library');
 const data = JSON.parse($('living-library-data').textContent);
@@ -1004,6 +1004,7 @@ function createLibrary() {
       // together; a small contribution from the rest of the art breaks ties.
       for (let y = 3; y < tileH - 3; y += 2) for (let x = 3; x < tileW - 3; x += 2) {
         const p = ((row * tileH + y) * sample.width + col * tileW + x) * 4;
+        if (!pixels[p + 3]) continue;
         const r = pixels[p], g = pixels[p + 1], b = pixels[p + 2];
         const high = Math.max(r, g, b) / 255, low = Math.min(r, g, b) / 255;
         const lightness = (high + low) / 2, saturation = high ? (high - low) / high : 0;

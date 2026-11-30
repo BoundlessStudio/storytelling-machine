@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 import re
@@ -9,6 +10,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from xml.etree import ElementTree
+
+from PIL import Image
 
 from scripts import build as site
 
@@ -156,6 +159,52 @@ class SiteBuildTests(unittest.TestCase):
                     self.assertIn(f'src="{r2_url}"', (output / page).read_text(encoding="utf-8"))
                 for feed in ("cover-feed.json", "guide-catalog.json"):
                     self.assertEqual(json.loads((output / feed).read_text())[0]["cover"], r2_url)
+
+    def test_swarm_atlas_uses_the_current_cover_for_each_book(self) -> None:
+        def png(color: str) -> bytes:
+            buffer = BytesIO()
+            Image.new("RGB", (18, 32), color).save(buffer, format="PNG")
+            return buffer.getvalue()
+
+        red, green = png("red"), png("lime")
+        story = {"rating": "General", "canon": False, "prompt": "Look closely.", "body": "The end.",
+                 "created": "2026-01-01", "createdAt": "2026-01-01T12:00:00Z"}
+        rows = []
+        for slug, data in (("first", red), ("second", green)):
+            digest = sha256(data).hexdigest()
+            rows.append(story | {"slug": slug, "title": slug.title(),
+                                 "cover": f"https://art.rgbknights.com/story-covers/{slug}.{digest}.png"})
+        records = {"catalog.json": {"stories": rows}, "art.json": [], "panorama.json": {"atlas": None}}
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            static = root / "static"
+            output = root / "site"
+            shutil.copytree(site.STATIC, static, ignore=shutil.ignore_patterns("story-covers"))
+            covers = static / "story-covers"
+            covers.mkdir()
+            (covers / "first.png").write_bytes(png("blue"))
+            (covers / "second.png").write_bytes(green)
+            with patch.object(site, "STATIC", static), patch.object(site, "read_json", side_effect=records.__getitem__):
+                with patch.object(site, "verify_cover", return_value=red) as fetch:
+                    site.build(output, "/", "https://example.org")
+                fetch.assert_called_once_with(rows[0]["cover"], sha256(red).hexdigest())
+                scene = scene_from((output / "index.html").read_text(encoding="utf-8"))
+                self.assertEqual([(book["slug"], book["slot"]) for book in scene["stories"]],
+                                 [("first", 0), ("second", 1)])
+                self.assertEqual(scene["atlas"], {"cols": 2, "rows": 1})
+                with Image.open(output / scene["atlasSrc"].lstrip("/")) as atlas:
+                    left = atlas.getpixel((atlas.width // 4, atlas.height // 2))
+                    right = atlas.getpixel((atlas.width * 3 // 4, atlas.height // 2))
+                    self.assertGreater(left[0], 240)
+                    self.assertLess(left[2], 10)
+                    self.assertGreater(right[1], 240)
+
+                with patch.object(site, "verify_cover", side_effect=AssertionError("Offline cover request")):
+                    site.build(output, "/", "https://example.org", offline=True)
+                offline = scene_from((output / "index.html").read_text(encoding="utf-8"))
+                with Image.open(output / offline["atlasSrc"].lstrip("/")) as atlas:
+                    self.assertEqual(atlas.getpixel((atlas.width // 4, atlas.height // 2))[3], 0)
+                    self.assertGreater(atlas.getpixel((atlas.width * 3 // 4, atlas.height // 2))[1], 240)
 
     def test_prose_does_not_repeat_matching_title(self) -> None:
         self.assertEqual(site.prose_markup("# A Test Story\n\nThe end.", "A Test Story"), "<p>The end.</p>")
