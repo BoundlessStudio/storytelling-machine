@@ -372,7 +372,7 @@ def prompt_markup(prompt: str) -> str:
 
 def prose_markup(body: str, title: str) -> str:
     lines = body.lstrip().splitlines()
-    if lines and lines[0].startswith("# ") and lines[0][2:].strip() == title:
+    if lines and lines[0].startswith("# ") and lines[0][2:].strip().casefold() == title.casefold():
         lines = lines[1:]
     return markdown.markdown("\n".join(lines), extensions=["extra", "sane_lists"])
 

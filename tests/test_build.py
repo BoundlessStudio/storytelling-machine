@@ -208,6 +208,7 @@ class SiteBuildTests(unittest.TestCase):
 
     def test_prose_does_not_repeat_matching_title(self) -> None:
         self.assertEqual(site.prose_markup("# A Test Story\n\nThe end.", "A Test Story"), "<p>The end.</p>")
+        self.assertEqual(site.prose_markup("# A TEST STORY\n\nThe end.", "A Test Story"), "<p>The end.</p>")
 
     def test_output_cannot_replace_the_source_catalogs(self) -> None:
         with self.assertRaisesRegex(ValueError, "overlaps website source"):
