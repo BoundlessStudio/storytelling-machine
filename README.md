@@ -4,7 +4,11 @@ This repository publishes the Living Library, its story readers and its artwork 
 
 The website’s publication catalogs were reset to zero on November 30, 2026. The empty homepage renders the marble shelves, brass loom and walnut desk. The header reports the current counts, and the library and gallery show their publication status with or without JavaScript. Both room themes and the accessible fallback work with an empty catalog.
 
-The build reads the local publication snapshots in `content/catalog.json` and `content/art.json`. Only explicitly published stories appear in the readers, feeds and sitemap. Prepared books use the room’s cover atlas and same-story references. The guide checks the published catalog before requesting questions or recommendations from OpenRouter.
+The build reads the local publication snapshots in `content/catalog.json` and `content/art.json`. It prepares the new site in a temporary directory before replacing the previous output. It protects the site sources and only includes published stories in the readers, feeds and sitemap. The guide checks the published catalog before requesting questions or recommendations from OpenRouter.
+
+## Story covers
+
+Ask for a cover by story. The image generator reads the complete story and draws one portrait cover featuring the exact title. The finished image lives at `static/story-covers/<slug>.png`. A replacement uses the same filename. The next site build picks up the cover when the story is in the publication catalog. [Cover instructions](.agents/skills/story-covers/SKILL.md)
 
 ## Run locally
 

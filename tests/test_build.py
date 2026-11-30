@@ -109,12 +109,72 @@ class SiteBuildTests(unittest.TestCase):
                 self.assertNotIn('src=""', (output / "stories/example/index.html").read_text(encoding="utf-8"))
                 self.assertFalse((output / "textures").exists())
 
+                # A single local cover supplies every public view; drafts stay outside the build.
+                covers = static / "story-covers"
+                covers.mkdir(exist_ok=True)
+                for slug in ("example", "unpublished"):
+                    shutil.copy2(static / "book-cover-9x16.png", covers / f"{slug}.png")
+                records["art.json"] = [cover, {**cover, "type": "Characters", "id": "old-sheet"}]
+                del records["story-locations.json"]
+                site.build(output, "/test/", "https://example.org")
+                url = "/test/story-covers/example.png"
+                gallery = json.loads((output / "art.json").read_text())
+                self.assertEqual([(item["type"], item["full"], item["thumbnail"]) for item in gallery],
+                                 [("Covers", url, url)])
+                self.assertEqual([p.name for p in (output / "story-covers").iterdir()], ["example.png"])
+                scene = scene_from((output / "index.html").read_text(encoding="utf-8"))
+                self.assertEqual(scene["stories"][0]["cover"], url)
+                self.assertEqual(scene["stories"][0]["references"], [])
+                self.assertIn(f'src="{url}"', (output / "library/index.html").read_text(encoding="utf-8"))
+                reader = (output / "stories/example/index.html").read_text(encoding="utf-8")
+                self.assertIn(f'content="https://example.org{url}"', reader)
+                self.assertIn(f'src="{url}"', reader)
+                self.assertIn("Story covers", (output / "art/index.html").read_text(encoding="utf-8"))
+                for feed in ("cover-feed.json", "guide-catalog.json"):
+                    self.assertEqual(json.loads((output / feed).read_text())[0]["cover"], url)
+
     def test_prose_does_not_repeat_matching_title(self) -> None:
         self.assertEqual(site.prose_markup("# A Test Story\n\nThe end.", "A Test Story"), "<p>The end.</p>")
 
     def test_output_cannot_replace_the_source_catalogs(self) -> None:
         with self.assertRaisesRegex(ValueError, "overlaps website source"):
             site.build(site.CONTENT, "/", "https://example.org")
+
+    def test_cover_and_skill_sources_are_protected_before_building(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "project"
+            with patch.object(site, "ROOT", root), patch.object(site, "STATIC", root / "static"), patch.object(site, "render_site") as render:
+                for name in ("static", "static/story-covers", ".agents", ".agents/skills"):
+                    target = root / name
+                    target.mkdir(parents=True)
+                    original = target / "source.txt"
+                    original.write_text("source")
+                    with self.assertRaisesRegex(ValueError, "overlaps website source"):
+                        site.build(target, "/", "https://example.org")
+                    self.assertEqual(original.read_text(), "source")
+                render.assert_not_called()
+
+    def test_failed_render_or_swap_preserves_the_previous_edition(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "site"
+            output.mkdir()
+            published = output / "index.html"
+            published.write_text("previous edition")
+            with patch.object(site, "library_scene_data", side_effect=ValueError("Incomplete atlas")):
+                with self.assertRaisesRegex(ValueError, "Incomplete atlas"):
+                    site.build(output, "/", "https://example.org")
+            self.assertEqual(published.read_text(), "previous edition")
+
+            rename = Path.rename
+            def fail_promotion(path, target):
+                if path.name == "next" and target == output:
+                    raise OSError("Destination locked")
+                return rename(path, target)
+            with patch.object(Path, "rename", fail_promotion):
+                with self.assertRaisesRegex(OSError, "Destination locked"):
+                    site.build(output, "/", "https://example.org")
+            self.assertEqual(published.read_text(), "previous edition")
+            self.assertEqual(list(output.parent.iterdir()), [output])
 
 
 if __name__ == "__main__":

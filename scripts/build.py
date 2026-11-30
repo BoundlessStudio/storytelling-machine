@@ -7,9 +7,11 @@ from collections import defaultdict
 from hashlib import sha256
 import html
 import json
+import os
 from pathlib import Path
 import re
 import shutil
+from tempfile import mkdtemp
 from urllib.parse import quote, urlsplit
 
 import markdown
@@ -62,6 +64,8 @@ def shell(title: str, description: str, body: str, active: str, base: str,
     canonical = site_url.rstrip("/") + base + page_path
     page_title = f"{title} · Story Computing Machine"
     preview_image = image or site_url.rstrip("/") + base + "apple-touch-icon.png"
+    if image and image.startswith("/"):
+        preview_image = site_url.rstrip("/") + image
     preview_alt = (f"Cover art for {title}" if image else
                    "Story Computing Machine book emblem")
     page_type = "article" if page_path.startswith("stories/") else "website"
@@ -113,8 +117,15 @@ def shell(title: str, description: str, body: str, active: str, base: str,
 
 def catalog_art(stories: list[dict], base: str) -> list[dict]:
     by_slug = {story["slug"]: story for story in stories}
+    local_covers = {}
+    for slug, story in by_slug.items():
+        path = f"story-covers/{slug}.png"
+        if re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) and (STATIC / path).is_file():
+            local_covers[slug] = {"slug": slug, "type": "Covers", "id": path, "title": story["title"],
+                                  "alt": f"Cover of {story['title']}", "full": base + path, "thumbnail": base + path}
+    records = [item for item in read_json("art.json") if item["slug"] not in local_covers]
     gallery = []
-    for item in read_json("art.json"):
+    for item in [*records, *local_covers.values()]:
         slug = item["slug"]
         if slug in by_slug:
             story = by_slug[slug]
@@ -168,48 +179,47 @@ def empty_listing(active: str, title: str, message: str, path: str, base: str, s
 
 
 def library_scene_data(stories: list[dict], art: list[dict], base: str) -> dict:
-    """Every published book, with same-story references and same-origin cover textures."""
+    """Present published covers at the desk, including editions with a prepared room atlas."""
     empty = {"base": base, "total": 0, "stories": []}
     if not stories:
         return empty
-    panorama = read_json("panorama.json")
-    if not panorama["atlas"]:
-        return empty
-    location_manifest = read_json("story-locations.json")
-    locations = location_manifest["locations"]
-    by_slug = {story["slug"]: story for story in stories}
+    def story_fields(story: dict) -> dict:
+        slug = story["slug"]
+        return {"slug": slug, "title": story["title"], "rating": story["rating"],
+                "prompt": " ".join(story["prompt"].split()), "created": story["created"],
+                "createdAt": story["createdAt"], "url": base + "stories/" + quote(slug) + "/",
+                "art": base + "art/?story=" + quote(slug)}
+
+    catalog = sorted(stories, key=lambda story: story["createdAt"], reverse=True)
+    atlas = read_json("panorama.json")["atlas"]
+    covers = {item["slug"]: item["full"] for item in art if item["type"] == "Covers"}
+    local = {slug for slug, url in covers.items() if url == f"{base}story-covers/{slug}.png"}
+    prepared = read_json("story-locations.json") if atlas and len(local) < len(stories) else {}
+    cover_slots = {slug: slot for slot, (slug, kind) in enumerate(atlas["tiles"]) if kind == "cover"} if atlas else {}
     references = defaultdict(list)
     for item in art:
-        if item["type"] != "Covers" and item["slug"] in by_slug:
+        if item["type"] != "Covers":
             references[item["slug"]].append(item)
 
-    def story_fields(story: dict) -> dict:
-        return {"slug": story["slug"], "title": story["title"], "rating": story["rating"],
-                "prompt": " ".join(story["prompt"].split()), "created": story["created"],
-                "createdAt": story["createdAt"], "url": base + "stories/" + quote(story["slug"]) + "/"}
-
-    prepared = location_manifest["covers"]
-    catalog = sorted(stories, key=lambda story: story["createdAt"], reverse=True)
-    if missing := set(by_slug) - (set(locations) & set(prepared)):
-        raise ValueError(f"Missing living library art: {', '.join(sorted(missing))}")
-    for slug in by_slug:
-        source = locations[slug].get("source")
-        if source is not None and not source.startswith(f"stories/{slug}/art/"):
-            raise ValueError(f"Location for {slug} belongs to another story: {source}")
-    atlas = panorama["atlas"]
-    cover_slots = {slug: slot for slot, (slug, kind) in enumerate(atlas["tiles"]) if kind == "cover"}
-    if missing := set(by_slug) - set(cover_slots):
-        raise ValueError(f"Missing flock cover atlas entries: {', '.join(sorted(missing))}")
     books = []
     for story in catalog:
         slug = story["slug"]
-        location = locations[slug]
-        # The prepared location loads immediately. Remaining studies retain their
-        # source's own title and slug; never borrow another story's artwork.
-        studies = [{"src": base + location["src"], "full": base + location["src"],
-                    "title": re.sub(r"\s+(?:Original|Selected)$", "", location["title"]),
-                    "slug": slug}]
-        remaining = [item for item in references[slug] if item["id"] != location.get("source")]
+        if slug in local:
+            books.append(story_fields(story) | {"cover": covers[slug], "references": []})
+            continue
+        texture = prepared.get("covers", {}).get(slug)
+        cover = base + texture if texture else covers.get(slug)
+        if not cover:
+            continue
+        location = prepared.get("locations", {}).get(slug, {})
+        source = location.get("source")
+        if source is not None and not source.startswith(f"stories/{slug}/art/"):
+            raise ValueError(f"Location for {slug} belongs to another story: {source}")
+        studies = []
+        if location:
+            studies.append({"src": base + location["src"], "full": base + location["src"],
+                            "title": re.sub(r"\s+(?:Original|Selected)$", "", location["title"]), "slug": slug})
+        remaining = [item for item in references[slug] if item["id"] != source]
         characters = [item for item in remaining if item["type"] == "Characters"]
         settings = [item for item in remaining if item["type"] != "Characters"]
         # Give the wider desk a mix of characters and places before filling
@@ -220,11 +230,17 @@ def library_scene_data(stories: list[dict], art: list[dict], base: str) -> dict:
                             "title": item["title"], "slug": slug})
             if len(studies) == 6:
                 break
-        books.append(story_fields(story) | {"cover": base + prepared[slug],
-                     "slot": cover_slots[slug], "references": studies,
-                     "art": base + "art/?story=" + quote(slug)})
-    return {"base": base, "total": len(books), "stories": books,
-            "atlasSrc": base + atlas["src"], "atlas": {"cols": atlas["cols"], "rows": atlas["rows"]}}
+        book = story_fields(story) | {"cover": cover, "references": studies}
+        if slug in cover_slots:
+            book["slot"] = cover_slots[slug]
+        books.append(book)
+    room = {"base": base, "total": len(books), "stories": books}
+    if atlas and books and all("slot" in book for book in books):
+        room.update(atlasSrc=base + atlas["src"], atlas={"cols": atlas["cols"], "rows": atlas["rows"]})
+    elif len(books) == 1 and books[0]["slug"] in local:
+        books[0]["slot"] = 0
+        room.update(atlasSrc=books[0]["cover"], atlas={"cols": 1, "rows": 1})
+    return room
 
 
 def build_living_library(base: str, site_url: str, stories: list[dict], art: list[dict], scene: dict) -> str:
@@ -333,18 +349,24 @@ def build_story(story: dict, stories: list[dict], covers: dict[str, str], art: l
                  story_count=len(stories), artwork_count=artwork_count)
 
 
-def build_art_page(count: int, base: str, site_url: str, *, story_count: int) -> str:
+def build_art_page(art: list[dict], base: str, site_url: str, *, story_count: int) -> str:
+    count = len(art)
     if not count:
         return empty_listing("Gallery", "Artwork gallery", "No artwork is published.", "art/", base,
                              site_url, story_count=story_count, artwork_count=0)
+    kinds = {item["type"] for item in art}
     buttons = "".join(
         f'<button class="collection-toggle" type="button" data-art-type="{esc(kind)}" aria-pressed="false">{esc(kind)}</button>'
-        for kind in ART_TYPES
+        for kind in ART_TYPES if kind in kinds
     )
-    body = f"""<section class="page-intro wrap"><p class="eyebrow">From the story collection</p><h1>Artwork gallery</h1><p>Covers, character studies, landscapes, and interiors.</p><div class="intro-links"><span>{count:,} images</span><a href="{base}library/">Browse the library ↗</a></div></section>
-<section class="wrap listing" data-art-json="{base}art.json"><div class="controls"><label class="search-field">Search artwork<input id="art-search" type="search" placeholder="Story title, prompt, or artwork name" autocomplete="off"></label></div><fieldset class="art-collections" id="art-type"><legend>Collection</legend><div class="collection-toggles"><button class="collection-toggle" type="button" data-art-type="all" aria-pressed="true">All artwork</button>{buttons}</div></fieldset><p class="results" id="art-results" role="status" aria-live="polite">Loading artwork…</p><div class="art-grid" id="art-grid"></div><p class="empty" id="art-empty" hidden>No artwork matches those filters.</p><div class="art-sentinel" id="art-sentinel" aria-hidden="true" hidden></div><button class="button" id="art-more" type="button" hidden>Load more images</button></section>
+    filters = (f'<fieldset class="art-collections" id="art-type"><legend>Collection</legend><div class="collection-toggles">'
+               f'<button class="collection-toggle" type="button" data-art-type="all" aria-pressed="true">All artwork</button>{buttons}</div></fieldset>'
+               if len(kinds) > 1 else "")
+    heading = "Story covers" if kinds == {"Covers"} else "Artwork gallery"
+    body = f"""<section class="page-intro wrap"><h1>{heading}</h1><div class="intro-links"><span>{count:,} {'image' if count == 1 else 'images'}</span><a href="{base}library/">Browse the library ↗</a></div></section>
+<section class="wrap listing" data-art-json="{base}art.json"><div class="controls"><label class="search-field">Search artwork<input id="art-search" type="search" placeholder="Story title, prompt, or artwork name" autocomplete="off"></label></div>{filters}<p class="results" id="art-results" role="status" aria-live="polite">Loading artwork…</p><div class="art-grid" id="art-grid"></div><p class="empty" id="art-empty" hidden>No artwork matches those filters.</p><div class="art-sentinel" id="art-sentinel" aria-hidden="true" hidden></div><button class="button" id="art-more" type="button" hidden>Load more images</button></section>
 <dialog class="art-dialog" id="art-dialog" aria-label="Artwork viewer"><button class="dialog-close" id="dialog-close" type="button" aria-label="Close artwork">×</button><img id="dialog-image" alt=""><div class="dialog-copy"><p class="eyebrow" id="dialog-type"></p><h2 id="dialog-title"></h2><p id="dialog-story"></p><div class="reader-links"><a id="dialog-reader" href="#">Read the story ↗</a><a id="dialog-original" href="#" target="_blank" rel="noopener">Open original ↗</a></div></div></dialog>"""
-    return shell("Gallery", "Explore covers, character studies, landscapes, and interiors from the Story Computing Machine.", body,
+    return shell("Gallery", f"{heading} from the Story Computing Machine.", body,
                  "Gallery", base, site_url, "art/", story_count=story_count, artwork_count=count)
 
 
@@ -358,12 +380,38 @@ def redirect_page(destination: str, title: str) -> str:
 def build(output: Path, base: str, site_url: str) -> None:
     if not base.startswith("/") or not base.endswith("/") or "//" in base:
         raise ValueError("Base path must start and end with / and contain no //")
-    resolved_output = output.resolve()
-    protected = (CONTENT, STATIC, ROOT / "scripts", ROOT / "tests", ROOT / ".git")
-    if resolved_output == ROOT or resolved_output in ROOT.parents or any(
-        resolved_output == path or path in resolved_output.parents for path in protected
-    ):
-        raise ValueError(f"Output overlaps website source: {resolved_output}")
+    destination = output.resolve()
+    sources = (CONTENT, STATIC, *(ROOT / name for name in (".agents", ".git", ".github",
+                                                            "scripts", "src", "tests")))
+    protected = {path for source in sources for path in (source, source.resolve())}
+    for candidate in (Path(os.path.abspath(output)), destination):
+        if any(candidate.is_relative_to(path) or path.is_relative_to(candidate) for path in protected):
+            raise ValueError(f"Output overlaps website source: {candidate}")
+    if output.is_symlink() or (destination.exists() and not destination.is_dir()):
+        raise ValueError(f"Site output must be a directory: {output}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    workspace = Path(mkdtemp(prefix=".story-site-", dir=destination.parent))
+    draft, previous = workspace / "next", workspace / "previous"
+    try:
+        stories, art = render_site(draft, base, site_url)
+        if destination.exists():
+            destination.rename(previous)
+        try:
+            draft.rename(destination)
+        except OSError:
+            if previous.exists() and not destination.exists():
+                previous.rename(destination)
+            raise
+        if previous.exists():
+            shutil.rmtree(previous)
+    finally:
+        # Keep the previous edition recoverable if a failed swap could not restore it.
+        if not previous.exists():
+            shutil.rmtree(workspace)
+    print(f"Built {stories} story readers and {art} gallery images from local catalogs")
+
+
+def render_site(output: Path, base: str, site_url: str) -> tuple[int, int]:
     stories = read_json("catalog.json")["stories"]
     art = catalog_art(stories, base)
     covers = {story["slug"]: "" for story in stories}
@@ -373,8 +421,6 @@ def build(output: Path, base: str, site_url: str) -> None:
     for item in art:
         if item["type"] != "Covers":
             art_by_story[item["slug"]].append(item)
-    if output.exists():
-        shutil.rmtree(output)
     (output / "art").mkdir(parents=True)
     (output / "library").mkdir()
     (output / "stories").mkdir()
@@ -390,12 +436,12 @@ def build(output: Path, base: str, site_url: str) -> None:
     # left in the checkout must never leak into an empty deployment.
     scene = library_scene_data(stories, art, base)
     urls = {item[field] for item in art for field in ("full", "thumbnail")}
-    if scene["stories"]:
+    if scene.get("atlasSrc"):
         urls.add(scene["atlasSrc"])
-        for book in scene["stories"]:
-            urls.add(book["cover"])
-            for study in book["references"]:
-                urls.update((study["src"], study["full"]))
+    for book in scene["stories"]:
+        urls.add(book["cover"])
+        for study in book["references"]:
+            urls.update((study["src"], study["full"]))
     for url in urls:
         if urlsplit(url).scheme == "https":
             continue
@@ -425,7 +471,7 @@ def build(output: Path, base: str, site_url: str) -> None:
         for story in stories
     ], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (output / "art" / "index.html").write_text(
-        build_art_page(artwork_count, base, site_url, story_count=len(stories)), encoding="utf-8")
+        build_art_page(art, base, site_url, story_count=len(stories)), encoding="utf-8")
     missing_page = '<section class="page-intro wrap"><h1>Page unavailable</h1>' + f'<p><a href="{base}library/">Browse the library</a></p></section>'
     (output / "404.html").write_text(shell(
         "Page unavailable", "Browse the current story library.", missing_page, "", base, site_url,
@@ -460,7 +506,7 @@ def build(output: Path, base: str, site_url: str) -> None:
         f"User-agent: *\nAllow: /\nSitemap: {site_url.rstrip('/') + base}sitemap.xml\n", encoding="utf-8",
     )
     (output / ".nojekyll").touch()
-    print(f"Built {len(stories)} story readers and {len(art)} gallery images from local catalogs")
+    return len(stories), len(art)
 
 
 if __name__ == "__main__":
