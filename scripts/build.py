@@ -7,9 +7,11 @@ from collections import defaultdict
 from hashlib import sha256
 import html
 import json
+import os
 from pathlib import Path
 import re
 import shutil
+from tempfile import mkdtemp
 from urllib.parse import quote, urlsplit
 
 import markdown
@@ -27,7 +29,6 @@ LIBRARY_JS_VERSION = sha256((STATIC / "living-library.js").read_bytes() +
 LIBRARY_CSS_VERSION = sha256((STATIC / "living-library.css").read_bytes()).hexdigest()[:12]
 SOURCE_REPO = "https://github.com/BoundlessStudio/story-computing-machine"
 DEFAULT_SITE_URL = "https://stories.rgbknights.com"
-ART_TYPES = ("Covers", "Characters", "Locations")
 
 
 def read_json(name: str) -> dict | list:
@@ -58,29 +59,26 @@ def theme_toggle() -> str:
 def shell(title: str, description: str, body: str, active: str, base: str,
           site_url: str, page_path: str = "", image: str | None = None,
           immersive: bool = False, head_extra: str = "", body_class: str = "immersive-body",
-          *, story_count: int, artwork_count: int) -> str:
+          *, story_count: int, cover_count: int) -> str:
     canonical = site_url.rstrip("/") + base + page_path
     page_title = f"{title} · Story Computing Machine"
     preview_image = image or site_url.rstrip("/") + base + "apple-touch-icon.png"
+    if image and image.startswith("/"):
+        preview_image = site_url.rstrip("/") + image
     preview_alt = (f"Cover art for {title}" if image else
                    "Story Computing Machine book emblem")
     page_type = "article" if page_path.startswith("stories/") else "website"
-    nav = "".join(
-        f'<a href="{base}{path}"{current}>{label}</a>'
-        for label, path, current in (
-            (label, path, ' aria-current="page"' if active == label else "")
-            for label, path in (("Library", "library/"), ("Gallery", "art/"))
-        )
-    )
+    current = ' aria-current="page"' if active == "Library" else ""
+    nav = f'<a href="{base}library/"{current}>Library</a>'
     header_class = 'site-header immersive-header' if immersive else 'site-header'
     story_label = "story" if story_count == 1 else "stories"
-    artwork_label = "artwork" if artwork_count == 1 else "artworks"
+    cover_label = "cover" if cover_count == 1 else "covers"
     header = (f'<header class="{header_class}"><div class="site-brand"><a class="site-mark" href="{base}" '
               f'aria-label="Story Computing Machine home"><img class="brand-icon" '
               f'src="{base}favicon.svg?v={ICON_VERSION}" alt="">'
               '<span class="site-mark-long">Story Computing Machine</span>'
               '<span class="site-mark-short">Story Machine</span></a>'
-              f'<p class="site-counts">{story_count:,} {story_label} · {artwork_count:,} {artwork_label}</p></div>'
+              f'<p class="site-counts">{story_count:,} {story_label} · {cover_count:,} {cover_label}</p></div>'
               f'<div class="site-header-actions"><nav aria-label="Main navigation">{nav}</nav>{theme_toggle()}</div></header>')
     if immersive:
         footer = ""
@@ -112,15 +110,15 @@ def shell(title: str, description: str, body: str, active: str, base: str,
 
 
 def catalog_art(stories: list[dict], base: str) -> list[dict]:
-    by_slug = {story["slug"]: story for story in stories}
-    gallery = []
-    for item in read_json("art.json"):
-        slug = item["slug"]
-        if slug in by_slug:
-            story = by_slug[slug]
-            gallery.append({**item, "story": story["title"], "prompt": story["prompt"],
-                            "reader": base + "stories/" + quote(slug) + "/"})
-    return gallery
+    published = dict.fromkeys(story["slug"] for story in stories)
+    local_covers = {}
+    for slug in published:
+        path = f"story-covers/{slug}.png"
+        if re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) and (STATIC / path).is_file():
+            local_covers[slug] = {"slug": slug, "type": "Covers", "full": base + path}
+    records = [item for item in read_json("art.json")
+               if item["slug"] in published and item["slug"] not in local_covers]
+    return [*records, *local_covers.values()]
 
 
 def cover_image(cover: str, title: str, *, lazy: bool = False) -> str:
@@ -141,10 +139,11 @@ def story_card(story: dict, cover: str, base: str) -> str:
 <div class="card-copy"><p class="eyebrow">{esc(story['created'])} · {esc(story['rating'])}</p><h2><a href="{url}">{esc(story['title'])}</a></h2><p class="story-prompt">{esc(story['prompt'])}</p><button class="prompt-toggle" type="button" aria-haspopup="dialog" aria-controls="prompt-dialog" aria-label="Read full prompt for {esc(story['title'])}" hidden>Read full prompt</button></div></article>"""
 
 
-def build_index(stories: list[dict], covers: dict[str, str], base: str, site_url: str, *, artwork_count: int) -> str:
+def build_index(stories: list[dict], covers: dict[str, str], base: str, site_url: str, *, cover_count: int) -> str:
     if not stories:
-        return empty_listing("Library", "Story library", "No stories are published.", "library/", base,
-                             site_url, story_count=0, artwork_count=artwork_count)
+        body = '<section class="page-intro wrap"><h1>Story library</h1><p>No stories are published.</p></section>'
+        return shell("Library", "No stories are published.", body, "Library", base, site_url, "library/",
+                     story_count=0, cover_count=cover_count)
     cards = "".join(story_card(story, covers[story["slug"]], base) for story in stories)
     ratings = ("General", "Teen", "Mature", "Explicit")
     rating_buttons = "".join(
@@ -152,64 +151,55 @@ def build_index(stories: list[dict], covers: dict[str, str], base: str, site_url
         for rating in ratings
     )
     visible = sum(story["rating"] != "Explicit" for story in stories)
-    body = f"""<section class="page-intro wrap"><p class="eyebrow">Shared-universe fiction</p><h1>Story library</h1><p>Browse the collection, find a story, and stay a while.</p><div class="intro-links"><span>{len(stories)} stories</span><a href="{base}art/">Explore the gallery ↗</a></div></section>
+    body = f"""<section class="page-intro wrap"><p class="eyebrow">Shared-universe fiction</p><h1>Story library</h1><p>Browse the collection, find a story, and stay a while.</p></section>
 <section class="wrap listing" aria-label="Stories"><div class="controls"><label class="search-field">Search stories<input id="story-search" type="search" placeholder="Title or writing prompt" autocomplete="off"></label></div><fieldset class="rating-filters" id="rating-filter" aria-describedby="rating-filter-help"><legend>Audience ratings</legend><div class="rating-toggles">{rating_buttons}</div><p class="filter-hint" id="rating-filter-help">Choose any combination of ratings.</p></fieldset><p class="results" id="story-results" role="status" aria-live="polite">{visible} stories</p><div class="story-grid" id="story-grid">{cards}</div><p class="empty" id="story-empty" hidden>No stories match those filters.</p></section>
 <dialog class="prompt-dialog" id="prompt-dialog" aria-labelledby="prompt-dialog-title" aria-describedby="prompt-dialog-meta"><form method="dialog"><button class="dialog-close" aria-label="Close writing prompt" autofocus>×</button></form><header class="prompt-dialog-heading"><p class="eyebrow">[WP] · Writing prompt</p><h2 id="prompt-dialog-title"></h2><p id="prompt-dialog-meta"></p></header><p class="prompt-dialog-text" id="prompt-dialog-text" tabindex="0"></p><footer class="prompt-dialog-actions"><a id="prompt-dialog-reader">Read the story →</a></footer></dialog>
 <dialog class="rating-warning" id="explicit-warning" aria-labelledby="explicit-warning-title" aria-describedby="explicit-warning-description"><form method="dialog"><h2 id="explicit-warning-title">Explicit material</h2><p id="explicit-warning-description">Stories rated Explicit contain adult material. Do you want to include them in your library results?</p><div class="rating-warning-actions"><button type="submit" value="cancel" autofocus>Keep Explicit hidden</button><button class="confirm-explicit" type="submit" value="confirm">Show Explicit stories</button></div></form></dialog>"""
-    return shell("Library", "Explore original fiction and artwork across a shared universe of magic, mystery, and imagined worlds.", body,
-                 "Library", base, site_url, "library/", story_count=len(stories), artwork_count=artwork_count)
-
-
-def empty_listing(active: str, title: str, message: str, path: str, base: str, site_url: str,
-                  *, story_count: int, artwork_count: int) -> str:
-    body = f'<section class="page-intro wrap"><h1>{title}</h1><p>{message}</p></section>'
-    return shell(active, message, body, active, base, site_url, path,
-                 story_count=story_count, artwork_count=artwork_count)
+    return shell("Library", "Explore original fiction across a shared universe of magic, mystery, and imagined worlds.", body,
+                 "Library", base, site_url, "library/", story_count=len(stories), cover_count=cover_count)
 
 
 def library_scene_data(stories: list[dict], art: list[dict], base: str) -> dict:
-    """Every published book, with same-story references and same-origin cover textures."""
+    """Present published covers at the desk, including editions with a prepared room atlas."""
     empty = {"base": base, "total": 0, "stories": []}
     if not stories:
         return empty
-    panorama = read_json("panorama.json")
-    if not panorama["atlas"]:
-        return empty
-    location_manifest = read_json("story-locations.json")
-    locations = location_manifest["locations"]
-    by_slug = {story["slug"]: story for story in stories}
+    def story_fields(story: dict) -> dict:
+        slug = story["slug"]
+        return {"slug": slug, "title": story["title"], "rating": story["rating"],
+                "prompt": " ".join(story["prompt"].split()), "created": story["created"],
+                "createdAt": story["createdAt"], "url": base + "stories/" + quote(slug) + "/"}
+
+    catalog = sorted(stories, key=lambda story: story["createdAt"], reverse=True)
+    atlas = read_json("panorama.json")["atlas"]
+    covers = {item["slug"]: item["full"] for item in art if item["type"] == "Covers"}
+    local = {slug for slug, url in covers.items() if url == f"{base}story-covers/{slug}.png"}
+    prepared = read_json("story-locations.json") if atlas and len(local) < len(stories) else {}
+    cover_slots = {slug: slot for slot, (slug, kind) in enumerate(atlas["tiles"]) if kind == "cover"} if atlas else {}
     references = defaultdict(list)
     for item in art:
-        if item["type"] != "Covers" and item["slug"] in by_slug:
+        if item["type"] != "Covers":
             references[item["slug"]].append(item)
 
-    def story_fields(story: dict) -> dict:
-        return {"slug": story["slug"], "title": story["title"], "rating": story["rating"],
-                "prompt": " ".join(story["prompt"].split()), "created": story["created"],
-                "createdAt": story["createdAt"], "url": base + "stories/" + quote(story["slug"]) + "/"}
-
-    prepared = location_manifest["covers"]
-    catalog = sorted(stories, key=lambda story: story["createdAt"], reverse=True)
-    if missing := set(by_slug) - (set(locations) & set(prepared)):
-        raise ValueError(f"Missing living library art: {', '.join(sorted(missing))}")
-    for slug in by_slug:
-        source = locations[slug].get("source")
-        if source is not None and not source.startswith(f"stories/{slug}/art/"):
-            raise ValueError(f"Location for {slug} belongs to another story: {source}")
-    atlas = panorama["atlas"]
-    cover_slots = {slug: slot for slot, (slug, kind) in enumerate(atlas["tiles"]) if kind == "cover"}
-    if missing := set(by_slug) - set(cover_slots):
-        raise ValueError(f"Missing flock cover atlas entries: {', '.join(sorted(missing))}")
     books = []
     for story in catalog:
         slug = story["slug"]
-        location = locations[slug]
-        # The prepared location loads immediately. Remaining studies retain their
-        # source's own title and slug; never borrow another story's artwork.
-        studies = [{"src": base + location["src"], "full": base + location["src"],
-                    "title": re.sub(r"\s+(?:Original|Selected)$", "", location["title"]),
-                    "slug": slug}]
-        remaining = [item for item in references[slug] if item["id"] != location.get("source")]
+        if slug in local:
+            books.append(story_fields(story) | {"cover": covers[slug], "references": []})
+            continue
+        texture = prepared.get("covers", {}).get(slug)
+        cover = base + texture if texture else covers.get(slug)
+        if not cover:
+            continue
+        location = prepared.get("locations", {}).get(slug, {})
+        source = location.get("source")
+        if source is not None and not source.startswith(f"stories/{slug}/art/"):
+            raise ValueError(f"Location for {slug} belongs to another story: {source}")
+        studies = []
+        if location:
+            studies.append({"src": base + location["src"], "full": base + location["src"],
+                            "title": re.sub(r"\s+(?:Original|Selected)$", "", location["title"]), "slug": slug})
+        remaining = [item for item in references[slug] if item["id"] != source]
         characters = [item for item in remaining if item["type"] == "Characters"]
         settings = [item for item in remaining if item["type"] != "Characters"]
         # Give the wider desk a mix of characters and places before filling
@@ -220,14 +210,20 @@ def library_scene_data(stories: list[dict], art: list[dict], base: str) -> dict:
                             "title": item["title"], "slug": slug})
             if len(studies) == 6:
                 break
-        books.append(story_fields(story) | {"cover": base + prepared[slug],
-                     "slot": cover_slots[slug], "references": studies,
-                     "art": base + "art/?story=" + quote(slug)})
-    return {"base": base, "total": len(books), "stories": books,
-            "atlasSrc": base + atlas["src"], "atlas": {"cols": atlas["cols"], "rows": atlas["rows"]}}
+        book = story_fields(story) | {"cover": cover, "references": studies}
+        if slug in cover_slots:
+            book["slot"] = cover_slots[slug]
+        books.append(book)
+    room = {"base": base, "total": len(books), "stories": books}
+    if atlas and books and all("slot" in book for book in books):
+        room.update(atlasSrc=base + atlas["src"], atlas={"cols": atlas["cols"], "rows": atlas["rows"]})
+    elif len(books) == 1 and books[0]["slug"] in local:
+        books[0]["slot"] = 0
+        room.update(atlasSrc=books[0]["cover"], atlas={"cols": 1, "rows": 1})
+    return room
 
 
-def build_living_library(base: str, site_url: str, stories: list[dict], art: list[dict], scene: dict) -> str:
+def build_living_library(base: str, site_url: str, stories: list[dict], scene: dict, *, cover_count: int) -> str:
     data = json.dumps(scene, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     if not scene["stories"]:
         message = "The library is empty." if not stories else "The reading desk is empty."
@@ -238,7 +234,7 @@ def build_living_library(base: str, site_url: str, stories: list[dict], art: lis
 <script type="module" src="{base}living-library.js?v={LIBRARY_JS_VERSION}"></script>"""
         head = f'<link rel="stylesheet" href="{base}living-library.css?v={LIBRARY_CSS_VERSION}">'
         return shell("The Living Library", message, body, "Discover", base, site_url, immersive=True,
-                     head_extra=head, body_class="living-library-body", story_count=len(stories), artwork_count=len(art))
+                     head_extra=head, body_class="living-library-body", story_count=len(stories), cover_count=cover_count)
     first = scene["stories"][0]
     # Keep the loading gate in the document so delayed CSS or modules cannot
     # expose unpositioned paper and controls before the first rendered frame.
@@ -287,7 +283,6 @@ body:not(.is-library-loading) .ll-loading{opacity:0;visibility:hidden;pointer-ev
 <aside class="ll-prompt" id="ll-prompt" aria-labelledby="ll-prompt-heading"><div class="ll-prompt-copy"><p id="ll-prompt-text">{esc(first['prompt'])}</p></div><div class="ll-story" id="ll-story"><p class="ll-story-meta" id="ll-story-meta">{esc(first['rating'])} · Original fiction</p><h3 id="ll-story-title">{esc(first['title'])}</h3></div></aside>
 <h2 class="ll-prompt-label" id="ll-prompt-heading">[WP]</h2>
 <a class="ll-book-link" id="ll-read" href="{first['url']}" aria-label="Read {esc(first['title'])}"><span class="ll-announcement">Read this story</span></a>
-<a class="ll-art-link" id="ll-art-link" href="{first['art']}">Reference studies <span aria-hidden="true">↗</span></a>
 <p class="ll-scroll-hint" id="ll-scroll-hint"><span class="ll-mouse" aria-hidden="true"></span><span>Scroll to Discover</span></p>
 </div>
 <a class="ll-book-fallback" id="ll-book-fallback" href="{first['url']}" aria-label="Read {esc(first['title'])}"><img id="ll-fallback-cover" src="{first['cover']}" alt="Cover of {esc(first['title'])}"></a>
@@ -300,9 +295,9 @@ body:not(.is-library-loading) .ll-loading{opacity:0;visibility:hidden;pointer-ev
 <script type="application/json" id="living-library-data">{data}</script>
 {loading_bootstrap}
 <script type="module" src="{base}living-library.js?v={LIBRARY_JS_VERSION}" id="ll-scene-script"></script>"""
-    return shell("The Living Library", "A library in motion. Discover original stories, their writing prompts, and the art of their worlds in an immersive reading room.",
+    return shell("The Living Library", "Discover original stories, their covers, and the prompts that inspired them in an immersive reading room.",
                  body, "Discover", base, site_url, immersive=True, head_extra=head,
-                 body_class="living-library-body is-library-loading", story_count=len(stories), artwork_count=len(art))
+                 body_class="living-library-body is-library-loading", story_count=len(stories), cover_count=cover_count)
 
 
 def prompt_markup(prompt: str) -> str:
@@ -317,8 +312,8 @@ def prose_markup(body: str, title: str) -> str:
     return markdown.markdown("\n".join(lines), extensions=["extra", "sane_lists"])
 
 
-def build_story(story: dict, stories: list[dict], covers: dict[str, str], art: list[dict],
-                base: str, site_url: str, *, artwork_count: int) -> str:
+def build_story(story: dict, stories: list[dict], covers: dict[str, str],
+                base: str, site_url: str, *, cover_count: int) -> str:
     slug = story["slug"]
     position = stories.index(story)
     neighbors = []
@@ -326,26 +321,10 @@ def build_story(story: dict, stories: list[dict], covers: dict[str, str], art: l
                             ("Next", stories[position + 1] if position + 1 < len(stories) else None)):
         if neighbor:
             neighbors.append(f'<a href="{base}stories/{quote(neighbor["slug"])}/"><span>{label} story</span><strong>{esc(neighbor["title"])}</strong></a>')
-    art_link = f'<a href="{base}art/?story={quote(slug)}">View {len(art)} artwork items ↗</a>' if art else ""
-    body = f"""<div class="reader wrap"><p><a class="back-link" href="{base}library/">← Library</a></p><header class="reader-header"><div><p class="eyebrow">{esc(story['created'])} · {esc(story['rating'])}</p><h1>{esc(story['title'])}</h1><div class="reader-links">{art_link}</div></div>{cover_image(covers[slug], story["title"])}</header><div class="reader-content"><aside class="prompt"><h2>Writing prompt</h2>{prompt_markup(story['prompt'])}</aside><article class="prose">{prose_markup(story['body'], story['title'])}</article></div><nav class="reader-neighbors" aria-label="More stories">{''.join(neighbors)}</nav></div>"""
+    body = f"""<div class="reader wrap"><p><a class="back-link" href="{base}library/">← Library</a></p><header class="reader-header"><div><p class="eyebrow">{esc(story['created'])} · {esc(story['rating'])}</p><h1>{esc(story['title'])}</h1></div>{cover_image(covers[slug], story["title"])}</header><div class="reader-content"><aside class="prompt"><h2>Writing prompt</h2>{prompt_markup(story['prompt'])}</aside><article class="prose">{prose_markup(story['body'], story['title'])}</article></div><nav class="reader-neighbors" aria-label="More stories">{''.join(neighbors)}</nav></div>"""
     return shell(story["title"], " ".join(story["prompt"].split())[:200], body,
                  "Library", base, site_url, f"stories/{slug}/", covers[slug],
-                 story_count=len(stories), artwork_count=artwork_count)
-
-
-def build_art_page(count: int, base: str, site_url: str, *, story_count: int) -> str:
-    if not count:
-        return empty_listing("Gallery", "Artwork gallery", "No artwork is published.", "art/", base,
-                             site_url, story_count=story_count, artwork_count=0)
-    buttons = "".join(
-        f'<button class="collection-toggle" type="button" data-art-type="{esc(kind)}" aria-pressed="false">{esc(kind)}</button>'
-        for kind in ART_TYPES
-    )
-    body = f"""<section class="page-intro wrap"><p class="eyebrow">From the story collection</p><h1>Artwork gallery</h1><p>Covers, character studies, landscapes, and interiors.</p><div class="intro-links"><span>{count:,} images</span><a href="{base}library/">Browse the library ↗</a></div></section>
-<section class="wrap listing" data-art-json="{base}art.json"><div class="controls"><label class="search-field">Search artwork<input id="art-search" type="search" placeholder="Story title, prompt, or artwork name" autocomplete="off"></label></div><fieldset class="art-collections" id="art-type"><legend>Collection</legend><div class="collection-toggles"><button class="collection-toggle" type="button" data-art-type="all" aria-pressed="true">All artwork</button>{buttons}</div></fieldset><p class="results" id="art-results" role="status" aria-live="polite">Loading artwork…</p><div class="art-grid" id="art-grid"></div><p class="empty" id="art-empty" hidden>No artwork matches those filters.</p><div class="art-sentinel" id="art-sentinel" aria-hidden="true" hidden></div><button class="button" id="art-more" type="button" hidden>Load more images</button></section>
-<dialog class="art-dialog" id="art-dialog" aria-label="Artwork viewer"><button class="dialog-close" id="dialog-close" type="button" aria-label="Close artwork">×</button><img id="dialog-image" alt=""><div class="dialog-copy"><p class="eyebrow" id="dialog-type"></p><h2 id="dialog-title"></h2><p id="dialog-story"></p><div class="reader-links"><a id="dialog-reader" href="#">Read the story ↗</a><a id="dialog-original" href="#" target="_blank" rel="noopener">Open original ↗</a></div></div></dialog>"""
-    return shell("Gallery", "Explore covers, character studies, landscapes, and interiors from the Story Computing Machine.", body,
-                 "Gallery", base, site_url, "art/", story_count=story_count, artwork_count=count)
+                 story_count=len(stories), cover_count=cover_count)
 
 
 def redirect_page(destination: str, title: str) -> str:
@@ -358,25 +337,44 @@ def redirect_page(destination: str, title: str) -> str:
 def build(output: Path, base: str, site_url: str) -> None:
     if not base.startswith("/") or not base.endswith("/") or "//" in base:
         raise ValueError("Base path must start and end with / and contain no //")
-    resolved_output = output.resolve()
-    protected = (CONTENT, STATIC, ROOT / "scripts", ROOT / "tests", ROOT / ".git")
-    if resolved_output == ROOT or resolved_output in ROOT.parents or any(
-        resolved_output == path or path in resolved_output.parents for path in protected
-    ):
-        raise ValueError(f"Output overlaps website source: {resolved_output}")
+    destination = output.resolve()
+    sources = (CONTENT, STATIC, *(ROOT / name for name in (".agents", ".git", ".github",
+                                                            "scripts", "src", "tests")))
+    protected = {path for source in sources for path in (source, source.resolve())}
+    for candidate in (Path(os.path.abspath(output)), destination):
+        if any(candidate.is_relative_to(path) or path.is_relative_to(candidate) for path in protected):
+            raise ValueError(f"Output overlaps website source: {candidate}")
+    if output.is_symlink() or (destination.exists() and not destination.is_dir()):
+        raise ValueError(f"Site output must be a directory: {output}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    workspace = Path(mkdtemp(prefix=".story-site-", dir=destination.parent))
+    draft, previous = workspace / "next", workspace / "previous"
+    try:
+        stories, covers = render_site(draft, base, site_url)
+        if destination.exists():
+            destination.rename(previous)
+        try:
+            draft.rename(destination)
+        except OSError:
+            if previous.exists() and not destination.exists():
+                previous.rename(destination)
+            raise
+        if previous.exists():
+            shutil.rmtree(previous)
+    finally:
+        # Keep the previous edition recoverable if a failed swap could not restore it.
+        if not previous.exists():
+            shutil.rmtree(workspace)
+    print(f"Built site from local catalogs (stories={stories}, covers={covers})")
+
+
+def render_site(output: Path, base: str, site_url: str) -> tuple[int, int]:
     stories = read_json("catalog.json")["stories"]
     art = catalog_art(stories, base)
     covers = {story["slug"]: "" for story in stories}
     covers.update({item["slug"]: item["full"] for item in art if item["type"] == "Covers"})
-    artwork_count = len(art)
-    art_by_story = defaultdict(list)
-    for item in art:
-        if item["type"] != "Covers":
-            art_by_story[item["slug"]].append(item)
-    if output.exists():
-        shutil.rmtree(output)
-    (output / "art").mkdir(parents=True)
-    (output / "library").mkdir()
+    cover_count = sum(bool(cover) for cover in covers.values())
+    (output / "library").mkdir(parents=True)
     (output / "stories").mkdir()
     for filename in ("styles.css", "app.js", "living-library.js", "living-library.css", "library-performance.js", "favicon.svg", "favicon-32.png",
                      "apple-touch-icon.png"):
@@ -389,13 +387,13 @@ def build(output: Path, base: str, site_url: str) -> None:
     # Only publish files referenced by this edition. A stale atlas or old cover
     # left in the checkout must never leak into an empty deployment.
     scene = library_scene_data(stories, art, base)
-    urls = {item[field] for item in art for field in ("full", "thumbnail")}
-    if scene["stories"]:
+    urls = {cover for cover in covers.values() if cover}
+    if scene.get("atlasSrc"):
         urls.add(scene["atlasSrc"])
-        for book in scene["stories"]:
-            urls.add(book["cover"])
-            for study in book["references"]:
-                urls.update((study["src"], study["full"]))
+    for book in scene["stories"]:
+        urls.add(book["cover"])
+        for study in book["references"]:
+            urls.update((study["src"], study["full"]))
     for url in urls:
         if urlsplit(url).scheme == "https":
             continue
@@ -409,7 +407,7 @@ def build(output: Path, base: str, site_url: str) -> None:
         shutil.copy2(STATIC / path, destination)
     shutil.copytree(STATIC / "vendor", output / "vendor")
     (output / "index.html").write_text(
-        build_living_library(base, site_url, stories, art, scene), encoding="utf-8")
+        build_living_library(base, site_url, stories, scene, cover_count=cover_count), encoding="utf-8")
     (output / "cover-feed.json").write_text(json.dumps([
         {"title": story["title"], "rating": story["rating"], "prompt": story["prompt"],
          "createdAt": story["createdAt"],
@@ -417,40 +415,36 @@ def build(output: Path, base: str, site_url: str) -> None:
         for story in stories
     ], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (output / "library" / "index.html").write_text(
-        build_index(stories, covers, base, site_url, artwork_count=artwork_count), encoding="utf-8")
+        build_index(stories, covers, base, site_url, cover_count=cover_count), encoding="utf-8")
     (output / "guide-catalog.json").write_text(json.dumps([
         {"slug": story["slug"], "title": story["title"], "rating": story["rating"],
          "canon": story["canon"], "prompt": story["prompt"], "body": story["body"],
          "cover": covers[story["slug"]], "url": base + "stories/" + quote(story["slug"]) + "/"}
         for story in stories
     ], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (output / "art" / "index.html").write_text(
-        build_art_page(artwork_count, base, site_url, story_count=len(stories)), encoding="utf-8")
     missing_page = '<section class="page-intro wrap"><h1>Page unavailable</h1>' + f'<p><a href="{base}library/">Browse the library</a></p></section>'
     (output / "404.html").write_text(shell(
         "Page unavailable", "Browse the current story library.", missing_page, "", base, site_url,
-        "404.html", story_count=len(stories), artwork_count=artwork_count), encoding="utf-8")
-    (output / "art.json").write_text(json.dumps(art, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        "404.html", story_count=len(stories), cover_count=cover_count), encoding="utf-8")
     for story in stories:
         slug = story["slug"]
         destination = output / "stories" / slug
         destination.mkdir()
         (destination / "index.html").write_text(
-            build_story(story, stories, covers, art_by_story[slug], base, site_url, artwork_count=artwork_count),
+            build_story(story, stories, covers, base, site_url, cover_count=cover_count),
             encoding="utf-8",
         )
         (output / "stories" / f"{slug}.html").write_text(
             redirect_page(base + f"stories/{quote(slug)}/", story["title"]), encoding="utf-8",
         )
-    for old_path, category in (("characters.html", "Characters"),
-                               ("landscapes.html", "Locations"),
-                               ("interiors.html", "Locations")):
-        (output / old_path).write_text(
-            redirect_page(base + f"art/?type={quote(category)}", category), encoding="utf-8",
-        )
+    library_redirect = redirect_page(base + "library/", "the story library")
+    for old_path in ("art/index.html", "characters.html", "landscapes.html", "interiors.html"):
+        target = output / old_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(library_redirect, encoding="utf-8")
     sitemap = "".join(
         f"<url><loc>{esc(site_url.rstrip('/') + base + path)}</loc></url>"
-        for path in ["", "library/", "art/"] + [f"stories/{s['slug']}/" for s in stories]
+        for path in ["", "library/"] + [f"stories/{s['slug']}/" for s in stories]
     )
     (output / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sitemap}</urlset>',
@@ -460,7 +454,7 @@ def build(output: Path, base: str, site_url: str) -> None:
         f"User-agent: *\nAllow: /\nSitemap: {site_url.rstrip('/') + base}sitemap.xml\n", encoding="utf-8",
     )
     (output / ".nojekyll").touch()
-    print(f"Built {len(stories)} story readers and {len(art)} gallery images from local catalogs")
+    return len(stories), cover_count
 
 
 if __name__ == "__main__":

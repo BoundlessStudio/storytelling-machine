@@ -1,8 +1,8 @@
 import * as THREE from './vendor/three.module.min.js';
 import { initialRenderQuality, RenderBudget, SpatialGrid } from './library-performance.js';
 
-/* The Living Library. All story covers share one atlas in the school. Only the
- * book on the desk uses its larger cover, and only nearby studies are loaded. */
+/* The desk loads each book's cover directly. Prepared editions can also
+ * texture the flying books with a shared atlas. */
 const $ = id => document.getElementById(id);
 const root = $('living-library');
 const data = JSON.parse($('living-library-data').textContent);
@@ -104,7 +104,6 @@ function showStory(nextIndex, announce = true) {
   $('ll-book-fallback').setAttribute('aria-label', `Read ${story.title}`);
   $('ll-fallback-cover').src = story.cover;
   $('ll-fallback-cover').alt = `Cover of ${story.title}`;
-  $('ll-art-link').href = story.art;
   photos = story.references;
   const container = $('ll-references');
   container.replaceChildren();
@@ -867,8 +866,7 @@ function createLibrary() {
   const cardClip = box(1.95, .115, .13, 4.2, deskTop + .22, 4.78, gold, deskSetup);
   const promptLabelPose = new THREE.Object3D(); promptLabelPose.position.set(4.2, deskTop + .02, 5.85); promptLabelPose.rotation.x = -Math.PI / 2;
   const scrollHintPose = new THREE.Object3D(); scrollHintPose.position.set(0, deskTop + .02, 6); scrollHintPose.rotation.x = -Math.PI / 2;
-  const referenceLabelPose = new THREE.Object3D(); referenceLabelPose.position.set(-4.2, deskTop + .02, 5.85); referenceLabelPose.rotation.x = -Math.PI / 2;
-  deskSetup.add(promptLabelPose, scrollHintPose, referenceLabelPose);
+  deskSetup.add(promptLabelPose, scrollHintPose);
   const photoLayouts = [
     { width: 2.5, height: 1.82, poses: [
       { x: -4.35, z: 2.55, angle: -.18 },
@@ -914,7 +912,6 @@ function createLibrary() {
     projectPaper($('ll-prompt'), cardPose, 3.25, 4.45, 360, 500);
     projectPaper($('ll-prompt-heading'), promptLabelPose, 2.8, .62, 300, 70);
     projectPaper($('ll-scroll-hint'), scrollHintPose, 3.5, .48, 360, 60);
-    projectPaper($('ll-art-link'), referenceLabelPose, 2.8, .48, 300, 60);
     const photos = [...$('ll-references').children];
     const layout = photoLayouts[photos.length > 3 ? 1 : 0];
     photos.forEach((element, i) => {
@@ -927,7 +924,7 @@ function createLibrary() {
     const spread = clamp((camera.aspect - 1.6) / .5, 0, 1);
     const panels = [
       [cardPose, 3.25, 4.45], [promptLabelPose, 2.8, .62],
-      [scrollHintPose, 3.5, .48], [referenceLabelPose, 2.8, .48],
+      [scrollHintPose, 3.5, .48],
     ];
     // Fit both study arrangements so changing stories never changes the camera.
     photoLayouts.forEach(layout => layout.poses.forEach(pose => {
@@ -987,10 +984,12 @@ function createLibrary() {
   }
   let atlasReady;
   const atlasPromise = new Promise(resolve => { atlasReady = resolve; });
-  const atlas = textureLoader.load(data.atlasSrc, () => atlasReady(), undefined, () => atlasReady());
-  keep(atlas); atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = budget.quality === 'full' ? 4 : 2;
+  const atlas = data.atlasSrc ? textureLoader.load(data.atlasSrc, atlasReady, undefined, atlasReady) : null;
+  if (atlas) {
+    keep(atlas); atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = budget.quality === 'full' ? 4 : 2;
+  } else atlasReady();
   function sampleBindingColors() {
-    if (!atlas.image?.width) return;
+    if (!atlas?.image?.width) return;
     const tileW = atlas.image.width / data.atlas.cols, tileH = atlas.image.height / data.atlas.rows;
     const sample = document.createElement('canvas'); sample.width = atlas.image.width; sample.height = atlas.image.height;
     const ctx = sample.getContext('2d', { willReadFrequently: true });
@@ -1055,6 +1054,7 @@ function createLibrary() {
   const uvSlots = new Float32Array(count * 4);
   const coverReveals = new Float32Array(count);
   stories.forEach((story, i) => {
+    if (!atlas) return;
     const col = story.slot % data.atlas.cols, row = Math.floor(story.slot / data.atlas.cols);
     uvSlots.set([(col + .008) / data.atlas.cols, (data.atlas.rows - 1 - row + .005) / data.atlas.rows, .984 / data.atlas.cols, .99 / data.atlas.rows], i * 4);
   });
@@ -1062,6 +1062,7 @@ function createLibrary() {
   frontGeometry.setAttribute('aCoverReveal', new THREE.InstancedBufferAttribute(coverReveals, 1).setUsage(THREE.DynamicDrawUsage));
   const frontMat = keep(new THREE.MeshStandardMaterial({ map: atlas, transparent: true, depthWrite: false, alphaTest: .01, roughness: .74, metalness: .03, envMapIntensity: .25, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   const shelfCoverMaterial = keep(new THREE.MeshStandardMaterial({ map: atlas, transparent: true, opacity: 0, depthWrite: false, roughness: .74, metalness: .03, envMapIntensity: .25, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  frontMat.visible = shelfCoverMaterial.visible = Boolean(atlas);
   frontMat.onBeforeCompile = shader => {
     shader.vertexShader = `attribute vec4 aCoverUv;\nattribute float aCoverReveal;\nvarying float vCoverReveal;\n${shader.vertexShader}`.replace('#include <uv_vertex>', '#include <uv_vertex>\nvCoverReveal = aCoverReveal;\n#ifdef USE_MAP\nvMapUv = aCoverUv.xy + uv * aCoverUv.zw;\n#endif');
     shader.fragmentShader = `varying float vCoverReveal;\n${shader.fragmentShader}`.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.a *= vCoverReveal;');
@@ -1409,7 +1410,8 @@ function createLibrary() {
   function preloadNeighbors(storyIndex) {
     [wrap(storyIndex - 1), wrap(storyIndex + 1)].forEach(n => {
       coverTexture(n);
-      if (budget.quality !== 'economy' && !navigator.connection?.saveData) { const img = new Image(); img.src = stories[n].references[0].src; }
+      const study = stories[n].references[0];
+      if (study && budget.quality !== 'economy' && !navigator.connection?.saveData) { const img = new Image(); img.src = study.src; }
     });
   }
   preloadNeighbors(index);
@@ -1723,7 +1725,7 @@ function createLibrary() {
       pool.limit = limit; pool.next %= limit; pool.points.geometry.setDrawRange(0, limit);
     }
     magicUniforms.uPixelRatio.value = renderer.getPixelRatio();
-    limitTexture(atlas, profile.atlasSize);
+    if (atlas) limitTexture(atlas, profile.atlasSize);
     trimCoverCache();
     for (const promise of coverCache.values()) promise.then(texture => { if (!rendererReleased && texture) { limitTexture(texture, budget.profile.coverSize); wake(); } });
     budget.reset(); qualityWarmUntil = performance.now() + 1500;

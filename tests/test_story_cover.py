@@ -1,0 +1,136 @@
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from scripts import story_cover
+
+
+STATIC = Path(story_cover.__file__).resolve().parents[1] / "static"
+
+
+class StoryCoverTests(unittest.TestCase):
+    def test_prompt_uses_the_index_title_and_complete_story(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            library = Path(tmp)
+            source = library / "paper-moon" / "story.md"
+            source.parent.mkdir()
+            body = "The moon fell into the pond.\n\nThe child folded it up."
+            source.write_text(body, encoding="utf-8")
+            (library / "INDEX.md").write_text("| [A Paper Moon?](paper-moon/story.md) | A child… |\n", encoding="utf-8")
+            result = subprocess.run([sys.executable, story_cover.__file__, source], check=True,
+                                    capture_output=True, encoding="utf-8")
+            self.assertIn("Title: A Paper Moon?", result.stdout)
+            self.assertTrue(result.stdout.strip().endswith(body))
+            self.assertEqual(list(source.parent.iterdir()), [source])
+            (library / "INDEX.md").unlink()
+            with self.assertRaisesRegex(ValueError, "exact story title"):
+                story_cover.read_story(source)
+            self.assertEqual(story_cover.read_story(source, "Moonlight")[1], "Moonlight")
+
+    def test_directed_prompt_uses_the_selected_passage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "the-flood.md"
+            source.write_text("# Éloïse and the Flood\n\nThe tide climbed the bell tower.\n"
+                              "Éloïse rang the bell.\n\nAt dawn, the tower sank.", encoding="utf-8")
+            direction = "Frame the bell, the rope under tension, and the rising tide through the opening."
+            excerpt = "The tide climbed the bell tower. Éloïse rang the bell."
+            result = subprocess.run(
+                [sys.executable, story_cover.__file__, source, "--direction", direction, "--excerpt", excerpt],
+                check=True, capture_output=True, encoding="utf-8",
+            )
+            self.assertIn("Title: Éloïse and the Flood", result.stdout)
+            self.assertIn(direction, result.stdout)
+            self.assertTrue(result.stdout.rstrip().endswith(excerpt))
+            self.assertNotIn("At dawn, the tower sank.", result.stdout)
+
+    def test_cover_direction_requires_a_passage_in_the_story(self):
+        story = "The river went quiet."
+        for direction, excerpt in (("Frame the river.", None), (None, story), ("   ", story)):
+            with self.subTest(direction=direction, excerpt=excerpt):
+                with self.assertRaisesRegex(ValueError, "--direction and --excerpt together"):
+                    story_cover.cover_prompt("The River", story, direction=direction, excerpt=excerpt)
+        with self.assertRaisesRegex(ValueError, "directly from the story"):
+            story_cover.cover_prompt("The River", story, direction="Frame the river.", excerpt="The river froze.")
+
+    def test_saving_twice_replaces_one_portrait_and_invalid_input_preserves_it(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(story_cover, "COVERS", Path(tmp)):
+            original = STATIC / "book-cover-9x16.png"
+            replacement = STATIC / "book-back-cover-9x16.png"
+            destination = story_cover.save_cover("one-story", original)
+            self.assertEqual(destination.read_bytes(), original.read_bytes())
+            self.assertEqual(story_cover.save_cover("one-story", replacement), destination)
+            with self.assertRaisesRegex(ValueError, "portrait"):
+                story_cover.save_cover("one-story", STATIC / "favicon-32.png")
+            self.assertEqual(destination.read_bytes(), replacement.read_bytes())
+            self.assertEqual(list(Path(tmp).iterdir()), [Path(tmp) / "one-story.png"])
+
+    def test_review_checks_the_image_before_the_story_and_gates_saving(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "the-flood.md"
+            story = "# The Flood\n\nThe tide climbed the stair."
+            source.write_text(story, encoding="utf-8")
+            original = STATIC / "book-cover-9x16.png"
+            other_image = STATIC / "book-back-cover-9x16.png"
+            review_file = root / "review.json"
+            covers = root / "covers"
+
+            def run(*args):
+                argv = ["story_cover.py", str(source), *map(str, args)]
+                with patch.object(sys, "argv", argv), patch.object(story_cover, "COVERS", covers):
+                    with redirect_stdout(StringIO()) as output, redirect_stderr(StringIO()):
+                        story_cover.main()
+                        return output.getvalue().strip()
+
+            def record(packet):
+                review_file.write_text(json.dumps(packet), encoding="utf-8")
+
+            with self.assertRaises(SystemExit):
+                run("--save", original)
+            review = json.loads(run("--review-image", original))
+            self.assertEqual(set(review), {"imageSha256", "size", "visual"})
+            review["visual"]["verdict"] = "revise"
+            record(review)
+            with self.assertRaisesRegex(ValueError, "passing visual review"):
+                run("--review-story", original, "--review", review_file)
+
+            review["visual"]["verdict"] = "pass"
+            record(review)
+            with self.assertRaisesRegex(ValueError, "thumbnail"):
+                run("--review-story", original, "--review", review_file)
+            review["visual"].update(thumbnail="Water on the stairs.", space="The treads lead to a landing.",
+                                    physical="A figure grips the rail.", finish="The cover reads clearly.",
+                                    visibleTitle="The Floor")
+            record(review)
+            with self.assertRaisesRegex(ValueError, "title on the cover"):
+                run("--review-story", original, "--review", review_file)
+
+            review["visual"]["visibleTitle"] = "The\nFlood"
+            record(review)
+            complete = json.loads(run("--review-story", original, "--review", review_file))
+            record(complete)
+            with self.assertRaisesRegex(ValueError, "passing story review"):
+                run("--save", original, "--review", review_file)
+            complete["story"].update(verdict="pass", excerpt="The tide fell.",
+                                     fidelity="The water has reached the stairs.", creativeChoices="Add a handrail.")
+            record(complete)
+            with self.assertRaisesRegex(ValueError, "review excerpt"):
+                run("--save", original, "--review", review_file)
+
+            complete["story"]["excerpt"] = "The tide climbed the stair."
+            record(complete)
+            with self.assertRaisesRegex(ValueError, "match this cover image"):
+                run("--save", other_image, "--review", review_file)
+            source.write_text(story + " The water kept rising.", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "current story and title"):
+                run("--save", original, "--review", review_file)
+            self.assertFalse(covers.exists())
+            source.write_text(story, encoding="utf-8")
+            destination = Path(run("--save", original, "--review", review_file))
+            self.assertEqual(destination.read_bytes(), original.read_bytes())
