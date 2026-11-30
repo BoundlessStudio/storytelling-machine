@@ -252,3 +252,43 @@ test('empty guide endpoints report the reset without a model request', async () 
     assert.equal(requests, 0);
   } finally { globalThis.fetch = original; }
 });
+
+test('the cover route serves only the revisions in the built R2 manifest', async () => {
+  const path = 'story-covers/example.png';
+  const key = 'story-covers/example/' + 'a'.repeat(64) + '.png';
+  const object = { size: 5, httpEtag: '"example"' };
+  const reads: string[] = [];
+  const url = 'https://stories.example/' + path;
+  const env: Env = {
+    ASSETS: { fetch: async (request) => {
+      assert.equal(String(request), 'https://stories.rgbknights.com/cover-objects.json');
+      return Response.json({ [path]: key });
+    } },
+    STORY_COVERS: {
+      get: async (name) => {
+        reads.push(name);
+        return { ...object, body: new Response('cover').body! };
+      },
+      head: async (name) => {
+        reads.push(name);
+        return object;
+      },
+    },
+    GUIDE_LIMIT: { limit: async () => ({ success: true }) },
+    OPENROUTER_API_KEY: '',
+  };
+  const cover = await worker.fetch(new Request(url), env);
+  assert.equal(cover.status, 200);
+  assert.equal(cover.headers.get('Content-Type'), 'image/png');
+  assert.equal(cover.headers.get('ETag'), object.httpEtag);
+  assert.equal(await cover.text(), 'cover');
+
+  const head = await worker.fetch(new Request(url, { method: 'HEAD' }), env);
+  assert.equal(head.headers.get('Content-Length'), '5');
+  assert.equal(await head.text(), '');
+  const unchanged = await worker.fetch(new Request(url, { headers: { 'If-None-Match': object.httpEtag } }), env);
+  assert.equal(unchanged.status, 304);
+  const retired = await worker.fetch(new Request('https://stories.example/story-covers/retired.png'), env);
+  assert.equal(retired.status, 404);
+  assert.deepEqual(reads, [key, key, key]);
+});

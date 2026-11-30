@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from hashlib import md5, sha256
 import json
 from pathlib import Path
 import re
@@ -10,6 +11,7 @@ from unittest.mock import patch
 from xml.etree import ElementTree
 
 from scripts import build as site
+from scripts import publish_covers
 
 
 def scene_from(page: str) -> dict:
@@ -42,6 +44,7 @@ class SiteBuildTests(unittest.TestCase):
                 self.assertFalse((output / name).exists(), name)
             for name in ("cover-feed.json", "guide-catalog.json"):
                 self.assertEqual(json.loads((output / name).read_text()), [])
+            self.assertEqual(json.loads((output / "cover-objects.json").read_text()), {})
             home = (output / "index.html").read_text(encoding="utf-8")
             self.assertEqual(scene_from(home), {"base": "/books/", "total": 0, "stories": []})
             self.assertIn('id="ll-canvas"', home)
@@ -130,6 +133,10 @@ class SiteBuildTests(unittest.TestCase):
                 url = "/test/story-covers/example.png"
                 self.assertFalse((output / "art.json").exists())
                 self.assertEqual([p.name for p in (output / "story-covers").iterdir()], ["example.png"])
+                digest = sha256((covers / "example.png").read_bytes()).hexdigest()
+                self.assertEqual(json.loads((output / "cover-objects.json").read_text()), {
+                    "story-covers/example.png": f"story-covers/example/{digest}.png",
+                })
                 scene = scene_from((output / "index.html").read_text(encoding="utf-8"))
                 self.assertEqual(scene["stories"][0]["cover"], url)
                 self.assertEqual(scene["stories"][0]["references"], [])
@@ -143,6 +150,34 @@ class SiteBuildTests(unittest.TestCase):
 
     def test_prose_does_not_repeat_matching_title(self) -> None:
         self.assertEqual(site.prose_markup("# A Test Story\n\nThe end.", "A Test Story"), "<p>The end.</p>")
+
+    def test_r2_upload_uses_the_built_manifest_and_reuses_verified_bytes(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            images = output / "story-covers"
+            images.mkdir()
+            data = b"approved cover"
+            cover = images / "example.png"
+            cover.write_bytes(data)
+            (images / "unpublished.png").write_bytes(b"unpublished")
+            key = f"story-covers/example/{sha256(data).hexdigest()}.png"
+            etag = md5(data, usedforsecurity=False).hexdigest()
+            (output / "cover-objects.json").write_text(json.dumps({"story-covers/example.png": key}))
+            args = (output, "test-covers", "a" * 32, "test-token")
+            with patch.object(publish_covers, "cloudflare", side_effect=[
+                {"result": []}, {"result": {"key": key, "etag": etag}},
+                {"result": [{"key": key, "etag": f'"{etag}"'}]},
+            ]) as request:
+                self.assertEqual(publish_covers.publish(*args), (1, 0))
+                upload = request.call_args
+                self.assertTrue(upload.args[0].endswith(f"/objects/{key}"))
+                self.assertEqual(upload.kwargs, {"method": "PUT", "data": data, "content_type": "image/png"})
+                self.assertEqual(publish_covers.publish(*args), (0, 1))
+                self.assertEqual(request.call_count, 3)
+                cover.write_bytes(b"changed after the build")
+                with self.assertRaisesRegex(ValueError, "do not match"):
+                    publish_covers.publish(*args)
+                self.assertEqual(request.call_count, 3)
 
     def test_output_cannot_replace_the_source_catalogs(self) -> None:
         with self.assertRaisesRegex(ValueError, "overlaps website source"):

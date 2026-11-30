@@ -405,6 +405,13 @@ def render_site(output: Path, base: str, site_url: str) -> tuple[int, int]:
         destination = output / path
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(STATIC / path, destination)
+    cover_objects = {}
+    for slug, url in covers.items():
+        path = f"story-covers/{slug}.png"
+        if url == base + path:
+            digest = sha256((output / path).read_bytes()).hexdigest()
+            cover_objects[path] = f"story-covers/{slug}/{digest}.png"
+    (output / "cover-objects.json").write_text(json.dumps(cover_objects), encoding="utf-8")
     shutil.copytree(STATIC / "vendor", output / "vendor")
     (output / "index.html").write_text(
         build_living_library(base, site_url, stories, scene, cover_count=cover_count), encoding="utf-8")
