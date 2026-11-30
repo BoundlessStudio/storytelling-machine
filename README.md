@@ -1,8 +1,8 @@
 # Story Computing Machine website
 
-This repository publishes the Living Library, its story readers and its artwork gallery. The writing collection lives in the [source repository](https://github.com/BoundlessStudio/story-computing-machine). [Visit the library](https://stories.rgbknights.com/).
+This repository publishes the Living Library, story readers, and their covers. The writing collection lives in the [source repository](https://github.com/BoundlessStudio/story-computing-machine). [Visit the library](https://stories.rgbknights.com/).
 
-The website’s publication catalogs were reset to zero on November 30, 2026. The empty homepage renders the marble shelves, brass loom and walnut desk. The header reports the current counts, and the library and gallery show their publication status with or without JavaScript. Both room themes and the accessible fallback work with an empty catalog.
+The website’s publication catalogs were reset to zero on November 30, 2026. The empty homepage renders the marble shelves, brass loom and walnut desk. The header counts published stories and covers, and the library shows its publication status with or without JavaScript. Former gallery URLs redirect to the library. Both room themes and the accessible fallback work with an empty catalog.
 
 The build reads the local publication snapshots in `content/catalog.json` and `content/art.json`. It prepares the new site in a temporary directory before replacing the previous output. It protects the site sources and only includes published stories in the readers, feeds and sitemap. The guide checks the published catalog before requesting questions or recommendations from OpenRouter.
 

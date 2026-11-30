@@ -23,11 +23,12 @@ class SiteBuildTests(unittest.TestCase):
             root = Path(temporary)
             output = root / "site"
             obsolete = ["stories/retired/index.html", "stories/retired.html", "story-covers/retired.webp",
-                        "panorama/atlas.webp", "media-source.json"]
+                        "panorama/atlas.webp", "media-source.json", "art.json", "art/retired.jpg"]
             for name in obsolete:
                 path = output / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("Previous publication")
+            (output / "art/index.html").write_text("Previous gallery")
             # A legacy snapshot alongside the active catalogs cannot repopulate the site.
             content = root / "content"
             content.mkdir()
@@ -39,7 +40,7 @@ class SiteBuildTests(unittest.TestCase):
 
             for name in obsolete:
                 self.assertFalse((output / name).exists(), name)
-            for name in ["cover-feed.json", "guide-catalog.json", "art.json"]:
+            for name in ("cover-feed.json", "guide-catalog.json"):
                 self.assertEqual(json.loads((output / name).read_text()), [])
             home = (output / "index.html").read_text(encoding="utf-8")
             self.assertEqual(scene_from(home), {"base": "/books/", "total": 0, "stories": []})
@@ -47,21 +48,27 @@ class SiteBuildTests(unittest.TestCase):
             self.assertIn("The library is empty.", home)
             for retired in ("ll-loading", "ll-fallback-cover", "art.rgbknights.com", "ll-desk-content"):
                 self.assertNotIn(retired, home)
-            for name in ("index.html", "library/index.html", "art/index.html", "404.html"):
+            for name in ("index.html", "library/index.html", "404.html"):
                 page = (output / name).read_text(encoding="utf-8")
-                self.assertIn("0 stories · 0 artworks", page)
+                self.assertIn("0 stories · 0 covers", page)
                 self.assertIn('href="/books/library/"', page)
+                self.assertNotIn('href="/books/art/', page)
                 self.assertIn("data-theme-toggle", page)
                 self.assertNotIn('src=""', page)
+            for name in ("art/index.html", "characters.html", "landscapes.html", "interiors.html"):
+                redirect = (output / name).read_text(encoding="utf-8")
+                self.assertIn('content="0;url=/books/library/"', redirect)
+                self.assertIn('href="/books/library/"', redirect)
+                self.assertNotIn("Previous gallery", redirect)
             urls = [loc.text for loc in ElementTree.parse(output / "sitemap.xml").iterfind(".//{*}loc")]
-            self.assertEqual(urls, ["https://example.org/books/" + p for p in ("", "library/", "art/")])
+            self.assertEqual(urls, ["https://example.org/books/" + p for p in ("", "library/")])
 
-    def test_local_publication_keeps_reader_gallery_and_scene_in_sync(self) -> None:
+    def test_local_publication_keeps_reader_library_and_scene_in_sync(self) -> None:
         story = {"slug": "example", "title": "A Test Story", "rating": "General", "canon": False,
                  "prompt": "Look <closely>.", "body": "# A Test Story\n\nThe end.", "created": "2026-01-01",
                  "createdAt": "2026-01-01T12:00:00Z"}
         cover = {"slug": "example", "type": "Covers", "id": "cover", "title": "Cover", "alt": "Cover",
-                 "thumbnail": "https://example.org/thumb.jpg", "full": "https://example.org/cover.jpg"}
+                 "thumbnail": "/test/textures/gallery-thumb.webp", "full": "https://example.org/cover.jpg"}
         records = {"catalog.json": {"stories": [story]}, "art.json": [cover, {**cover, "slug": "unpublished"}],
                    "panorama.json": {"atlas": {"src": "textures/atlas.webp", "cols": 1, "rows": 1,
                                                "tiles": [["example", "cover"]]}},
@@ -74,13 +81,14 @@ class SiteBuildTests(unittest.TestCase):
             static = root / "static"
             shutil.copytree(site.STATIC, static)
             (static / "textures").mkdir()
-            for name in ("atlas", "cover", "setting", "retired"):
+            for name in ("atlas", "cover", "setting", "retired", "gallery-thumb"):
                 (static / "textures" / (name + ".webp")).write_bytes(name.encode())
             with patch.object(site, "STATIC", static), patch.object(site, "read_json", side_effect=records.__getitem__):
                 site.build(output, "/test/", "https://example.org")
                 home = (output / "index.html").read_text(encoding="utf-8")
                 for control in ("ll-prompt", "ll-references", "ll-scroll-hint", "ll-read"):
                     self.assertIn(f'id="{control}"', home)
+                self.assertNotIn("ll-art-link", home)
                 self.assertIn('class="living-library-body is-library-loading"', home)
                 library = (output / "library/index.html").read_text(encoding="utf-8")
                 self.assertIn('id="rating-filter"', library)
@@ -88,6 +96,7 @@ class SiteBuildTests(unittest.TestCase):
                 self.assertIn('data-theme-toggle', library)
                 scene = scene_from(home)
                 self.assertEqual(scene["stories"][0]["references"][0]["slug"], "example")
+                self.assertNotIn("art", scene["stories"][0])
                 self.assertEqual(scene["atlasSrc"], "/test/textures/atlas.webp")
                 self.assertEqual(sorted(p.name for p in (output / "textures").iterdir()),
                                  ["atlas.webp", "cover.webp", "setting.webp"])
@@ -95,11 +104,12 @@ class SiteBuildTests(unittest.TestCase):
                 self.assertIn("Look &lt;closely&gt;.", reader)
                 self.assertIn('content="article"', reader)
                 self.assertIn('content="https://example.org/cover.jpg"', reader)
-                self.assertIn('type=Locations', (output / "landscapes.html").read_text(encoding="utf-8"))
                 self.assertIn('src="https://example.org/cover.jpg"', reader)
+                for page in (home, library, reader):
+                    self.assertIn("1 story · 1 cover", page)
+                    self.assertNotIn('href="/test/art/', page)
                 self.assertTrue((output / "stories/example.html").is_file())
-                gallery = json.loads((output / "art.json").read_text())
-                self.assertEqual([item["reader"] for item in gallery], ["/test/stories/example/"])
+                self.assertFalse((output / "art.json").exists())
                 self.assertEqual(json.loads((output / "guide-catalog.json").read_text())[0]["body"], story["body"])
 
                 records["art.json"] = []
@@ -118,9 +128,7 @@ class SiteBuildTests(unittest.TestCase):
                 del records["story-locations.json"]
                 site.build(output, "/test/", "https://example.org")
                 url = "/test/story-covers/example.png"
-                gallery = json.loads((output / "art.json").read_text())
-                self.assertEqual([(item["type"], item["full"], item["thumbnail"]) for item in gallery],
-                                 [("Covers", url, url)])
+                self.assertFalse((output / "art.json").exists())
                 self.assertEqual([p.name for p in (output / "story-covers").iterdir()], ["example.png"])
                 scene = scene_from((output / "index.html").read_text(encoding="utf-8"))
                 self.assertEqual(scene["stories"][0]["cover"], url)
@@ -129,7 +137,7 @@ class SiteBuildTests(unittest.TestCase):
                 reader = (output / "stories/example/index.html").read_text(encoding="utf-8")
                 self.assertIn(f'content="https://example.org{url}"', reader)
                 self.assertIn(f'src="{url}"', reader)
-                self.assertIn("Story covers", (output / "art/index.html").read_text(encoding="utf-8"))
+                self.assertIn('content="0;url=/test/library/"', (output / "art/index.html").read_text(encoding="utf-8"))
                 for feed in ("cover-feed.json", "guide-catalog.json"):
                     self.assertEqual(json.loads((output / feed).read_text())[0]["cover"], url)
 

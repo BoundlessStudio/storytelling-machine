@@ -104,7 +104,6 @@ function showStory(nextIndex, announce = true) {
   $('ll-book-fallback').setAttribute('aria-label', `Read ${story.title}`);
   $('ll-fallback-cover').src = story.cover;
   $('ll-fallback-cover').alt = `Cover of ${story.title}`;
-  $('ll-art-link').href = story.art;
   photos = story.references;
   const container = $('ll-references');
   container.replaceChildren();
@@ -867,8 +866,7 @@ function createLibrary() {
   const cardClip = box(1.95, .115, .13, 4.2, deskTop + .22, 4.78, gold, deskSetup);
   const promptLabelPose = new THREE.Object3D(); promptLabelPose.position.set(4.2, deskTop + .02, 5.85); promptLabelPose.rotation.x = -Math.PI / 2;
   const scrollHintPose = new THREE.Object3D(); scrollHintPose.position.set(0, deskTop + .02, 6); scrollHintPose.rotation.x = -Math.PI / 2;
-  const referenceLabelPose = new THREE.Object3D(); referenceLabelPose.position.set(-4.2, deskTop + .02, 5.85); referenceLabelPose.rotation.x = -Math.PI / 2;
-  deskSetup.add(promptLabelPose, scrollHintPose, referenceLabelPose);
+  deskSetup.add(promptLabelPose, scrollHintPose);
   const photoLayouts = [
     { width: 2.5, height: 1.82, poses: [
       { x: -4.35, z: 2.55, angle: -.18 },
@@ -914,7 +912,6 @@ function createLibrary() {
     projectPaper($('ll-prompt'), cardPose, 3.25, 4.45, 360, 500);
     projectPaper($('ll-prompt-heading'), promptLabelPose, 2.8, .62, 300, 70);
     projectPaper($('ll-scroll-hint'), scrollHintPose, 3.5, .48, 360, 60);
-    projectPaper($('ll-art-link'), referenceLabelPose, 2.8, .48, 300, 60);
     const photos = [...$('ll-references').children];
     const layout = photoLayouts[photos.length > 3 ? 1 : 0];
     photos.forEach((element, i) => {
@@ -927,7 +924,7 @@ function createLibrary() {
     const spread = clamp((camera.aspect - 1.6) / .5, 0, 1);
     const panels = [
       [cardPose, 3.25, 4.45], [promptLabelPose, 2.8, .62],
-      [scrollHintPose, 3.5, .48], [referenceLabelPose, 2.8, .48],
+      [scrollHintPose, 3.5, .48],
     ];
     // Fit both study arrangements so changing stories never changes the camera.
     photoLayouts.forEach(layout => layout.poses.forEach(pose => {
