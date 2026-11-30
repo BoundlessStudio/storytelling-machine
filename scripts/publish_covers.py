@@ -38,13 +38,15 @@ def cloudflare(url: str, token: str, *, png: bytes | None = None) -> dict:
     return result["result"]
 
 
-def verify_cover(url: str, digest: str) -> None:
+def verify_cover(url: str, digest: str) -> bytes:
     request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "image/png"})
     with urlopen(request, timeout=45) as response:
         if response.geturl() != url or response.headers.get_content_type() != "image/png":
             raise ValueError(f"The R2 cover URL did not return a PNG: {url}")
-        if sha256(response.read()).hexdigest() != digest:
+        data = response.read()
+        if sha256(data).hexdigest() != digest:
             raise ValueError(f"The public R2 cover does not match the reviewed PNG: {url}")
+        return data
 
 
 def upload_cover(slug: str, data: bytes) -> str:

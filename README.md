@@ -27,7 +27,7 @@ npm run test:ts
 npm run build:site
 ```
 
-Run `npm run dev` to view the site at <http://127.0.0.1:8787/>. An ignored `.dev.vars` file with `OPENROUTER_API_KEY=...` is needed only for guide API requests. Both normal and offline builds use the same local catalogs.
+Run `npm run dev` to view the site at <http://127.0.0.1:8787/>. An ignored `.dev.vars` file with `OPENROUTER_API_KEY=...` is needed only for guide API requests. Both builds use the same local catalogs. The offline build uses local images for the flying books.
 
 ## Deploy to Cloudflare Workers
 
@@ -35,4 +35,4 @@ The Worker serves the API and static `_site` assets together. It requires a Clou
 
 The `.github/workflows/worker.yml` workflow deploys a `workers.dev` preview when manually dispatched with the default `preview` target. Set the GitHub Actions secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `OPENROUTER_API_KEY` first; the workflow uploads the last value as a Worker secret. The production deployment runs on pushes to `main` when the repository variable `CLOUDFLARE_ENABLED=true`, or through a manual `production` dispatch. The `stories.rgbknights.com` custom domain is configured in `wrangler.jsonc` and served by the Worker. GitHub Pages has been removed from this repository; `.github/workflows/site-check.yml` only builds and tests the site.
 
-Cloudflare assets serve the reader paths and site pages. Library cards and readers use the cover URLs from the catalog. The Worker loads the same PNGs through the site's origin for 3D textures. The build can also use existing local covers for stories awaiting an R2 URL. If OpenRouter is unavailable, the guide presents a link to `/library/`. The built `guide-catalog.json` serves the public catalog and full story text.
+Cloudflare assets serve the reader paths and site pages. Library cards and readers use the cover URLs from the catalog, and the desk loads those PNGs through the site's origin. The site build packs the published covers into a shared texture for the flying books. It reuses local copies that match the published images and fetches any missing covers from R2 during an online build. If OpenRouter is unavailable, the guide presents a link to `/library/`. The built `guide-catalog.json` serves the public catalog and full story text.
