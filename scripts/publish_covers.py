@@ -11,6 +11,9 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 
+CLOUDFLARE_ACCOUNTS = "https://api.cloudflare.com/client/v4/accounts"
+
+
 def cloudflare(url: str, token: str, *, method: str = "GET", data: bytes | None = None,
                content_type: str = "application/json") -> dict:
     request = Request(url, data=data, method=method, headers={
@@ -21,6 +24,20 @@ def cloudflare(url: str, token: str, *, method: str = "GET", data: bytes | None 
     if not result["success"]:
         raise ValueError(f"Cloudflare R2 request failed: {result.get('errors', [])}")
     return result
+
+
+def confirm_deployment_account(account_id: str, token: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{32}", account_id) or not token:
+        raise ValueError("Set CLOUDFLARE_ACCOUNT_ID and the site's Cloudflare deployment token.")
+    account_url = f"{CLOUDFLARE_ACCOUNTS}/{account_id}"
+    account = cloudflare(account_url, token)["result"]
+    hostname = "stories.rgbknights.com"
+    domains = cloudflare(f"{account_url}/workers/domains?hostname={hostname}", token)["result"]
+    if not any(domain["hostname"] == hostname and domain["service"] == "story-computing-machine-guide"
+               for domain in domains):
+        raise ValueError(f"The configured Cloudflare account does not own the Worker for {hostname}.")
+    name = re.sub(r"[^\s@]+@([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})", r"…@\1", account["name"])
+    print(f"Confirmed Cloudflare account {name!r} owns the Worker for {hostname}.", flush=True)
 
 
 def object_hashes(bucket: str, token: str) -> dict[str, str]:
@@ -53,7 +70,7 @@ def publish(site: Path, bucket_name: str, account_id: str, token: str) -> tuple[
             raise ValueError(f"Cover bytes do not match the built edition: {path}")
         covers[key] = source
 
-    buckets = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/r2/buckets"
+    buckets = f"{CLOUDFLARE_ACCOUNTS}/{account_id}/r2/buckets"
     bucket = f"{buckets}/{bucket_name}"
     try:
         stored = object_hashes(bucket, token)
@@ -86,9 +103,12 @@ if __name__ == "__main__":
     parser.add_argument("site", type=Path)
     parser.add_argument("bucket")
     args = parser.parse_args()
+    account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID", "")
+    deployment_token = os.getenv("CLOUDFLARE_API_TOKEN", "")
+    r2_token = os.getenv("CLOUDFLARE_R2_API_TOKEN") or deployment_token
     try:
-        uploaded, present = publish(args.site, args.bucket, os.getenv("CLOUDFLARE_ACCOUNT_ID", ""),
-                                    os.getenv("CLOUDFLARE_API_TOKEN", ""))
+        confirm_deployment_account(account_id, deployment_token)
+        uploaded, present = publish(args.site, args.bucket, account_id, r2_token)
     except HTTPError as error:
         with error:
             try:
