@@ -99,7 +99,7 @@ test('question endpoint returns clickable choices at the top level', async () =>
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ rating: 'Teen', turns: [] }),
     }), {
-      ASSETS: { fetch: async () => new Response('') },
+      ASSETS: { fetch: async () => Response.json(catalog) },
       GUIDE_LIMIT: { limit: async () => ({ success: true }) },
       OPENROUTER_API_KEY: 'test-key',
     });
@@ -227,4 +227,28 @@ test('repeated malformed model JSON is treated as service failure', async () => 
   } finally {
     globalThis.fetch = oldFetch;
   }
+});
+
+test('empty guide endpoints report the reset without a model request', async () => {
+  const original = globalThis.fetch;
+  let requests = 0;
+  globalThis.fetch = async () => { requests++; throw new Error('Unexpected model request'); };
+  const env = {
+    ASSETS: { fetch: async () => Response.json([]) },
+    GUIDE_LIMIT: { limit: async () => ({ success: true }) },
+    OPENROUTER_API_KEY: 'test-key',
+  };
+  try {
+    for (const route of ['question', 'matches']) {
+      const response = await worker.fetch(new Request('https://stories.example/api/guide/' + route, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rating: 'General', turns: [] }),
+      }), env);
+      assert.equal(response.status, 503);
+      assert.deepEqual(await response.json(), { error: 'The library is empty.' });
+    }
+    const media = await worker.fetch(new Request('https://stories.example/api/media/assets/' + 'a'.repeat(64) + '/cover.jpg'), env);
+    assert.equal(media.status, 404);
+    assert.equal(requests, 0);
+  } finally { globalThis.fetch = original; }
 });

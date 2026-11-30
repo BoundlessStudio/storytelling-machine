@@ -128,13 +128,16 @@ if (guide) {
     for (const match of matches) {
       const card = document.createElement('article');
       card.className = 'guide-match';
-      const coverLink = document.createElement('a');
-      coverLink.href = match.url;
-      const cover = document.createElement('img');
-      cover.src = match.cover;
-      cover.alt = `Cover for ${match.title}`;
-      cover.loading = 'lazy';
-      coverLink.append(cover);
+      if (match.cover) {
+        const coverLink = document.createElement('a');
+        coverLink.href = match.url;
+        const cover = document.createElement('img');
+        cover.src = match.cover;
+        cover.alt = `Cover for ${match.title}`;
+        cover.loading = 'lazy';
+        coverLink.append(cover);
+        card.append(coverLink);
+      }
       const copy = document.createElement('div');
       const meta = document.createElement('p');
       meta.className = 'eyebrow';
@@ -155,7 +158,7 @@ if (guide) {
       read.className = 'guide-read';
       read.textContent = 'Read the story →';
       copy.append(meta, title, reason, promptLabel, prompt, read);
-      card.append(coverLink, copy);
+      card.append(copy);
       results.append(card);
     }
     conversation.hidden = true;

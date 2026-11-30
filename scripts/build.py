@@ -1,4 +1,4 @@
-"""Build the story library and gallery from prose snapshots and the R2 art index."""
+"""Build the library from the website’s published story and artwork catalogs."""
 
 from __future__ import annotations
 
@@ -7,12 +7,10 @@ from collections import defaultdict
 from hashlib import sha256
 import html
 import json
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import re
 import shutil
-from urllib.error import URLError
 from urllib.parse import quote, urlsplit
-from urllib.request import Request, urlopen
 
 import markdown
 
@@ -29,85 +27,11 @@ LIBRARY_JS_VERSION = sha256((STATIC / "living-library.js").read_bytes() +
 LIBRARY_CSS_VERSION = sha256((STATIC / "living-library.css").read_bytes()).hexdigest()[:12]
 SOURCE_REPO = "https://github.com/BoundlessStudio/story-computing-machine"
 DEFAULT_SITE_URL = "https://stories.rgbknights.com"
-DEFAULT_INDEX_URL = "https://art.rgbknights.com/manifests/story-computing-machine-art-v1.json"
-IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
-COLLECTIONS = {"characters": "Characters", "landscapes": "Landscapes", "interiors": "Interiors"}
 ART_TYPES = ("Covers", "Characters", "Locations")
 
 
-def read_json(name: str) -> dict:
+def read_json(name: str) -> dict | list:
     return json.loads((CONTENT / name).read_text(encoding="utf-8"))
-
-
-def asset_url(path: str, digest: str, media_url: str) -> str:
-    """Build URLs for matching optimized thumbnails from the former gallery."""
-    if not re.fullmatch(r"[a-f0-9]{64}", digest):
-        raise ValueError(f"Invalid media hash for {path}")
-    name = PurePosixPath(path).name
-    if name in {"", ".", ".."} or "/" in name:
-        raise ValueError(f"Invalid media name for {path}")
-    return f"{media_url.rstrip('/')}/assets/{digest}/{quote(name)}"
-
-
-def validate_media_index(index: dict) -> dict[str, dict]:
-    if (not isinstance(index, dict) or index.get("schemaVersion") != 1
-            or not re.fullmatch(r"[a-f0-9]{40}", str(index.get("sourceCommit", "")))
-            or not isinstance(index.get("assets"), list) or not index["assets"]):
-        raise ValueError("Invalid R2 media index")
-    origin = index.get("baseUrl")
-    if not isinstance(origin, str):
-        raise ValueError("Invalid R2 media origin")
-    parsed = urlsplit(origin)
-    if (parsed.scheme != "https" or not parsed.hostname or parsed.path not in {"", "/"}
-            or parsed.query or parsed.fragment or parsed.username or parsed.password):
-        raise ValueError("Invalid R2 media origin")
-    origin = origin.rstrip("/")
-    if index.get("indexUrl") != origin + "/manifests/story-computing-machine-art-v1.json":
-        raise ValueError("Invalid R2 index URL")
-    assets = {}
-    for item in index["assets"]:
-        if not isinstance(item, dict) or set(item) != {"path", "sha256", "size", "key", "contentType", "url"}:
-            raise ValueError("Invalid R2 media entry")
-        path, digest = item["path"], item["sha256"]
-        if (not isinstance(path, str) or not path or "\\" in path or ":" in path
-                or any(part in {"", ".", ".."} for part in path.split("/"))
-                or path in assets or not isinstance(digest, str)
-                or not re.fullmatch(r"[a-f0-9]{64}", digest)
-                or type(item["size"]) is not int or item["size"] <= 0):
-            raise ValueError(f"Invalid or duplicate R2 source path: {path}")
-        key = f"assets/{digest}/{PurePosixPath(path).name}"
-        if (item["key"] != key or item["url"] != origin + "/" + quote(key, safe="/")
-                or item["contentType"] not in IMAGE_TYPES | {"application/pdf"}):
-            raise ValueError(f"Invalid R2 URL or content type: {path}")
-        assets[path] = item
-    return assets
-
-
-def load_media_index(url: str = DEFAULT_INDEX_URL, *, offline: bool = False) -> tuple[dict, str]:
-    if not offline:
-        try:
-            request = Request(url, headers={"User-Agent": "StorytellingMachine-SiteBuilder/1.0"})
-            with urlopen(request, timeout=20) as response:
-                index = json.load(response)
-            validate_media_index(index)
-            print(f"Using public R2 index: {url}")
-            return index, "public"
-        except (URLError, OSError) as error:
-            print(f"Public R2 index unavailable ({error}); using the checked-in snapshot")
-    index = read_json("media-index.json")
-    validate_media_index(index)
-    return index, "snapshot"
-
-
-def excluded_art_paths() -> set[str]:
-    return set(read_json("art-exclusions.json")["paths"])
-
-
-def published_media_assets(index: dict) -> dict[str, dict]:
-    """Keep removed art out of publication even when an upstream index retains it."""
-    assets = validate_media_index(index)
-    excluded = excluded_art_paths()
-    return {path: item for path, item in assets.items() if path not in excluded}
 
 
 def esc(value: object) -> str:
@@ -137,9 +61,9 @@ def shell(title: str, description: str, body: str, active: str, base: str,
           *, story_count: int, artwork_count: int) -> str:
     canonical = site_url.rstrip("/") + base + page_path
     page_title = f"{title} · Story Computing Machine"
-    preview_image = image or site_url.rstrip("/") + base + "social-card.jpg"
+    preview_image = image or site_url.rstrip("/") + base + "apple-touch-icon.png"
     preview_alt = (f"Cover art for {title}" if image else
-                   "An open book unfolding into worlds from the Story Computing Machine")
+                   "Story Computing Machine book emblem")
     page_type = "article" if page_path.startswith("stories/") else "website"
     nav = "".join(
         f'<a href="{base}{path}"{current}>{label}</a>'
@@ -187,85 +111,40 @@ def shell(title: str, description: str, body: str, active: str, base: str,
 </body></html>"""
 
 
-def friendly_name(path: str) -> str:
-    stem = PurePosixPath(path).stem
-    return re.sub(r"^\d+[\s_-]*", "", stem).replace("-", " ").replace("_", " ").strip().title()
+def catalog_art(stories: list[dict], base: str) -> list[dict]:
+    by_slug = {story["slug"]: story for story in stories}
+    gallery = []
+    for item in read_json("art.json"):
+        slug = item["slug"]
+        if slug in by_slug:
+            story = by_slug[slug]
+            gallery.append({**item, "story": story["title"], "prompt": story["prompt"],
+                            "reader": base + "stories/" + quote(slug) + "/"})
+    return gallery
 
 
-def old_art_metadata(media_origin: str) -> dict[tuple[str, str, str], dict]:
-    """Use small WebP thumbnails only where the source image hash still matches."""
-    result = {}
-    for key, label in COLLECTIONS.items():
-        for group in read_json(f"{key}.json")["stories"]:
-            for item in group["images"]:
-                result[(group["slug"], label, item["sourceSha256"])] = {
-                    "title": item["title"], "alt": item["alt"],
-                    "thumbnail": asset_url(item["thumbnail"]["path"], item["thumbnail"]["sha256"], media_origin),
-                }
-    return result
-
-
-def make_art(index: dict, stories: list[dict], base: str) -> tuple[list[dict], dict[str, str]]:
-    assets = published_media_assets(index)
-    story_by_slug = {story["slug"]: story for story in stories}
-    order = {story["slug"]: position for position, story in enumerate(stories)}
-    old_meta = old_art_metadata(index["baseUrl"])
-    gallery, covers = [], {}
-    alternate_thumbnails = {
-        str(PurePosixPath(path).with_suffix(".png")): item["url"]
-        for path, item in assets.items()
-        if path.endswith(".webp") and "/art/characters/" in path
-        and str(PurePosixPath(path).with_suffix(".png")) in assets
-    }
-    for path, item in assets.items():
-        if path.endswith(".webp") and str(PurePosixPath(path).with_suffix(".png")) in alternate_thumbnails:
-            continue
-        parts = path.split("/")
-        slug = kind = source_kind = None
-        if len(parts) == 3 and parts[0] == "stories" and parts[2] == "title-image.jpg":
-            slug, kind, source_kind = parts[1], "Covers", "Covers"
-            if slug in story_by_slug:
-                covers[slug] = item["url"]
-        elif len(parts) == 5 and parts[0] == "stories" and parts[2] == "art":
-            slug, source_kind = parts[1], COLLECTIONS.get(parts[3])
-            kind = "Locations" if source_kind in {"Landscapes", "Interiors"} else source_kind
-        if not kind or slug not in story_by_slug or item["contentType"] not in IMAGE_TYPES:
-            continue
-        if kind == "Locations" and PurePosixPath(path).stem.casefold().endswith("-original"):
-            continue
-        story = story_by_slug.get(slug)
-        story_title = story["title"] if story else friendly_name(slug)
-        title = f"{story_title} cover" if source_kind == "Covers" else friendly_name(path)
-        previous = old_meta.get((slug, source_kind, item["sha256"]))
-        if previous:
-            title = previous["title"]
-        if kind == "Locations":
-            title = re.sub(r"\s+(?:Original|Selected)$", "", title, flags=re.IGNORECASE)
-        alt = previous["alt"] if previous else f"{title} — artwork for {story_title}"
-        reader = (base + "stories/" + quote(slug) + "/" if slug in story_by_slug else
-                  SOURCE_REPO + "/tree/main/stories/" + quote(slug))
-        gallery.append({"id": path, "title": title, "alt": alt, "story": story_title,
-                        "prompt": story["prompt"] if story else "",
-                        "slug": slug, "type": kind, "full": item["url"],
-                        "thumbnail": previous["thumbnail"] if previous else alternate_thumbnails.get(path, item["url"]),
-                        "reader": reader})
-    missing = [story["slug"] for story in stories if story["slug"] not in covers]
-    if missing:
-        raise ValueError("Published stories lack R2 covers: " + ", ".join(missing))
-    gallery.sort(key=lambda art: (order.get(art["slug"], len(order)), ART_TYPES.index(art["type"]), art["title"]))
-    return gallery, covers
+def cover_image(cover: str, title: str, *, lazy: bool = False) -> str:
+    if not cover:
+        return ""
+    loading = ' loading="lazy" decoding="async"' if lazy else ""
+    return f'<img src="{esc(cover)}" alt="Cover for {esc(title)}"{loading}>'
 
 
 def story_card(story: dict, cover: str, base: str) -> str:
     search = (story["title"] + " " + story["prompt"]).casefold()
     url = base + "stories/" + quote(story["slug"]) + "/"
     hidden = " hidden" if story["rating"] == "Explicit" else ""
+    image = cover_image(cover, story["title"], lazy=True)
+    cover_link = f'<a class="story-cover" href="{url}">{image}</a>' if image else ""
     return f"""<article class="story-card" data-story-card data-search="{esc(search)}" data-rating="{esc(story['rating'])}"{hidden}>
-<a class="story-cover" href="{url}"><img src="{esc(cover)}" alt="Cover for {esc(story['title'])}" loading="lazy" decoding="async"></a>
+{cover_link}
 <div class="card-copy"><p class="eyebrow">{esc(story['created'])} · {esc(story['rating'])}</p><h2><a href="{url}">{esc(story['title'])}</a></h2><p class="story-prompt">{esc(story['prompt'])}</p><button class="prompt-toggle" type="button" aria-haspopup="dialog" aria-controls="prompt-dialog" aria-label="Read full prompt for {esc(story['title'])}" hidden>Read full prompt</button></div></article>"""
 
 
 def build_index(stories: list[dict], covers: dict[str, str], base: str, site_url: str, *, artwork_count: int) -> str:
+    if not stories:
+        return empty_listing("Library", "Story library", "No stories are published.", "library/", base,
+                             site_url, story_count=0, artwork_count=artwork_count)
     cards = "".join(story_card(story, covers[story["slug"]], base) for story in stories)
     ratings = ("General", "Teen", "Mature", "Explicit")
     rating_buttons = "".join(
@@ -281,12 +160,23 @@ def build_index(stories: list[dict], covers: dict[str, str], base: str, site_url
                  "Library", base, site_url, "library/", story_count=len(stories), artwork_count=artwork_count)
 
 
+def empty_listing(active: str, title: str, message: str, path: str, base: str, site_url: str,
+                  *, story_count: int, artwork_count: int) -> str:
+    body = f'<section class="page-intro wrap"><h1>{title}</h1><p>{message}</p></section>'
+    return shell(active, message, body, active, base, site_url, path,
+                 story_count=story_count, artwork_count=artwork_count)
+
+
 def library_scene_data(stories: list[dict], art: list[dict], base: str) -> dict:
     """Every published book, with same-story references and same-origin cover textures."""
+    empty = {"base": base, "total": 0, "stories": []}
+    if not stories:
+        return empty
     panorama = read_json("panorama.json")
+    if not panorama["atlas"]:
+        return empty
     location_manifest = read_json("story-locations.json")
     locations = location_manifest["locations"]
-    excluded = excluded_art_paths()
     by_slug = {story["slug"]: story for story in stories}
     references = defaultdict(list)
     for item in art:
@@ -304,8 +194,6 @@ def library_scene_data(stories: list[dict], art: list[dict], base: str) -> dict:
         raise ValueError(f"Missing living library art: {', '.join(sorted(missing))}")
     for slug in by_slug:
         source = locations[slug].get("source")
-        if source in excluded:
-            raise ValueError(f"Removed location art for {slug}; rebuild story locations")
         if source is not None and not source.startswith(f"stories/{slug}/art/"):
             raise ValueError(f"Location for {slug} belongs to another story: {source}")
     atlas = panorama["atlas"]
@@ -339,10 +227,19 @@ def library_scene_data(stories: list[dict], art: list[dict], base: str) -> dict:
             "atlasSrc": base + atlas["src"], "atlas": {"cols": atlas["cols"], "rows": atlas["rows"]}}
 
 
-def build_living_library(base: str, site_url: str, stories: list[dict], art: list[dict]) -> str:
-    scene = library_scene_data(stories, art, base)
-    first = scene["stories"][0]
+def build_living_library(base: str, site_url: str, stories: list[dict], art: list[dict], scene: dict) -> str:
     data = json.dumps(scene, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    if not scene["stories"]:
+        message = "The library is empty." if not stories else "The reading desk is empty."
+        body = f"""<section class="living-library is-empty" id="living-library" aria-labelledby="ll-title">
+<canvas id="ll-canvas" aria-label="Empty marble bookshelves and a walnut reading desk"></canvas>
+<h1 class="ll-announcement" id="ll-title">The Living Library</h1><p class="ll-empty-message">{message}</p>
+</section><script type="application/json" id="living-library-data">{data}</script>
+<script type="module" src="{base}living-library.js?v={LIBRARY_JS_VERSION}"></script>"""
+        head = f'<link rel="stylesheet" href="{base}living-library.css?v={LIBRARY_CSS_VERSION}">'
+        return shell("The Living Library", message, body, "Discover", base, site_url, immersive=True,
+                     head_extra=head, body_class="living-library-body", story_count=len(stories), artwork_count=len(art))
+    first = scene["stories"][0]
     # Keep the loading gate in the document so delayed CSS or modules cannot
     # expose unpositioned paper and controls before the first rendered frame.
     loading_style = """<style>
@@ -377,7 +274,6 @@ body:not(.is-library-loading) .ll-loading{opacity:0;visibility:hidden;pointer-ev
             f'<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
             f'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,400;1,500;1,600&display=swap">'
             f'<link rel="stylesheet" href="{base}living-library.css?v={LIBRARY_CSS_VERSION}">'
-            f'<link rel="preconnect" href="https://art.rgbknights.com">'
             f'<link rel="modulepreload" href="{base}vendor/three.module.min.js">')
     body = f"""<section class="living-library is-loading" id="living-library" aria-labelledby="ll-title" aria-busy="true">
 <canvas id="ll-canvas" aria-label="A marble library with a school of floating books and a reading desk"></canvas>
@@ -431,13 +327,16 @@ def build_story(story: dict, stories: list[dict], covers: dict[str, str], art: l
         if neighbor:
             neighbors.append(f'<a href="{base}stories/{quote(neighbor["slug"])}/"><span>{label} story</span><strong>{esc(neighbor["title"])}</strong></a>')
     art_link = f'<a href="{base}art/?story={quote(slug)}">View {len(art)} artwork items ↗</a>' if art else ""
-    body = f"""<div class="reader wrap"><p><a class="back-link" href="{base}library/">← Library</a></p><header class="reader-header"><div><p class="eyebrow">{esc(story['created'])} · {esc(story['rating'])}</p><h1>{esc(story['title'])}</h1><div class="reader-links">{art_link}</div></div><img src="{esc(covers[slug])}" alt="Cover for {esc(story['title'])}"></header><div class="reader-content"><aside class="prompt"><h2>Writing prompt</h2>{prompt_markup(story['prompt'])}</aside><article class="prose">{prose_markup(story['body'], story['title'])}</article></div><nav class="reader-neighbors" aria-label="More stories">{''.join(neighbors)}</nav></div>"""
+    body = f"""<div class="reader wrap"><p><a class="back-link" href="{base}library/">← Library</a></p><header class="reader-header"><div><p class="eyebrow">{esc(story['created'])} · {esc(story['rating'])}</p><h1>{esc(story['title'])}</h1><div class="reader-links">{art_link}</div></div>{cover_image(covers[slug], story["title"])}</header><div class="reader-content"><aside class="prompt"><h2>Writing prompt</h2>{prompt_markup(story['prompt'])}</aside><article class="prose">{prose_markup(story['body'], story['title'])}</article></div><nav class="reader-neighbors" aria-label="More stories">{''.join(neighbors)}</nav></div>"""
     return shell(story["title"], " ".join(story["prompt"].split())[:200], body,
                  "Library", base, site_url, f"stories/{slug}/", covers[slug],
                  story_count=len(stories), artwork_count=artwork_count)
 
 
 def build_art_page(count: int, base: str, site_url: str, *, story_count: int) -> str:
+    if not count:
+        return empty_listing("Gallery", "Artwork gallery", "No artwork is published.", "art/", base,
+                             site_url, story_count=story_count, artwork_count=0)
     buttons = "".join(
         f'<button class="collection-toggle" type="button" data-art-type="{esc(kind)}" aria-pressed="false">{esc(kind)}</button>'
         for kind in ART_TYPES
@@ -456,8 +355,7 @@ def redirect_page(destination: str, title: str) -> str:
             f'<p><a href="{esc(destination)}">Continue to {esc(title)}</a></p></html>')
 
 
-def build(output: Path, base: str, site_url: str, media_index: dict | None = None,
-          *, index_url: str = DEFAULT_INDEX_URL, offline: bool = False) -> None:
+def build(output: Path, base: str, site_url: str) -> None:
     if not base.startswith("/") or not base.endswith("/") or "//" in base:
         raise ValueError("Base path must start and end with / and contain no //")
     resolved_output = output.resolve()
@@ -466,18 +364,14 @@ def build(output: Path, base: str, site_url: str, media_index: dict | None = Non
         resolved_output == path or path in resolved_output.parents for path in protected
     ):
         raise ValueError(f"Output overlaps website source: {resolved_output}")
-    if media_index is None:
-        media_index, source = load_media_index(index_url, offline=offline)
-    else:
-        source = "provided"
     stories = read_json("catalog.json")["stories"]
-    if not stories:
-        raise ValueError("The story catalog is empty")
-    art, covers = make_art(media_index, stories, base)
+    art = catalog_art(stories, base)
+    covers = {story["slug"]: "" for story in stories}
+    covers.update({item["slug"]: item["full"] for item in art if item["type"] == "Covers"})
     artwork_count = len(art)
     art_by_story = defaultdict(list)
     for item in art:
-        if item["id"] != f"stories/{item['slug']}/title-image.jpg":
+        if item["type"] != "Covers":
             art_by_story[item["slug"]].append(item)
     if output.exists():
         shutil.rmtree(output)
@@ -485,20 +379,37 @@ def build(output: Path, base: str, site_url: str, media_index: dict | None = Non
     (output / "library").mkdir()
     (output / "stories").mkdir()
     for filename in ("styles.css", "app.js", "living-library.js", "living-library.css", "library-performance.js", "favicon.svg", "favicon-32.png",
-                     "apple-touch-icon.png", "social-card.jpg",
-                     "location-fallback.webp"):
+                     "apple-touch-icon.png"):
         shutil.copy2(STATIC / filename, output / filename)
     # The scene and its performance policy are versioned together, including
     # the module import so cached deployments cannot mix two policy versions.
     scene_source = (STATIC / "living-library.js").read_text(encoding="utf-8")
     (output / "living-library.js").write_text(scene_source.replace(
         "'./library-performance.js'", f"'./library-performance.js?v={LIBRARY_PERFORMANCE_VERSION}'"), encoding="utf-8")
-    shutil.copytree(STATIC / "panorama", output / "panorama")
-    shutil.copytree(STATIC / "story-locations", output / "story-locations")
-    shutil.copytree(STATIC / "story-covers", output / "story-covers")
+    # Only publish files referenced by this edition. A stale atlas or old cover
+    # left in the checkout must never leak into an empty deployment.
+    scene = library_scene_data(stories, art, base)
+    urls = {item[field] for item in art for field in ("full", "thumbnail")}
+    if scene["stories"]:
+        urls.add(scene["atlasSrc"])
+        for book in scene["stories"]:
+            urls.add(book["cover"])
+            for study in book["references"]:
+                urls.update((study["src"], study["full"]))
+    for url in urls:
+        if urlsplit(url).scheme == "https":
+            continue
+        if not url.startswith(base) or url.startswith("//"):
+            raise ValueError(f"Invalid published asset URL: {url}")
+        path = url[len(base):]
+        if not path or any(part in {"", ".", ".."} for part in path.split("/")) or "\\" in path or ":" in path:
+            raise ValueError(f"Invalid published asset path: {path}")
+        destination = output / path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(STATIC / path, destination)
     shutil.copytree(STATIC / "vendor", output / "vendor")
     (output / "index.html").write_text(
-        build_living_library(base, site_url, stories, art), encoding="utf-8")
+        build_living_library(base, site_url, stories, art, scene), encoding="utf-8")
     (output / "cover-feed.json").write_text(json.dumps([
         {"title": story["title"], "rating": story["rating"], "prompt": story["prompt"],
          "createdAt": story["createdAt"],
@@ -515,11 +426,11 @@ def build(output: Path, base: str, site_url: str, media_index: dict | None = Non
     ], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (output / "art" / "index.html").write_text(
         build_art_page(artwork_count, base, site_url, story_count=len(stories)), encoding="utf-8")
+    missing_page = '<section class="page-intro wrap"><h1>Page unavailable</h1>' + f'<p><a href="{base}library/">Browse the library</a></p></section>'
+    (output / "404.html").write_text(shell(
+        "Page unavailable", "Browse the current story library.", missing_page, "", base, site_url,
+        "404.html", story_count=len(stories), artwork_count=artwork_count), encoding="utf-8")
     (output / "art.json").write_text(json.dumps(art, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (output / "media-source.json").write_text(json.dumps({
-        "source": source, "sourceCommit": media_index["sourceCommit"],
-        "indexUrl": media_index["indexUrl"], "assets": len(media_index["assets"]),
-    }, separators=(",", ":")), encoding="utf-8")
     for story in stories:
         slug = story["slug"]
         destination = output / "stories" / slug
@@ -549,7 +460,7 @@ def build(output: Path, base: str, site_url: str, media_index: dict | None = Non
         f"User-agent: *\nAllow: /\nSitemap: {site_url.rstrip('/') + base}sitemap.xml\n", encoding="utf-8",
     )
     (output / ".nojekyll").touch()
-    print(f"Built {len(stories)} story readers and {len(art)} gallery images from {source} media index")
+    print(f"Built {len(stories)} story readers and {len(art)} gallery images from local catalogs")
 
 
 if __name__ == "__main__":
@@ -557,7 +468,6 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=ROOT / "_site")
     parser.add_argument("--base-path", default="/")
     parser.add_argument("--site-url", default=DEFAULT_SITE_URL)
-    parser.add_argument("--media-index-url", default=DEFAULT_INDEX_URL)
-    parser.add_argument("--offline", action="store_true", help="Use the checked-in index snapshot")
+    parser.add_argument("--offline", action="store_true", help="Build from local catalogs (also the default)")
     args = parser.parse_args()
-    build(args.output, args.base_path, args.site_url, index_url=args.media_index_url, offline=args.offline)
+    build(args.output, args.base_path, args.site_url)

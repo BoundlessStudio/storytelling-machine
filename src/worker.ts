@@ -9,7 +9,7 @@ export interface Env {
   CHAT_MODEL?: string;
 }
 
-let cachedCatalog: GuideStory[] | null = null;
+const catalogs = new WeakMap<Env['ASSETS'], GuideStory[]>();
 
 function json(value: unknown, status = 200): Response {
   return new Response(JSON.stringify(value), {
@@ -25,9 +25,12 @@ async function assetJson<T>(env: Env, path: string): Promise<T> {
 }
 
 async function getCatalog(env: Env): Promise<GuideStory[]> {
-  if (!cachedCatalog) cachedCatalog = await assetJson<GuideStory[]>(env, '/guide-catalog.json');
-  if (!Array.isArray(cachedCatalog) || cachedCatalog.length < 3) throw new Error('Invalid story catalog');
-  return cachedCatalog;
+  const cached = catalogs.get(env.ASSETS);
+  if (cached) return cached;
+  const stories = await assetJson<GuideStory[]>(env, '/guide-catalog.json');
+  if (!Array.isArray(stories)) throw new Error('Invalid story catalog');
+  catalogs.set(env.ASSETS, stories);
+  return stories;
 }
 
 async function readPayload(request: Request): Promise<{ rating: unknown; turns: unknown }> {
@@ -53,10 +56,9 @@ const matchSchema = (slugs: string[]) => ({
 });
 
 async function recommend(
-  config: OpenRouterConfig, env: Env, rating: ReturnType<typeof validateRating>,
+  config: OpenRouterConfig, stories: GuideStory[], rating: ReturnType<typeof validateRating>,
   turns: ReturnType<typeof validateTurns>,
 ): Promise<ReturnType<typeof makeMatches>> {
-  const stories = await getCatalog(env);
   const promptCandidates = stories.filter((story) => allowedRating(story.rating, rating));
   if (promptCandidates.length < 3) throw new Error('Not enough eligible stories');
   const shortlist = await chatJson(config,
@@ -77,30 +79,13 @@ async function recommend(
   return makeMatches(selection, chosen, rating);
 }
 
-/* Same-origin copies of published art, so the home page's WebGL scene can use covers
- * that have not been prepared by scripts/sync_panorama.py yet. Only content-addressed
- * image paths on the art origin are allowed. */
-const MEDIA_ORIGIN = 'https://art.rgbknights.com';
-const MEDIA_PATH = /^\/api\/media\/(assets\/[a-f0-9]{64}\/[A-Za-z0-9._-]+\.(?:jpe?g|png|webp))$/;
-
-async function proxyMedia(request: Request, key: string): Promise<Response> {
-  if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'Method not allowed' }, 405);
-  const upstream = await fetch(`${MEDIA_ORIGIN}/${key}`);
-  const type = upstream.headers.get('Content-Type') || '';
-  if (!upstream.ok || !type.startsWith('image/')) return new Response('Not found', { status: 404 });
-  return new Response(request.method === 'HEAD' ? null : upstream.body, {
-    headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' },
-  });
-}
-
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/' && (url.searchParams.has('q') || url.searchParams.has('rating'))) {
       return Response.redirect(new URL(`/library/${url.search}`, url.origin), 302);
     }
-    const media = url.pathname.match(MEDIA_PATH);
-    if (media) return proxyMedia(request, media[1]);
+    if (url.pathname.startsWith('/api/media/')) return new Response(null, { status: 404 });
     if (!url.pathname.startsWith('/api/guide/')) return env.ASSETS.fetch(request);
     if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
     const origin = request.headers.get('Origin');
@@ -108,11 +93,6 @@ export default {
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
     const limit = await env.GUIDE_LIMIT.limit({ key: ip });
     if (!limit.success) return json({ error: 'Too many requests. Please try again shortly.' }, 429);
-    if (!env.OPENROUTER_API_KEY) return json({ error: 'The guide is being prepared. Browse the library for now.' }, 503);
-    const config: OpenRouterConfig = {
-      key: env.OPENROUTER_API_KEY,
-      chatModel: env.CHAT_MODEL || 'openai/gpt-5-mini',
-    };
     let rating: ReturnType<typeof validateRating>;
     let turns: ReturnType<typeof validateTurns>;
     try {
@@ -123,13 +103,20 @@ export default {
       return json({ error: 'Please check your answers and try again.' }, 400);
     }
     try {
+      const stories = await getCatalog(env);
+      if (!stories.length) return json({ error: 'The library is empty.' }, 503);
+      if (!env.OPENROUTER_API_KEY) return json({ error: 'The guide is being prepared. Browse the library for now.' }, 503);
+      const config: OpenRouterConfig = {
+        key: env.OPENROUTER_API_KEY,
+        chatModel: env.CHAT_MODEL || 'openai/gpt-5-mini',
+      };
       if (url.pathname === '/api/guide/question') {
         if (turns.length >= 4) return json({ error: 'The guide is ready to recommend stories.' }, 400);
         return json(await askQuestion(config, rating, turns));
       }
       if (url.pathname === '/api/guide/matches') {
         if (turns.length < 2) return json({ error: 'Answer two questions first.' }, 400);
-        return json({ stories: await recommend(config, env, rating, turns) });
+        return json({ stories: await recommend(config, stories, rating, turns) });
       }
       return json({ error: 'Not found' }, 404);
     } catch (error) {

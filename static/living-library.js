@@ -64,8 +64,8 @@ function revealLibrary() {
   wheelSum = 0;
   root.classList.remove('is-loading');
   root.setAttribute('aria-busy', 'false');
-  $('ll-loading').inert = true;
-  $('ll-loading').setAttribute('aria-hidden', 'true');
+  const loader = $('ll-loading');
+  if (loader) { loader.inert = true; loader.setAttribute('aria-hidden', 'true'); }
   document.body.classList.remove('is-library-loading');
   root.dispatchEvent(new Event('library-ready'));
   sceneController?.wake();
@@ -78,10 +78,6 @@ function motionLabel() {
   button.setAttribute('aria-label', label); button.title = label;
   $('ll-motion-pause').toggleAttribute('hidden', paused); $('ll-motion-play').toggleAttribute('hidden', !paused);
 }
-motionLabel();
-$('ll-motion').addEventListener('click', () => { paused = !paused; motionLabel(); sceneController?.wake(); });
-reducedMotion.addEventListener('change', event => { paused = event.matches; motionLabel(); sceneController?.wake(); });
-
 window.addEventListener('site-theme-change', event => sceneController?.setTheme(event.detail.theme));
 
 function openReference(number) {
@@ -95,12 +91,6 @@ function openReference(number) {
   $('ll-image-prev').hidden = $('ll-image-next').hidden = photos.length < 2;
   if (!dialog.open) dialog.showModal();
 }
-$('ll-lightbox-close').addEventListener('click', () => dialog.close());
-$('ll-image-prev').addEventListener('click', () => openReference(referenceIndex - 1));
-$('ll-image-next').addEventListener('click', () => openReference(referenceIndex + 1));
-dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-dialog.addEventListener('close', () => sceneController?.wake());
-
 function showStory(nextIndex, announce = true) {
   shownIndex = nextIndex;
   const story = stories[nextIndex];
@@ -154,10 +144,6 @@ function fitPromptText() {
     text.style.fontSize = `${size}px`;
   }
 }
-document.fonts.ready.then(fitPromptText);
-const promptResizeObserver = new ResizeObserver(fitPromptText);
-promptResizeObserver.observe($('ll-prompt-text').parentElement);
-
 function chooseStory(nextIndex, updateUrl = true) {
   nextIndex = wrap(nextIndex);
   if (!ready || nextIndex === index || dialog.open || destroyed) return;
@@ -174,66 +160,86 @@ function chooseStory(nextIndex, updateUrl = true) {
   if (updateUrl) replaceStoryUrl(nextIndex);
   try { sessionStorage.setItem('living-library-book', stories[nextIndex].slug); } catch { /* Optional continuity. */ }
 }
-window.addEventListener('popstate', () => {
-  const slug = storySlugFromUrl();
-  const next = stories.findIndex(story => story.slug === slug);
-  if (next >= 0) chooseStory(next, false);
-});
-window.addEventListener('hashchange', () => {
-  const slug = legacyStorySlug();
-  const next = stories.findIndex(story => story.slug === slug);
-  if (next >= 0) { replaceStoryUrl(next); chooseStory(next, false); }
-});
-
 function promptCanScroll(event) {
   const pane = event.target.closest?.('.ll-prompt-scroll');
   if (!pane || pane.scrollHeight <= pane.clientHeight + 1) return false;
   return event.deltaY < 0 ? pane.scrollTop > 0 : pane.scrollTop + pane.clientHeight < pane.scrollHeight - 1;
 }
-window.addEventListener('wheel', event => {
-  if (!ready || dialog.open || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || promptCanScroll(event)) return;
-  event.preventDefault();
-  const now = performance.now();
-  if (now - lastSelection < (reducedMotion.matches ? 125 : 525)) { wheelSum = 0; lastWheel = now; return; }
-  const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
-  if (now - lastWheel > 180 || Math.sign(delta) !== Math.sign(wheelSum)) wheelSum = 0;
-  lastWheel = now;
-  wheelSum += delta;
-  if (Math.abs(wheelSum) >= 48) { chooseStory(index + Math.sign(wheelSum)); wheelSum = 0; }
-}, { passive: false });
-window.addEventListener('keydown', event => {
-  if (!ready) return;
-  if (dialog.open) {
-    if (event.key === 'ArrowLeft') { event.preventDefault(); openReference(referenceIndex - 1); }
-    if (event.key === 'ArrowRight') { event.preventDefault(); openReference(referenceIndex + 1); }
-    return;
-  }
-  if (event.target.closest('select,input,textarea,button,.ll-prompt-scroll,[contenteditable]') || event.altKey || event.metaKey || event.ctrlKey) return;
-  let next;
-  if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(event.key)) next = index + (event.shiftKey ? -1 : 1);
-  if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(event.key)) next = index - 1;
-  if (event.key === 'Home') next = 0;
-  if (event.key === 'End') next = total - 1;
-  if (next !== undefined) { event.preventDefault(); chooseStory(next); }
-});
-let touchStart;
-root.addEventListener('touchstart', event => {
-  touchStart = !event.target.closest('button,a,select,.ll-prompt,dialog') && event.touches.length === 1
-    ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
-}, { passive: true });
-root.addEventListener('touchend', event => {
-  if (!touchStart || dialog.open) return;
-  const dx = event.changedTouches[0].clientX - touchStart.x;
-  const dy = event.changedTouches[0].clientY - touchStart.y;
-  if (Math.abs(dy) > 38 && Math.abs(dy) > Math.abs(dx)) chooseStory(index - Math.sign(dy));
-  touchStart = null;
-}, { passive: true });
-showStory(index, false);
+let promptResizeObserver;
+function bindStoryControls() {
+  motionLabel();
+  $('ll-motion').addEventListener('click', () => { paused = !paused; motionLabel(); sceneController?.wake(); });
+  reducedMotion.addEventListener('change', event => { paused = event.matches; motionLabel(); sceneController?.wake(); });
+
+  $('ll-lightbox-close').addEventListener('click', () => dialog.close());
+  $('ll-image-prev').addEventListener('click', () => openReference(referenceIndex - 1));
+  $('ll-image-next').addEventListener('click', () => openReference(referenceIndex + 1));
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => sceneController?.wake());
+
+  document.fonts.ready.then(fitPromptText);
+  promptResizeObserver = new ResizeObserver(fitPromptText);
+  promptResizeObserver.observe($('ll-prompt-text').parentElement);
+
+  window.addEventListener('popstate', () => {
+    const slug = storySlugFromUrl();
+    const next = stories.findIndex(story => story.slug === slug);
+    if (next >= 0) chooseStory(next, false);
+  });
+  window.addEventListener('hashchange', () => {
+    const slug = legacyStorySlug();
+    const next = stories.findIndex(story => story.slug === slug);
+    if (next >= 0) { replaceStoryUrl(next); chooseStory(next, false); }
+  });
+
+  window.addEventListener('wheel', event => {
+    if (!ready || dialog.open || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || promptCanScroll(event)) return;
+    event.preventDefault();
+    const now = performance.now();
+    if (now - lastSelection < (reducedMotion.matches ? 125 : 525)) { wheelSum = 0; lastWheel = now; return; }
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    if (now - lastWheel > 180 || Math.sign(delta) !== Math.sign(wheelSum)) wheelSum = 0;
+    lastWheel = now;
+    wheelSum += delta;
+    if (Math.abs(wheelSum) >= 48) { chooseStory(index + Math.sign(wheelSum)); wheelSum = 0; }
+  }, { passive: false });
+  window.addEventListener('keydown', event => {
+    if (!ready) return;
+    if (dialog.open) {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); openReference(referenceIndex - 1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); openReference(referenceIndex + 1); }
+      return;
+    }
+    if (event.target.closest('select,input,textarea,button,.ll-prompt-scroll,[contenteditable]') || event.altKey || event.metaKey || event.ctrlKey) return;
+    let next;
+    if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(event.key)) next = index + (event.shiftKey ? -1 : 1);
+    if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(event.key)) next = index - 1;
+    if (event.key === 'Home') next = 0;
+    if (event.key === 'End') next = total - 1;
+    if (next !== undefined) { event.preventDefault(); chooseStory(next); }
+  });
+  let touchStart;
+  root.addEventListener('touchstart', event => {
+    touchStart = !event.target.closest('button,a,select,.ll-prompt,dialog') && event.touches.length === 1
+      ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
+  }, { passive: true });
+  root.addEventListener('touchend', event => {
+    if (!touchStart || dialog.open) return;
+    const dx = event.changedTouches[0].clientX - touchStart.x;
+    const dy = event.changedTouches[0].clientY - touchStart.y;
+    if (Math.abs(dy) > 38 && Math.abs(dy) > Math.abs(dx)) chooseStory(index - Math.sign(dy));
+    touchStart = null;
+  }, { passive: true });
+  showStory(index, false);
+}
+if (total) bindStoryControls();
 
 function fallback() {
   root.classList.add('is-fallback');
-  $('ll-fallback').hidden = false;
-  fitPromptText();
+  if (total) {
+    $('ll-fallback').hidden = false;
+    fitPromptText();
+  }
   revealLibrary();
 }
 
@@ -463,6 +469,7 @@ function createLibrary() {
         const y = .55 + row * 1.8;
         box(1.4, .15, 4.25, side * 10, y, z, stone);
         inlay(.018, .032, 4.06, side * 9.294, y + .012, z);
+        if (!total) continue;
         const openStart = z - 1.6 + random() * 2.5;
         const openEnd = openStart + .45 + random() * .35;
         const leaveOpenSpace = (bay + row) % 3 !== 0;
@@ -489,6 +496,7 @@ function createLibrary() {
       const y = .55 + row * 1.8;
       box(4.9, .15, 1.05, side * 7.75, y, -19.2, stone);
       inlay(4.75, .032, .018, side * 7.75, y + .012, -18.666);
+      if (!total) continue;
       let cursor = side * 7.75 - 2.25;
       while (cursor < side * 7.75 + 2.1) {
         const width = bookDimensions.depth; const height = bookDimensions.height;
@@ -746,6 +754,100 @@ function createLibrary() {
   for (const x of [-5.8, 5.8]) { const leg = box(.95, 1.4, 3.6, x, .69, deskCenterZ + .65, walnutLegs, deskSetup); leg.castShadow = true; }
   box(12.3, .045, .03, 0, 1.37, deskCenterZ + deskDepth / 2 - .23, gold, deskSetup);
   box(9.9, .04, .03, 0, .19, deskCenterZ + 1.1, glow, deskSetup);
+
+  function applyRoomTheme(dark) {
+    scene.background.set(dark ? '#0d1017' : '#e8d9bf');
+    scene.fog.color.set(dark ? '#10131b' : '#e6d5b8');
+    scene.environment = dark ? darkEnvironment : lightEnvironment;
+    // Restrained daylight fill preserves the marble's shadows and the covers'
+    // darker tones, while the directional sun keeps the light room bright.
+    scene.environmentIntensity = dark ? 1 : .34;
+    renderer.toneMappingExposure = dark ? .85 : .86;
+    for (const surface of [stone, paleStone, floorMat]) {
+      surface.map = dark ? (surface === floorMat ? blackFloorMap : blackStoneTexture) : (surface === floorMat ? floorMap : stoneTexture);
+      surface.envMapIntensity = dark ? (surface === floorMat ? .12 : .22) : .45;
+      surface.bumpScale = dark ? (surface === floorMat ? .003 : .005) : (surface === floorMat ? .012 : .018);
+      surface.needsUpdate = true;
+    }
+    // Keep the dark floor reflection soft, without a bright backlight hotspot.
+    floorMat.roughness = dark ? .72 : .36;
+    sun.color.set(dark ? '#e4eaff' : '#fff5e6'); sun.intensity = dark ? 1.45 : 2.2;
+    ambient.color.set(dark ? '#aabbdc' : '#dbe5f2'); ambient.groundColor.set(dark ? '#24202d' : '#66594a'); ambient.intensity = dark ? .55 : .36;
+    backlight.color.set(dark ? '#e7ad50' : '#ffd18a'); backlight.intensity = dark ? 65 : 55;
+    sideLights.forEach(light => { light.color.set(dark ? '#f4c983' : '#ffdfac'); light.intensity = dark ? 50 : 28; });
+    porcelain.color.set(dark ? '#262a33' : '#e7ddc7');
+    for (const wood of [walnut, walnutLegs]) {
+      wood.color.set(dark ? '#b5a38c' : '#ffffff'); wood.envMapIntensity = dark ? .18 : .3;
+    }
+  }
+  function sizeRoom() {
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    renderer.setSize(width, height, false); camera.aspect = width / height;
+    camera.fov = mobile.matches ? 49 : 43;
+    camera.zoom = 1;
+    if (mobile.matches) { camera.position.set(0, 9, 16.7); camera.lookAt(0, 2.9, -4.2); }
+    else { camera.position.set(0, 9, 16.7); camera.lookAt(0, 1.9, -4.2); }
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    if (total && !mobile.matches) fitDeskToViewport(width, height);
+    // Fill the foreground while leaving clearance on both sides of the desk.
+    const bottomRay = new THREE.Vector3(1, -1, .5).unproject(camera).sub(camera.position);
+    const halfWidthAtDesk = Math.abs(camera.position.x + bottomRay.x * (deskTop - camera.position.y) / bottomRay.y);
+    const fittedDeskHalfWidth = Math.max(deskHalfWidth, halfWidthAtDesk + .65);
+    desk.scale.x = Math.min(fittedDeskHalfWidth, maxDeskHalfWidth) / deskHalfWidth;
+    // Extend only the front of the tabletop when a wider view exposes it.
+    const frontZ = camera.position.z + bottomRay.z * (deskTop - camera.position.y) / bottomRay.y;
+    const extraDepth = Math.max(0, frontZ + .65 - (deskCenterZ + deskOffsetZ + deskDepth / 2));
+    desk.scale.z = 1 + extraDepth / deskDepth;
+    desk.position.z = deskCenterZ + extraDepth / 2;
+    renderer.shadowMap.needsUpdate = true;
+  }
+
+  // An unstocked room only needs a frame when its size, theme or context changes.
+  if (!total) {
+    batchArchitecture();
+    root.dataset.renderQuality = budget.quality;
+    let contextLost = false;
+    function paint() {
+      if (document.hidden || contextLost || rendererReleased) return;
+      try {
+        sizeRoom();
+        renderer.render(scene, camera);
+        root.classList.remove('is-fallback');
+        revealLibrary();
+      } catch (error) {
+        console.warn('Reading room unavailable:', error);
+        fallback();
+      }
+    }
+    function themeChanged(theme) {
+      applyRoomTheme(theme === 'dark');
+      paint();
+    }
+    function loseContext(event) {
+      event.preventDefault();
+      contextLost = true;
+      fallback();
+    }
+    function restoreContext() {
+      lightEnvironment = studioEnvironment(false);
+      darkEnvironment = studioEnvironment(true);
+      contextLost = false;
+      themeChanged(document.documentElement.dataset.theme);
+    }
+    const observer = new ResizeObserver(paint);
+    observer.observe(canvas);
+    document.addEventListener('visibilitychange', paint);
+    canvas.addEventListener('webglcontextlost', loseContext);
+    canvas.addEventListener('webglcontextrestored', restoreContext);
+    themeChanged(document.documentElement.dataset.theme);
+    return { wake: paint, setTheme: themeChanged, dispose() {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', paint);
+      canvas.removeEventListener('webglcontextlost', loseContext);
+      canvas.removeEventListener('webglcontextrestored', restoreContext);
+      releaseRenderer();
+    } };
+  }
 
   function contactShadow(w, h, x, y, z, opacity) {
     const c = document.createElement('canvas'); c.width = c.height = 128; const ctx = c.getContext('2d');
@@ -1631,52 +1733,12 @@ function createLibrary() {
     const dark = nextTheme === 'dark';
     magicUniforms.uGold.value.set(dark ? '#ffd080' : '#c48a2b');
     magicUniforms.uAccent.value.set(dark ? '#a1eee1' : '#468f8b');
-    scene.background.set(dark ? '#0d1017' : '#e8d9bf');
-    scene.fog.color.set(dark ? '#10131b' : '#e6d5b8');
-    scene.environment = dark ? darkEnvironment : lightEnvironment;
-    // Restrained daylight fill preserves the marble's shadows and the covers'
-    // darker tones, while the directional sun keeps the light room bright.
-    scene.environmentIntensity = dark ? 1 : .34;
-    renderer.toneMappingExposure = dark ? .85 : .86;
-    for (const surface of [stone, paleStone, floorMat]) {
-      surface.map = dark ? (surface === floorMat ? blackFloorMap : blackStoneTexture) : (surface === floorMat ? floorMap : stoneTexture);
-      surface.envMapIntensity = dark ? (surface === floorMat ? .12 : .22) : .45;
-      surface.bumpScale = dark ? (surface === floorMat ? .003 : .005) : (surface === floorMat ? .012 : .018);
-      surface.needsUpdate = true;
-    }
-    // Keep the dark floor reflection soft, without a bright backlight hotspot.
-    floorMat.roughness = dark ? .72 : .36;
-    sun.color.set(dark ? '#e4eaff' : '#fff5e6'); sun.intensity = dark ? 1.45 : 2.2;
-    ambient.color.set(dark ? '#aabbdc' : '#dbe5f2'); ambient.groundColor.set(dark ? '#24202d' : '#66594a'); ambient.intensity = dark ? .55 : .36;
-    backlight.color.set(dark ? '#e7ad50' : '#ffd18a'); backlight.intensity = dark ? 65 : 55;
-    sideLights.forEach(light => { light.color.set(dark ? '#f4c983' : '#ffdfac'); light.intensity = dark ? 50 : 28; });
-    porcelain.color.set(dark ? '#262a33' : '#e7ddc7');
-    for (const wood of [walnut, walnutLegs]) {
-      wood.color.set(dark ? '#b5a38c' : '#ffffff'); wood.envMapIntensity = dark ? .18 : .3;
-    }
+    applyRoomTheme(dark);
     wake();
   }
   function resize() {
     leavePointer(); clearMagic();
-    const width = canvas.clientWidth, height = canvas.clientHeight;
-    renderer.setSize(width, height, false); camera.aspect = width / height;
-    camera.fov = mobile.matches ? 49 : 43;
-    camera.zoom = 1;
-    if (mobile.matches) { camera.position.set(0, 9, 16.7); camera.lookAt(0, 2.9, -4.2); }
-    else { camera.position.set(0, 9, 16.7); camera.lookAt(0, 1.9, -4.2); }
-    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-    if (!mobile.matches) fitDeskToViewport(width, height);
-    // Fill the foreground while leaving clearance on both sides of the desk.
-    const bottomRay = new THREE.Vector3(1, -1, .5).unproject(camera).sub(camera.position);
-    const halfWidthAtDesk = Math.abs(camera.position.x + bottomRay.x * (deskTop - camera.position.y) / bottomRay.y);
-    const fittedDeskHalfWidth = Math.max(deskHalfWidth, halfWidthAtDesk + .65);
-    desk.scale.x = Math.min(fittedDeskHalfWidth, maxDeskHalfWidth) / deskHalfWidth;
-    // Extend only the front of the tabletop when a wider view exposes it.
-    const frontZ = camera.position.z + bottomRay.z * (deskTop - camera.position.y) / bottomRay.y;
-    const extraDepth = Math.max(0, frontZ + .65 - (deskCenterZ + deskOffsetZ + deskDepth / 2));
-    desk.scale.z = 1 + extraDepth / deskDepth;
-    desk.position.z = deskCenterZ + extraDepth / 2;
-    renderer.shadowMap.needsUpdate = true;
+    sizeRoom();
     cardPose.visible = cardBase.visible = cardClip.visible = !mobile.matches; positionDeskContent(); fitPromptText(); wake();
   }
   const resizeObserver = new ResizeObserver(resize); resizeObserver.observe(canvas);
@@ -1764,6 +1826,6 @@ function createLibrary() {
 // the renderer and GPU textures instead of accumulating abandoned contexts.
 window.addEventListener('pagehide', event => {
   if (event.persisted) return;
-  destroyed = true; clearTimeout(swapTimer); clearTimeout(dissolveTimer); promptResizeObserver.disconnect(); sceneController?.dispose();
+  destroyed = true; clearTimeout(swapTimer); clearTimeout(dissolveTimer); promptResizeObserver?.disconnect(); sceneController?.dispose();
 });
 window.addEventListener('pageshow', () => sceneController?.wake());
