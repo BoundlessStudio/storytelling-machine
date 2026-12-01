@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
+from datetime import datetime, timezone
 from hashlib import sha256
 import html
 from io import BytesIO
@@ -157,7 +158,12 @@ def build_index(stories: list[dict], covers: dict[str, str], base: str, site_url
         body = '<section class="page-intro wrap"><h1>Story library</h1><p>No stories are published.</p></section>'
         return shell("Library", "No stories are published.", body, "Library", base, site_url, "library/",
                      story_count=0, cover_count=cover_count)
-    cards = "".join(story_card(story, covers[story["slug"]], base) for story in stories)
+    def story_order(story: dict) -> tuple[str, datetime]:
+        created_at = datetime.fromisoformat(story["createdAt"])
+        return story["created"], created_at.replace(tzinfo=created_at.tzinfo or timezone.utc)
+
+    ordered = sorted(stories, key=story_order, reverse=True)
+    cards = "".join(story_card(story, covers[story["slug"]], base) for story in ordered)
     ratings = ("General", "Teen", "Mature", "Explicit")
     if any(story["rating"] == "Unrated" for story in stories):
         ratings += ("Unrated",)

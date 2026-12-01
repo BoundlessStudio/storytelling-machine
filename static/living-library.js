@@ -6,7 +6,11 @@ import { initialRenderQuality, RenderBudget, SpatialGrid } from './library-perfo
 const $ = id => document.getElementById(id);
 const root = $('living-library');
 const data = JSON.parse($('living-library-data').textContent);
-const stories = data.stories;
+const stories = [...data.stories];
+for (let position = stories.length - 1; position > 0; position--) {
+  const swapIndex = Math.floor(Math.random() * (position + 1));
+  [stories[position], stories[swapIndex]] = [stories[swapIndex], stories[position]];
+}
 const total = stories.length;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const mobile = matchMedia('(max-width: 700px), (max-aspect-ratio: 1/1)');
