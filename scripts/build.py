@@ -142,15 +142,40 @@ def cover_image(cover: str, title: str, *, lazy: bool = False) -> str:
     return f'<img src="{esc(cover)}" alt="Cover for {esc(title)}"{loading}>'
 
 
+def library_date(story: dict) -> tuple[str, str]:
+    if "promptSource" in story:
+        posted_at = story["promptSource"]["postedAt"]
+        return posted_at[:10], posted_at
+    return story["created"], story["createdAt"]
+
+
 def story_card(story: dict, cover: str, base: str) -> str:
     search = (story["title"] + " " + story["prompt"]).casefold()
     url = base + "stories/" + quote(story["slug"]) + "/"
     hidden = " hidden" if story["rating"] == "Explicit" else ""
     image = cover_image(cover, story["title"], lazy=True)
     cover_link = f'<a class="story-cover" href="{url}">{image}</a>' if image else ""
+    day, _ = library_date(story)
+    date_label = "Prompt posted" if "promptSource" in story else "Written"
     return f"""<article class="story-card" data-story-card data-search="{esc(search)}" data-rating="{esc(story['rating'])}"{hidden}>
 {cover_link}
-<div class="card-copy"><p class="eyebrow">{esc(story['created'])} · {esc(story['rating'])}</p><h2><a href="{url}">{esc(story['title'])}</a></h2><p class="story-prompt">{esc(story['prompt'])}</p><button class="prompt-toggle" type="button" aria-haspopup="dialog" aria-controls="prompt-dialog" aria-label="Read full prompt for {esc(story['title'])}" hidden>Read full prompt</button></div></article>"""
+<div class="card-copy"><p class="eyebrow">{date_label} {esc(day)} · {esc(story['rating'])}</p><h2><a href="{url}">{esc(story['title'])}</a></h2><p class="story-prompt">{esc(story['prompt'])}</p><button class="prompt-toggle" type="button" aria-haspopup="dialog" aria-controls="prompt-dialog" aria-label="Read full prompt for {esc(story['title'])}" hidden>Read full prompt</button></div></article>"""
+
+
+def stories_in_library_order(stories: list[dict]) -> list[dict]:
+    def chronology(story: dict) -> tuple[str, datetime, int]:
+        day, timestamp = library_date(story)
+        instant = datetime.fromisoformat(timestamp)
+        if instant.tzinfo is None:
+            instant = instant.replace(tzinfo=timezone.utc)
+        return day, instant, story.get("writingOrder", 0)
+
+    # Date-only records can share a writing group. Give those ties a stable A–Z order.
+    # Exact timestamps retain catalog order when their instants coincide.
+    by_title = sorted(stories, key=lambda story: (
+        story["title"].casefold() if "promptSource" not in story and story["createdAt"] == story["created"] else ""
+    ))
+    return sorted(by_title, key=chronology, reverse=True)
 
 
 def build_index(stories: list[dict], covers: dict[str, str], base: str, site_url: str, *, cover_count: int) -> str:
@@ -158,12 +183,7 @@ def build_index(stories: list[dict], covers: dict[str, str], base: str, site_url
         body = '<section class="page-intro wrap"><h1>Story library</h1><p>No stories are published.</p></section>'
         return shell("Library", "No stories are published.", body, "Library", base, site_url, "library/",
                      story_count=0, cover_count=cover_count)
-    def story_order(story: dict) -> tuple[str, datetime]:
-        created_at = datetime.fromisoformat(story["createdAt"])
-        return story["created"], created_at.replace(tzinfo=created_at.tzinfo or timezone.utc)
-
-    ordered = sorted(stories, key=story_order, reverse=True)
-    cards = "".join(story_card(story, covers[story["slug"]], base) for story in ordered)
+    cards = "".join(story_card(story, covers[story["slug"]], base) for story in stories_in_library_order(stories))
     ratings = ("General", "Teen", "Mature", "Explicit")
     if any(story["rating"] == "Unrated" for story in stories):
         ratings += ("Unrated",)
@@ -191,7 +211,6 @@ def library_scene_data(stories: list[dict], art: list[dict], base: str) -> dict:
                 "prompt": " ".join(story["prompt"].split()), "created": story["created"],
                 "createdAt": story["createdAt"], "url": base + "stories/" + quote(slug) + "/"}
 
-    catalog = sorted(stories, key=lambda story: story["createdAt"], reverse=True)
     atlas = read_json("panorama.json")["atlas"]
     covers = {item["slug"]: item["full"] for item in art if item["type"] == "Covers"}
     approved = {item["slug"]: item["texture"] for item in art if "texture" in item}
@@ -203,7 +222,7 @@ def library_scene_data(stories: list[dict], art: list[dict], base: str) -> dict:
             references[item["slug"]].append(item)
 
     books = []
-    for story in catalog:
+    for story in stories:
         slug = story["slug"]
         if slug in approved:
             books.append(story_fields(story) | {"cover": approved[slug], "references": []})
@@ -394,7 +413,12 @@ def build_story(story: dict, stories: list[dict], covers: dict[str, str],
                             ("Next", stories[position + 1] if position + 1 < len(stories) else None)):
         if neighbor:
             neighbors.append(f'<a href="{base}stories/{quote(neighbor["slug"])}/"><span>{label} story</span><strong>{esc(neighbor["title"])}</strong></a>')
-    body = f"""<div class="reader wrap"><p><a class="back-link" href="{base}library/">← Library</a></p><header class="reader-header"><div><p class="eyebrow">{esc(story['created'])} · {esc(story['rating'])}</p><h1>{esc(story['title'])}</h1></div>{cover_image(covers[slug], story["title"])}</header><div class="reader-content"><aside class="prompt"><h2>Writing prompt</h2>{prompt_markup(story['prompt'])}</aside><article class="prose">{prose_markup(story['body'], story['title'])}</article></div><nav class="reader-neighbors" aria-label="More stories">{''.join(neighbors)}</nav></div>"""
+    source_link = ""
+    if "promptSource" in story:
+        source = story["promptSource"]
+        post_url = "https://www.reddit.com/r/WritingPrompts/comments/" + quote(source["postId"], safe="") + "/"
+        source_link = f'<p><a href="{post_url}">Original prompt posted {esc(source["postedAt"][:10])}</a></p>'
+    body = f"""<div class="reader wrap"><p><a class="back-link" href="{base}library/">← Library</a></p><header class="reader-header"><div><p class="eyebrow">Written {esc(story['created'])} · {esc(story['rating'])}</p><h1>{esc(story['title'])}</h1></div>{cover_image(covers[slug], story["title"])}</header><div class="reader-content"><aside class="prompt"><h2>Writing prompt</h2>{prompt_markup(story['prompt'])}{source_link}</aside><article class="prose">{prose_markup(story['body'], story['title'])}</article></div><nav class="reader-neighbors" aria-label="More stories">{''.join(neighbors)}</nav></div>"""
     return shell(story["title"], " ".join(story["prompt"].split())[:200], body,
                  "Library", base, site_url, f"stories/{slug}/", covers[slug],
                  story_count=len(stories), cover_count=cover_count)
@@ -442,7 +466,7 @@ def build(output: Path, base: str, site_url: str, *, offline: bool = False) -> N
 
 
 def render_site(output: Path, base: str, site_url: str, *, offline: bool = False) -> tuple[int, int]:
-    stories = read_json("catalog.json")["stories"]
+    stories = stories_in_library_order(read_json("catalog.json")["stories"])
     art = catalog_art(stories, base)
     covers = {story["slug"]: "" for story in stories}
     covers.update({item["slug"]: item["full"] for item in art if item["type"] == "Covers"})
@@ -486,6 +510,7 @@ def render_site(output: Path, base: str, site_url: str, *, offline: bool = False
     (output / "cover-feed.json").write_text(json.dumps([
         {"title": story["title"], "rating": story["rating"], "prompt": story["prompt"],
          "createdAt": story["createdAt"],
+         **({"promptPostedAt": story["promptSource"]["postedAt"]} if "promptSource" in story else {}),
          "cover": covers[story["slug"]], "url": base + "stories/" + quote(story["slug"]) + "/"}
         for story in stories
     ], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
