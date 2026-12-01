@@ -39,22 +39,28 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(re.findall(r'<h2><a href="/stories/([^/]+)/">', page),
                          ["later", "same-time", "no-offset", "earlier", "older"])
 
-    def test_published_manuscripts_follow_their_writing_records(self) -> None:
+    def test_catalog_uses_the_original_prompt_or_manuscript_date(self) -> None:
         catalog = {story["slug"]: story for story in site.read_json("catalog.json")["stories"]}
-        # Two titles from the final group, an earlier group, the pilot, and three older manuscripts.
         expected = [
-            ("a-cucumber-for-practice", "2026-11-29"),
-            ("a-door-on-the-hymn-sheet", "2026-11-29"),
-            ("a-hat-for-each-ear", "2026-11-29"),
+            ("there-goes-your-name", "2026-11-29"),
+            ("three-heartbeats", "2026-11-29"),
             ("a-beginner-of-considerable-age", "2026-11-29"),
             ("for-the-other-thing", "2026-11-23"),
             ("midnight-noodle-truck", "2026-11-22"),
             ("daughter-of-the-sun", "2026-06-23"),
+            ("the-bag-with-the-clip", "2022-12-31"),
+            ("the-good-trousers", "2022-12-01"),
+            ("a-pocket-i-can-sit-on", "2022-12-01"),
+            ("a-hat-for-each-ear", "2013-10-22"),
         ]
         stories = [catalog[slug] for slug, _ in reversed(expected)]
-        self.assertEqual([(s["slug"], s["created"]) for s in site.stories_by_writing_date(stories)], expected)
-        self.assertEqual(catalog["a-cucumber-for-practice"]["writingOrder"],
-                         catalog["a-door-on-the-hymn-sheet"]["writingOrder"])
+        ordered = site.stories_in_library_order(stories)
+        self.assertEqual([(s["slug"], site.library_date(s)[0]) for s in ordered], expected)
+        self.assertEqual(catalog["there-goes-your-name"]["writingOrder"], catalog["three-heartbeats"]["writingOrder"])
+        newest_prompt = catalog["the-bag-with-the-clip"]
+        self.assertEqual(newest_prompt["created"], "2026-11-29")
+        self.assertIn("Prompt posted 2022-12-31", site.story_card(newest_prompt, "", "/"))
+        self.assertIn("Written 2026-06-23", site.story_card(catalog["daughter-of-the-sun"], "", "/"))
 
     def test_empty_build_removes_retired_pages_and_assets(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
