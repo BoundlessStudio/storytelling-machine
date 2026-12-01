@@ -16,18 +16,10 @@ Give a location and a reason for each blocking issue. An isolated grip, stray ob
 
 ## 2. Story accuracy
 
-Check that the visible moment promises the right story. Use the current prose and any specific directions or approved visual references from the author. Check who is doing what, the relationship or change that matters, what has to be true for it to happen, and how much the cover reveals. Cite a line or short passage and name the evidence you can see in the image.
+Check that the visible moment promises the right story. Use the current prose, the author's art direction, and any original images supplied with the prompt. Check who is doing what, the relationship or change that matters, what has to be true for it to happen, and how much the cover reveals. Cite a line or short passage and name the evidence you can see in the image.
+
+For a cover with prompt art, check the image alongside those original attachments. In `referenceFidelity`, name each selected original and the detail visible in the cover that connects it to the prompt art. Note an intentional change when the current story places a character in a different costume, location, or action. A recognizable design should support the story moment.
 
 Use creative latitude in the staging. A door can open onto a courtyard to bring the crowd into a confrontation. Two coats can go on a rail or stay outside the frame if their placement is incidental. A representative object can carry a cover when its recognizable features or visible change suggest the story. Preserve the cause, the character's agency, and any details the original request makes important. Record a meaningful liberty with its purpose in `creativeChoices`.
-
-## Recovered cover direction
-
-These precedents are in the Git history of the writing repository, `story-computing-machine`. They are useful as visual and editorial references for the cover. Read a file there with `git show REVISION:PATH`.
-
-- `64935a6c` contains `universe/art.md` and `.codex/agents/story-title-illustrator.toml`. The painted collection used broad value shapes, selective detail, connected shadows, and light and color chosen for the story. The current comic treatment carries those composition principles forward. The old illustrator also checked the saved image at full and card size and kept only the finished cover in the story package.
-- `705373cc` contains `studies/cover-style-2026-09-28/style-brief.md` and the study report. The user accepted `candidates/all-accounts-due/painted-v3.jpg` as the detail benchmark. Six chambers and a pointer stay distinct against broad dark and gold shapes. Give mechanical details that affect the visual idea that level of clarity.
-- `488a44b3` records the preferred cover restorations and the fixes to anatomy, action, and reference accuracy. In *A Lock on the Inside*, one apprentice visibly operates the inside bolt. The arm, hand, latch, and door belong to the same action.
-- `b7eb6352` and `e072d506` record the fixes to *All the Roads to Madder* in `stories/dakotas-bounty/notes.md`. The platform edge, stairs at its short end, and truck lane had to read in the actual cover. The later crop gave Dakota more space while keeping those connections visible.
-- `7d090ab5` keeps the rider's pose, camera angle, forecourt, and hard sunlight in *Dead Man's Entry*. Specify what each reference contributes. Check the edition as well as the filename. The older *The Tune She Kept* at `4ab2009b` has a different cast and scene from the current story with Nell and Robin.
 
 Save and show only the approved cover. Keep working copies and review records in the Git-ignored `.cache/cover-tests/` run folder.

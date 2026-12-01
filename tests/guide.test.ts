@@ -22,6 +22,7 @@ test('rating comfort follows the source collection scale', () => {
   assert.equal(allowedRating('Mature', 'Teen'), false);
   assert.equal(allowedRating('Explicit', 'Mature'), false);
   assert.equal(allowedRating('Mature', 'Explicit'), true);
+  assert.equal(allowedRating('Unrated', 'Explicit'), false);
 });
 
 test('matches use exact catalog prompts and never exceed the rating', () => {

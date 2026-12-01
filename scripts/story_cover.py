@@ -25,6 +25,7 @@ COVERS = ROOT / "static" / "story-covers"
 CATALOG = ROOT / "content" / "catalog.json"
 VISUAL_FIELDS = ("thumbnail", "space", "physical", "finish", "visibleTitle")
 STORY_FIELDS = ("excerpt", "fidelity")
+REFERENCE_IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 
 
 def read_story(source: Path, supplied_title: str | None = None) -> tuple[str, str, str]:
@@ -33,6 +34,10 @@ def read_story(source: Path, supplied_title: str | None = None) -> tuple[str, st
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
         raise ValueError("Use a story slug for the folder containing story.md or for the Markdown filename.")
     story = source.read_text(encoding="utf-8-sig").strip()
+    if story.startswith("---\n"):
+        frontmatter, separator, body = story[4:].partition("\n---\n")
+        if separator and re.search(r"^title:[ \t]*\S", frontmatter, re.MULTILINE):
+            story = body.strip()
     if not story:
         raise ValueError("The story is empty.")
     title = ""
@@ -84,6 +89,46 @@ def cover_prompt(title: str, story: str, *, direction: str | None = None, excerp
     )
 
 
+def story_references(source: Path) -> dict[str, Path]:
+    """Find original prompt images in the current story package."""
+    source = source.resolve()
+    folder = (source.parent / "art" / "references").resolve()
+    if source.name != "story.md" or not folder.is_relative_to(source.parent):
+        return {}
+    return {
+        path.relative_to(folder).as_posix(): path.resolve()
+        for path in sorted(folder.rglob("*"))
+        if path.suffix.lower() in REFERENCE_IMAGE_SUFFIXES and path.is_file()
+        and path.resolve().is_relative_to(folder)
+    }
+
+
+def reference_edit_job(source: Path, draft: Path, prompt: str, references: list[list[str]]) -> dict:
+    available = story_references(source)
+    draft = draft.resolve()
+    cover_size(draft.read_bytes())
+    paths = [str(draft)]
+    directions = ["Image 1 is the cover draft to edit. Keep its title lettering and framing. "
+                  "Follow the cover direction for the scene and for any elements to change."]
+    for name, guidance in references:
+        if name not in available:
+            raise ValueError(f"Reference {name!r} must be listed by --list-references for this story.")
+        path = str(available[name])
+        if path in paths or not guidance.strip():
+            raise ValueError(f"Give each distinct reference one description of what to carry over: {name!r}.")
+        paths.append(path)
+        directions.append(f"Image {len(paths)} is an original prompt attachment. {guidance.strip()}")
+    reference_prompt = (
+        "Revise the attached cover draft. Use the visual qualities specified for each original prompt image, "
+        "such as a character's appearance, a setting, or the palette and mood. Keep the action, roles, "
+        "and world details faithful to the current story and author direction. Translate the references into "
+        "this scene. Leave out poses, objects, and lettering that belong only to a reference.\n\n"
+        + "\n".join(directions)
+        + "\n\n" + prompt
+    )
+    return {"prompt": reference_prompt, "referenced_image_paths": paths, "transparent_background": False}
+
+
 def cover_size(data: bytes) -> tuple[int, int]:
     with Image.open(BytesIO(data), formats=["PNG"]) as cover:
         if cover.is_animated or cover.width >= cover.height:
@@ -128,7 +173,10 @@ def story_revision(slug: str, title: str, story: str) -> dict:
 
 
 def check_story_review(review: dict, edition: dict, story: str) -> None:
-    section = passing_review(review, "story", STORY_FIELDS)
+    fields = STORY_FIELDS
+    if isinstance(review.get("story"), dict) and "referenceFidelity" in review["story"]:
+        fields += ("referenceFidelity",)
+    section = passing_review(review, "story", fields)
     if any(section.get(key) != value for key, value in edition.items()):
         raise ValueError("The story review must match the current story and title.")
     if " ".join(section["excerpt"].split()) not in " ".join(story.split()):
@@ -204,7 +252,12 @@ def main() -> None:
     parser.add_argument("--title", help="Exact title for a standalone story without a heading or index entry.")
     parser.add_argument("--direction", help="Describe the moment and how the cover shows it.")
     parser.add_argument("--excerpt", help="A verbatim passage for the cover direction.")
+    parser.add_argument("--reference", action="append", nargs=2, metavar=("FILE", "GUIDANCE"),
+                        help="Select an original prompt image from --list-references and describe what to carry over.")
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--list-references", action="store_true", help="List this story's original prompt images as JSON.")
+    modes.add_argument("--reference-edit", type=Path, metavar="DRAFT.png",
+                       help="Prepare a built-in image edit with the draft and selected original prompt images attached.")
     modes.add_argument("--review-image", type=Path, metavar="COVER.png", help="Start visual review of a candidate.")
     modes.add_argument("--review-story", type=Path, metavar="COVER.png", help="Open story review after visual approval.")
     modes.add_argument("--save", type=Path, metavar="COVER.png", help="Save a cover with both reviews passed.")
@@ -213,13 +266,26 @@ def main() -> None:
     parser.add_argument("--review", type=Path, metavar="REVIEW.json", help="The cover's review record.")
     args = parser.parse_args()
     image = args.review_image or args.review_story or args.save or args.publish
-    if image and (args.direction is not None or args.excerpt is not None):
+    if (image or args.list_references) and (args.direction is not None or args.excerpt is not None):
         parser.error("--direction and --excerpt are for preparing a cover prompt.")
     if bool(args.review) != bool(args.review_story or args.save or args.publish):
         parser.error("Use --review with --review-story, --save, or --publish.")
+    if args.reference and not args.reference_edit:
+        parser.error("Use --reference with --reference-edit.")
+    if args.reference_edit and not (args.reference and args.direction and args.excerpt):
+        parser.error("Use --reference-edit with --direction, --excerpt, and at least one --reference.")
+    if args.list_references:
+        if not args.source.is_file():
+            raise FileNotFoundError(f"Story file does not exist: {args.source}")
+        print(json.dumps(list(story_references(args.source)), ensure_ascii=False, indent=2))
+        return
     if image is None:
         _, title, story = read_story(args.source, args.title)
-        print(cover_prompt(title, story, direction=args.direction, excerpt=args.excerpt))
+        prompt = cover_prompt(title, story, direction=args.direction, excerpt=args.excerpt)
+        if args.reference_edit:
+            job = reference_edit_job(args.source, args.reference_edit, prompt, args.reference)
+            prompt = json.dumps(job, ensure_ascii=False, indent=2)
+        print(prompt)
         return
 
     data = image.read_bytes()
@@ -234,6 +300,8 @@ def main() -> None:
     edition = story_revision(slug, title, story)
     if args.review_story is not None:
         review["story"] = {**edition, "verdict": "pending", **dict.fromkeys(STORY_FIELDS, ""), "creativeChoices": ""}
+        if story_references(args.source):
+            review["story"]["referenceFidelity"] = ""
         print(json.dumps(review, ensure_ascii=False, indent=2))
     else:
         check_story_review(review, edition, story)

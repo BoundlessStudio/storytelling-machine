@@ -5,7 +5,7 @@ export type GuideQuestion = { question: string; choices: string[] };
 export type GuideStory = {
   slug: string;
   title: string;
-  rating: Rating;
+  rating: Rating | 'Unrated';
   canon: boolean;
   prompt: string;
   body: string;
@@ -17,8 +17,10 @@ export type Match = Omit<GuideStory, 'body' | 'canon'> & { reason: string };
 
 export const RATING_ORDER: Rating[] = ['General', 'Teen', 'Mature', 'Explicit'];
 
-export function allowedRating(story: Rating, comfort: Rating): boolean {
-  return RATING_ORDER.indexOf(story) <= RATING_ORDER.indexOf(comfort);
+export function allowedRating(story: GuideStory['rating'], comfort: Rating): boolean {
+  if (story === 'Unrated') return false;
+  const level = RATING_ORDER.indexOf(story);
+  return level >= 0 && level <= RATING_ORDER.indexOf(comfort);
 }
 
 export function validateTurns(value: unknown): Turn[] {

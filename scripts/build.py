@@ -159,6 +159,8 @@ def build_index(stories: list[dict], covers: dict[str, str], base: str, site_url
                      story_count=0, cover_count=cover_count)
     cards = "".join(story_card(story, covers[story["slug"]], base) for story in stories)
     ratings = ("General", "Teen", "Mature", "Explicit")
+    if any(story["rating"] == "Unrated" for story in stories):
+        ratings += ("Unrated",)
     rating_buttons = "".join(
         f'<button class="rating-toggle" type="button" data-rating-filter="{rating}" aria-pressed="{str(rating != "Explicit").lower()}">{rating}</button>'
         for rating in ratings

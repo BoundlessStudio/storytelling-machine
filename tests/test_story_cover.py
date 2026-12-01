@@ -59,6 +59,58 @@ class StoryCoverTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "directly from the story"):
             story_cover.cover_prompt("The River", story, direction="Frame the river.", excerpt="The river froze.")
 
+    def test_reference_edit_attaches_only_selected_story_art_after_the_draft(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "the-flood" / "story.md"
+            references = source.parent / "art" / "references"
+            (references / "people").mkdir(parents=True)
+            source.write_text("# The Flood\n\nThe keeper held the gate open.", encoding="utf-8")
+            draft = STATIC / "book-cover-9x16.png"
+            keeper = references / "people" / "keeper.PNG"
+            river = references / "river.png"
+            for reference in (keeper, river):
+                reference.write_bytes(draft.read_bytes())
+            (references / "notes.md").write_text("Make the gate a little darker.", encoding="utf-8")
+            study = source.parent / "art" / "characters" / "generated-keeper.png"
+            study.parent.mkdir()
+            study.write_bytes(draft.read_bytes())
+
+            command = [sys.executable, story_cover.__file__, source]
+            listing = subprocess.check_output([*command, "--list-references"], encoding="utf-8")
+            self.assertEqual(json.loads(listing), ["people/keeper.PNG", "river.png"])
+
+            edit = [*command, "--reference-edit", draft, "--direction", "Frame the keeper at the gate.",
+                    "--excerpt", "The keeper held the gate open."]
+            output = subprocess.check_output([*edit, "--reference", "people/keeper.PNG", "Keep her silver braid."],
+                                             encoding="utf-8")
+            job = json.loads(output)
+            self.assertEqual(job["referenced_image_paths"], [str(draft.resolve()), str(keeper.resolve())])
+            self.assertIn("Image 2 is an original prompt attachment. Keep her silver braid.", job["prompt"])
+            self.assertTrue(job["prompt"].endswith("The keeper held the gate open."))
+            self.assertFalse(job["transparent_background"])
+
+            rejected = subprocess.run([*edit, "--reference", str(study), "Use this instead."],
+                                      capture_output=True, encoding="utf-8")
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn("must be listed by --list-references for this story", rejected.stderr)
+
+            review = story_cover.review_packet(draft.read_bytes())
+            review["visual"].update(dict.fromkeys(story_cover.VISUAL_FIELDS, "Observed."),
+                                   verdict="pass", visibleTitle="The Flood")
+            review_path = root / "review.json"
+            review_path.write_text(json.dumps(review), encoding="utf-8")
+            output = subprocess.check_output([*command, "--review-story", draft, "--review", review_path],
+                                             encoding="utf-8")
+            review = json.loads(output)
+            section = review["story"]
+            section.update(verdict="pass", excerpt="The keeper held the gate open.", fidelity="The gate is open.")
+            edition = {key: section[key] for key in ("slug", "title", "sourceSha256")}
+            with self.assertRaisesRegex(ValueError, "referenceFidelity"):
+                story_cover.check_story_review(review, edition, source.read_text(encoding="utf-8"))
+            section["referenceFidelity"] = "people/keeper.PNG supplies the visible silver braid."
+            story_cover.check_story_review(review, edition, source.read_text(encoding="utf-8"))
+
     def test_saving_twice_replaces_one_portrait_and_invalid_input_preserves_it(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(story_cover, "COVERS", Path(tmp)):
             original = STATIC / "book-cover-9x16.png"

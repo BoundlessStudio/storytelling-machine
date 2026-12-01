@@ -10,6 +10,8 @@ The build reads the local publication snapshots in `content/catalog.json` and `c
 
 Read the story and choose a visual idea that invites the reader in. Generate one portrait with the exact title. Review the image on its own first for composition, coherent space, believable actions, and legible lettering. Then check the same image against the story, allowing deliberate changes to the staging. [Cover instructions](.agents/skills/story-covers/SKILL.md)
 
+Use only the original images supplied with the story's prompt as visual references. `python scripts/story_cover.py SOURCE --list-references` finds them in the story's current `art/references/` directory. Prepare an edit of the draft with `--reference-edit` and name what to carry over from each selected original with `--reference`. Check those details against the final cover and the manuscript before publishing. [Reference instructions](.agents/skills/story-covers/SKILL.md#attach-original-prompt-art)
+
 Finish a passing cover with `python scripts/story_cover.py SOURCE --publish COVER.png --review REVIEW.json`. The command uploads to the existing RGBKnights `story-computing-machine` R2 bucket and verifies the PNG at its public `https://art.rgbknights.com/story-covers/<slug>.<sha256>.png` URL. It prints the URL and records it in `content/catalog.json` when the matching story revision is already listed. If the story is awaiting publication, use the printed URL in its `cover` field when adding it.
 
 For local cover runs, authorize the dedicated `rgbknights-story-covers` Wrangler profile and select only RGBKnights. Wrangler stores the login with the OS keyring.
