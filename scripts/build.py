@@ -153,17 +153,27 @@ def story_card(story: dict, cover: str, base: str) -> str:
 <div class="card-copy"><p class="eyebrow">{esc(story['created'])} · {esc(story['rating'])}</p><h2><a href="{url}">{esc(story['title'])}</a></h2><p class="story-prompt">{esc(story['prompt'])}</p><button class="prompt-toggle" type="button" aria-haspopup="dialog" aria-controls="prompt-dialog" aria-label="Read full prompt for {esc(story['title'])}" hidden>Read full prompt</button></div></article>"""
 
 
+def stories_by_writing_date(stories: list[dict]) -> list[dict]:
+    def chronology(story: dict) -> tuple[str, datetime, int]:
+        instant = datetime.fromisoformat(story["createdAt"])
+        if instant.tzinfo is None:
+            instant = instant.replace(tzinfo=timezone.utc)
+        return story["created"], instant, story.get("writingOrder", 0)
+
+    # Date-only records can share a writing group. Give those ties a stable A–Z order.
+    # Exact timestamps retain catalog order when their instants coincide.
+    by_title = sorted(stories, key=lambda story: (
+        story["title"].casefold() if story["createdAt"] == story["created"] else ""
+    ))
+    return sorted(by_title, key=chronology, reverse=True)
+
+
 def build_index(stories: list[dict], covers: dict[str, str], base: str, site_url: str, *, cover_count: int) -> str:
     if not stories:
         body = '<section class="page-intro wrap"><h1>Story library</h1><p>No stories are published.</p></section>'
         return shell("Library", "No stories are published.", body, "Library", base, site_url, "library/",
                      story_count=0, cover_count=cover_count)
-    def story_order(story: dict) -> tuple[str, datetime]:
-        created_at = datetime.fromisoformat(story["createdAt"])
-        return story["created"], created_at.replace(tzinfo=created_at.tzinfo or timezone.utc)
-
-    ordered = sorted(stories, key=story_order, reverse=True)
-    cards = "".join(story_card(story, covers[story["slug"]], base) for story in ordered)
+    cards = "".join(story_card(story, covers[story["slug"]], base) for story in stories_by_writing_date(stories))
     ratings = ("General", "Teen", "Mature", "Explicit")
     if any(story["rating"] == "Unrated" for story in stories):
         ratings += ("Unrated",)
@@ -191,7 +201,6 @@ def library_scene_data(stories: list[dict], art: list[dict], base: str) -> dict:
                 "prompt": " ".join(story["prompt"].split()), "created": story["created"],
                 "createdAt": story["createdAt"], "url": base + "stories/" + quote(slug) + "/"}
 
-    catalog = sorted(stories, key=lambda story: story["createdAt"], reverse=True)
     atlas = read_json("panorama.json")["atlas"]
     covers = {item["slug"]: item["full"] for item in art if item["type"] == "Covers"}
     approved = {item["slug"]: item["texture"] for item in art if "texture" in item}
@@ -203,7 +212,7 @@ def library_scene_data(stories: list[dict], art: list[dict], base: str) -> dict:
             references[item["slug"]].append(item)
 
     books = []
-    for story in catalog:
+    for story in stories:
         slug = story["slug"]
         if slug in approved:
             books.append(story_fields(story) | {"cover": approved[slug], "references": []})
@@ -442,7 +451,7 @@ def build(output: Path, base: str, site_url: str, *, offline: bool = False) -> N
 
 
 def render_site(output: Path, base: str, site_url: str, *, offline: bool = False) -> tuple[int, int]:
-    stories = read_json("catalog.json")["stories"]
+    stories = stories_by_writing_date(read_json("catalog.json")["stories"])
     art = catalog_art(stories, base)
     covers = {story["slug"]: "" for story in stories}
     covers.update({item["slug"]: item["full"] for item in art if item["type"] == "Covers"})

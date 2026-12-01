@@ -6,6 +6,8 @@ The website’s publication catalogs were reset on November 30, 2026. The header
 
 The build reads the local publication snapshots in `content/catalog.json` and `content/art.json`. It prepares the new site in a temporary directory before replacing the previous output. It protects the site sources and only includes published stories in the readers, feeds and sitemap. The guide checks the published catalog before requesting questions or recommendations from OpenRouter.
 
+The library lists stories newest first by the date the manuscript was written. Store that day in `created` and the original draft timestamp in `createdAt` when it is known. A date alone is valid in `createdAt`. For the November 29 collection, `writingOrder` records the relative order recovered from the Writer’s completed batches. Later groups have larger numbers, and titles within a group appear alphabetically.
+
 ## Story covers
 
 Read the story and choose a visual idea that invites the reader in. Generate one portrait with the exact title. Review the image on its own first for composition, coherent space, believable actions, and legible lettering. Then check the same image against the story, allowing deliberate changes to the staging. [Cover instructions](.agents/skills/story-covers/SKILL.md)
