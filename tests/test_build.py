@@ -22,6 +22,23 @@ def scene_from(page: str) -> dict:
 
 
 class SiteBuildTests(unittest.TestCase):
+    def test_library_lists_newest_story_dates_first(self) -> None:
+        stories = [
+            {"slug": slug, "title": slug, "created": created, "createdAt": timestamp,
+             "rating": "General", "prompt": "Look closely."}
+            for slug, created, timestamp in (
+                ("older", "2026-01-01", "2026-02-01T10:00:00Z"),
+                ("earlier", "2026-01-02", "2026-01-02T13:00:00Z"),
+                ("later", "2026-01-02", "2026-01-02T09:30:00-05:00"),
+                ("same-time", "2026-01-02", "2026-01-02T14:30:00Z"),
+                ("no-offset", "2026-01-02", "2026-01-02T13:30:00"),
+            )
+        ]
+        covers = {story["slug"]: "" for story in stories}
+        page = site.build_index(stories, covers, "/", "https://example.org", cover_count=0)
+        self.assertEqual(re.findall(r'<h2><a href="/stories/([^/]+)/">', page),
+                         ["later", "same-time", "no-offset", "earlier", "older"])
+
     def test_empty_build_removes_retired_pages_and_assets(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
