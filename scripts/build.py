@@ -33,8 +33,10 @@ CSS_VERSION = sha256((STATIC / "styles.css").read_bytes()).hexdigest()[:12]
 ICON_VERSION = sha256((STATIC / "favicon.svg").read_bytes()).hexdigest()[:12]
 JS_VERSION = sha256((STATIC / "app.js").read_bytes()).hexdigest()[:12]
 LIBRARY_PERFORMANCE_VERSION = sha256((STATIC / "library-performance.js").read_bytes()).hexdigest()[:12]
+LIBRARY_PLACES_VERSION = sha256((STATIC / "library-places.js").read_bytes()).hexdigest()[:12]
 LIBRARY_JS_VERSION = sha256((STATIC / "living-library.js").read_bytes() +
-                            (STATIC / "library-performance.js").read_bytes()).hexdigest()[:12]
+                            (STATIC / "library-performance.js").read_bytes() +
+                            (STATIC / "library-places.js").read_bytes()).hexdigest()[:12]
 LIBRARY_CSS_VERSION = sha256((STATIC / "living-library.css").read_bytes()).hexdigest()[:12]
 SOURCE_REPO = "https://github.com/BoundlessStudio/story-computing-machine"
 DEFAULT_SITE_URL = "https://stories.rgbknights.com"
@@ -478,14 +480,16 @@ def render_site(output: Path, base: str, site_url: str, *, offline: bool = False
     cover_count = sum(bool(cover) for cover in covers.values())
     (output / "library").mkdir(parents=True)
     (output / "stories").mkdir()
-    for filename in ("styles.css", "app.js", "living-library.js", "living-library.css", "library-performance.js", "favicon.svg", "favicon-32.png",
+    for filename in ("styles.css", "app.js", "living-library.js", "living-library.css", "library-performance.js",
+                     "library-places.js", "favicon.svg", "favicon-32.png",
                      "apple-touch-icon.png"):
         shutil.copy2(STATIC / filename, output / filename)
-    # The scene and its performance policy are versioned together, including
-    # the module import so cached deployments cannot mix two policy versions.
+    # Version the scene's imports so cached deployments use the matching modules.
     scene_source = (STATIC / "living-library.js").read_text(encoding="utf-8")
-    (output / "living-library.js").write_text(scene_source.replace(
-        "'./library-performance.js'", f"'./library-performance.js?v={LIBRARY_PERFORMANCE_VERSION}'"), encoding="utf-8")
+    for module, version in (("library-performance.js", LIBRARY_PERFORMANCE_VERSION),
+                            ("library-places.js", LIBRARY_PLACES_VERSION)):
+        scene_source = scene_source.replace(f"'./{module}'", f"'./{module}?v={version}'")
+    (output / "living-library.js").write_text(scene_source, encoding="utf-8")
     # Only publish files referenced by this edition. A stale atlas or old cover
     # left in the checkout must never leak into an empty deployment.
     scene = library_scene_data(stories, art, base)

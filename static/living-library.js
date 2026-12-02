@@ -1,22 +1,20 @@
 import * as THREE from './vendor/three.module.min.js';
 import { initialRenderQuality, RenderBudget, SpatialGrid } from './library-performance.js';
+import { BookPlaces, shuffled } from './library-places.js';
 
 /* The desk loads each book's cover directly. The flying books share a
  * compact texture built from the published covers. */
 const $ = id => document.getElementById(id);
 const root = $('living-library');
 const data = JSON.parse($('living-library-data').textContent);
-const stories = [...data.stories];
-for (let position = stories.length - 1; position > 0; position--) {
-  const swapIndex = Math.floor(Math.random() * (position + 1));
-  [stories[position], stories[swapIndex]] = [stories[swapIndex], stories[position]];
-}
+const stories = shuffled(data.stories, Math.random);
 const total = stories.length;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const mobile = matchMedia('(max-width: 700px), (max-aspect-ratio: 1/1)');
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const ease = value => value * value * (3 - 2 * value);
 const wrap = index => (index % total + total) % total;
+const deskFlightDuration = 620;
 let seed = 84323;
 function random() { seed = (1664525 * seed + 1013904223) >>> 0; return seed / 4294967296; }
 
@@ -199,7 +197,7 @@ function bindStoryControls() {
     if (!ready || dialog.open || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || promptCanScroll(event)) return;
     event.preventDefault();
     const now = performance.now();
-    if (now - lastSelection < (reducedMotion.matches ? 125 : 525)) { wheelSum = 0; lastWheel = now; return; }
+    if (now - lastSelection < (reducedMotion.matches ? 125 : deskFlightDuration + 25)) { wheelSum = 0; lastWheel = now; return; }
     const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
     if (now - lastWheel > 180 || Math.sign(delta) !== Math.sign(wheelSum)) wheelSum = 0;
     lastWheel = now;
@@ -449,43 +447,22 @@ function createLibrary() {
 
   // Deep shelf bays and marble piers establish the same symmetrical hall.
   const shelfPierX = 9.54, shelfPierBaseWidth = 1.08;
+  const shelfBays = 6, shelfLevels = 7, fullSizeShelfSlots = 24;
+  const shelfRows = [];
   const shelfBooks = [];
   const spineBands = [];
-  const shelfGaps = [];
-  // Filled from the cover atlas before revealing the room. Every version of
-  // a story's book uses this same binding, including its original shelf slot.
+  // Filled from the cover atlas before revealing the room.
   const bindingColors = stories.map(() => new THREE.Color('#514638'));
   const bookSize = .6;
-  const bookDimensions = { width: .72 * bookSize, height: 1.27 * bookSize, depth: .208 * bookSize };
-  function shelfBook(w, h, d, x, y, z, side = false) {
-    const storyIndex = shelfBooks.length % total;
-    shelfBooks.push({ w, h, d, x, y, z, storyIndex, color: `#${bindingColors[storyIndex].getHexString()}`, tilt: (random() - .5) * .035 });
-    for (const fraction of [.12, .84]) spineBands.push(side
-      ? { w: .012, h: .018, d: d * .85, x: x - Math.sign(x) * w * .51, y: y - h / 2 + h * fraction, z }
-      : { w: w * .85, h: .018, d: .012, x, y: y - h / 2 + h * fraction, z: z + d * .51 });
-  }
   for (const side of [-1, 1]) {
-    for (let bay = 0; bay < 6; bay++) {
+    for (let bay = 0; bay < shelfBays; bay++) {
       const z = 4.5 - bay * 4.5;
       box(.18, 13.3, 4.15, side * 10.55, 6.9, z, stone);
-      for (let row = 0; row < 7; row++) {
+      for (let row = 0; row < shelfLevels; row++) {
         const y = .55 + row * 1.8;
         box(1.4, .15, 4.25, side * 10, y, z, stone);
         inlay(.018, .032, 4.06, side * 9.294, y + .012, z);
-        if (!total) continue;
-        const openStart = z - 1.6 + random() * 2.5;
-        const openEnd = openStart + .45 + random() * .35;
-        const leaveOpenSpace = (bay + row) % 3 !== 0;
-        let cursor = z - 1.92;
-        while (cursor < z + 1.75) {
-          const width = bookDimensions.depth;
-          const height = bookDimensions.height;
-          const depth = bookDimensions.width;
-          const inOpenSpace = leaveOpenSpace && cursor + width > openStart && cursor < openEnd;
-          if (!inOpenSpace && random() > .03) shelfBook(depth, height, width, side * 10.02, y + .09 + height / 2, cursor + width / 2, true);
-          else if (bay >= 1 && bay <= 4 && row >= 2 && row <= 4) shelfGaps.push({ x: side * 10.02, bottom: y + .09, z: cursor + width / 2, width });
-          cursor += width + .027;
-        }
+        shelfRows.push({ x: side * 10.02, bottom: y + .09, z: z - .08, wall: side });
       }
       const pierZ = z + 2.25;
       box(.76, 14.2, .6, side * shelfPierX, 7.1, pierZ, paleStone);
@@ -495,19 +472,56 @@ function createLibrary() {
       for (const y of [.45, 13.25]) inlay(.014, .022, .4, side * 9.152, y, pierZ);
       for (const y of [2.2, 6.85, 11.5]) inlayDiamonds.push({ x: side * 9.142, y, z: pierZ, w: .23, h: .5, rx: 0, ry: -side * Math.PI / 2 });
     }
-    for (let row = 0; row < 7; row++) {
+    for (let row = 0; row < shelfLevels; row++) {
       const y = .55 + row * 1.8;
       box(4.9, .15, 1.05, side * 7.75, y, -19.2, stone);
       inlay(4.75, .032, .018, side * 7.75, y + .012, -18.666);
-      if (!total) continue;
-      let cursor = side * 7.75 - 2.25;
-      while (cursor < side * 7.75 + 2.1) {
-        const width = bookDimensions.depth; const height = bookDimensions.height;
-        shelfBook(width, height, bookDimensions.width, cursor + width / 2, y + .1 + height / 2, -19.02);
-        cursor += width + .04;
-      }
+      shelfRows.push({ x: side * 7.60, bottom: y + .1, z: -19.02, wall: 0 });
     }
   }
+  // Stock a physical position for every story. Clusters leave gaps on each
+  // shelf until all 2,352 full-size positions are needed.
+  const slotsPerRow = Math.max(fullSizeShelfSlots, Math.ceil(total / shelfRows.length));
+  const shelfScale = fullSizeShelfSlots / slotsPerRow;
+  const shelfSize = bookSize * shelfScale;
+  shelfRows.forEach(({ x, bottom, z, wall }, row) => {
+    const stock = Math.floor((row + 1) * total / shelfRows.length) - Math.floor(row * total / shelfRows.length);
+    if (!stock) return;
+    const open = slotsPerRow - stock;
+    const gap = stock >= 8 ? Math.min(open, 2 + Math.floor(random() * 3)) : 0;
+    const start = Math.floor(random() * (open - gap + 1));
+    const split = Math.ceil(stock * .56);
+    const width = shelfSize * .72, height = shelfSize * 1.27, depth = shelfSize * .208;
+    const pitch = depth + (wall ? .027 : .04) * shelfScale;
+    const yaw = wall ? (wall < 0 ? Math.PI : 0) : Math.PI / 2;
+    const outward = new THREE.Vector3(-wall, 0, wall ? 0 : 1);
+    for (let n = 0; n < stock; n++) {
+      const offset = (start + n + (n >= split ? gap : 0) + .5 - slotsPerRow / 2) * pitch;
+      const position = new THREE.Vector3(x + (wall ? 0 : offset), bottom + height / 2, z + (wall ? offset : 0));
+      const tilt = wall ? (random() - .5) * .028 : 0;
+      const w = wall ? width : depth, d = wall ? depth : width;
+      const quaternion = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, wall < 0 ? -tilt : tilt));
+      shelfBooks.push({ x: position.x, y: position.y, z: position.z, w, h: height, d, tilt, wall, outward,
+        position, quaternion, size: shelfSize, color: '#514638' });
+      for (const fraction of [.12, .84]) spineBands.push({
+        w: wall ? .012 : w * .85, h: .018, d: wall ? d * .85 : .012,
+        x: position.x + outward.x * w * .51, y: bottom + height * fraction, z: position.z + outward.z * d * .51,
+      });
+    }
+  });
+  const shelfOrder = shuffled(stories.keys(), random);
+  const shelfSequence = shuffled(shelfBooks.keys(), random);
+  const nearAisle = slot => {
+    const book = shelfBooks[slot];
+    return book.y > 3.4 && book.y < 10 && book.z < (mobile.matches ? -10 : -2);
+  };
+  const visibleShelfSlots = shelfSequence.filter(nearAisle);
+  if (total && visibleShelfSlots.length) {
+    const start = shelfOrder.indexOf(index);
+    const visible = visibleShelfSlots.find(slot => !mobile.matches || !shelfBooks[slot].wall) ?? visibleShelfSlots[0];
+    [shelfOrder[start], shelfOrder[visible]] = [shelfOrder[visible], shelfOrder[start]];
+  }
+  const places = new BookPlaces(shelfOrder);
   function instances(items, mat) {
     const mesh = new THREE.InstancedMesh(geometry.box, mat, items.length);
     const dummy = new THREE.Object3D(); const color = new THREE.Color();
@@ -534,120 +548,33 @@ function createLibrary() {
   const spineMaterial = material('#ffffff', .66, .03); spineMaterial.envMapIntensity = .28;
   const shelfMesh = instances(shelfBooks, spineMaterial);
   const shelfBandMesh = instances(spineBands, material('#d8ab59', .46, .4));
+  shelfMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  shelfBandMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const shelfDummy = new THREE.Object3D();
-  const shelfTransfers = [];
-  const vacatedShelfSlots = new Set();
-  const maxShelfTransfers = 6;
-  const shelfCoverFadeDuration = .75;
-  let nextShelfTransfer = 1.5 + random();
-  let lastShelfSide = 1;
-  function updateShelfSlot(slot, hidden) {
-    renderer.shadowMap.needsUpdate = true;
+  let shelfFlight = null;
+  function updateShelfSlot(slot) {
+    const storyIndex = places.shelves[slot];
+    const hidden = storyIndex === null || onDesk(storyIndex) || storyIndex === shelfFlight?.storyIndex;
     const book = shelfBooks[slot];
-    shelfDummy.position.set(book.x, book.y, book.z); shelfDummy.rotation.set(0, 0, book.tilt);
-    shelfDummy.scale.set(book.w, book.h, book.d).multiplyScalar(hidden ? 0 : 1); shelfDummy.updateMatrix(); shelfMesh.setMatrixAt(slot, shelfDummy.matrix);
+    shelfDummy.position.copy(book.position);
+    shelfDummy.rotation.set(0, 0, book.tilt);
+    shelfDummy.scale.set(book.w, book.h, book.d).multiplyScalar(hidden ? 0 : 1);
+    shelfDummy.updateMatrix();
+    shelfMesh.setMatrixAt(slot, shelfDummy.matrix);
+    if (storyIndex !== null) {
+      shelfMesh.setColorAt(slot, bindingColors[storyIndex]);
+      shelfMesh.instanceColor.needsUpdate = true;
+    }
     for (let band = 0; band < 2; band++) {
       const stripe = spineBands[slot * 2 + band];
-      shelfDummy.position.set(book.x - Math.sign(book.x) * book.w * .51, book.y - book.h / 2 + book.h * (band ? .84 : .12), book.z);
-      shelfDummy.rotation.set(0, 0, 0); shelfDummy.scale.set(stripe.w, stripe.h, stripe.d).multiplyScalar(hidden ? 0 : 1); shelfDummy.updateMatrix();
+      shelfDummy.position.set(stripe.x, stripe.y, stripe.z);
+      shelfDummy.rotation.set(0, 0, 0);
+      shelfDummy.scale.set(stripe.w, stripe.h, stripe.d).multiplyScalar(hidden ? 0 : 1);
+      shelfDummy.updateMatrix();
       shelfBandMesh.setMatrixAt(slot * 2 + band, shelfDummy.matrix);
     }
     shelfMesh.instanceMatrix.needsUpdate = shelfBandMesh.instanceMatrix.needsUpdate = true;
-  }
-  function startShelfTransfer() {
-    const candidates = shelfBooks.flatMap((book, i) => book.z < 1 && book.z > -17 && book.y > 4 && book.y < 9
-      && Math.abs(book.x) > 9 && Math.sign(book.x) !== lastShelfSide
-      && !vacatedShelfSlots.has(i)
-      && i !== hero?.shelfSlot && i !== outgoing?.shelfSlot
-      && book.storyIndex !== hero?.storyIndex && book.storyIndex !== outgoing?.storyIndex
-      && !shelfTransfers.some(transfer => transfer.storyIndex === book.storyIndex) ? [i] : []);
-    for (let attempt = 0; attempt < 30; attempt++) {
-      const slot = candidates[Math.floor(random() * candidates.length)]; const source = shelfBooks[slot];
-      if (!source) break;
-      const gaps = shelfGaps.flatMap((gap, i) => Math.sign(gap.x) !== Math.sign(source.x) && gap.width >= source.d
-        && !shelfTransfers.some(transfer => transfer.gapIndex === i) ? [i] : []);
-      if (!gaps.length) continue;
-      const gapIndex = gaps[Math.floor(random() * gaps.length)]; const target = shelfGaps[gapIndex];
-      const group = new THREE.Group(); const cloth = material(source.color, .7, .05);
-      const coverGeo = keep(new THREE.BoxGeometry(source.w, source.h, source.d * .12));
-      const pageGeo = keep(new THREE.BoxGeometry(source.w * .92, source.h * .94, source.d * .78));
-      for (const z of [-source.d * .46, source.d * .46]) { const cover = new THREE.Mesh(coverGeo, cloth); cover.position.z = z; group.add(cover); }
-      const pages = new THREE.Mesh(pageGeo, material('#d6c5a3', .9)); pages.position.x = source.w * .015; group.add(pages);
-      // Every traveling book uses the same local orientation: spine on the
-      // left of its front cover. Shelf-side rotation keeps that spine outward.
-      const spine = new THREE.Mesh(geometry.box, cloth); spine.position.x = -source.w * .47; spine.scale.set(source.w * .06, source.h * .99, source.d * .99); group.add(spine);
-      for (const fraction of [.12, .84]) {
-        const band = new THREE.Mesh(geometry.box, gold); band.position.set(-source.w * .505, source.h * (fraction - .5), 0); band.scale.set(.012, .018, source.d * .9); group.add(band);
-      }
-      const storyIndex = source.storyIndex;
-      group.userData.storyIndex = storyIndex;
-      const faceGeo = keep(new THREE.PlaneGeometry(source.h * .98 * 9 / 16, source.h * .98));
-      const faceUv = faceGeo.getAttribute('uv'), tile = uvSlots.subarray(storyIndex * 4, storyIndex * 4 + 4);
-      for (let i = 0; i < faceUv.count; i++) faceUv.setXY(i, tile[0] + faceUv.getX(i) * tile[2], tile[1] + faceUv.getY(i) * tile[3]);
-      const faceMat = keep(shelfCoverMaterial.clone());
-      const front = new THREE.Mesh(faceGeo, faceMat); front.position.z = source.d * .52 + .014; front.userData.storyIndex = storyIndex; group.add(front);
-      group.position.set(source.x, source.y, source.z);
-      group.rotation.set(0, source.x < 0 ? Math.PI : 0, source.x < 0 ? -source.tilt : source.tilt);
-      scene.add(group); updateShelfSlot(slot, true);
-      const from = group.position.clone(), to = new THREE.Vector3(target.x, target.bottom + source.h / 2, target.z);
-      const duration = 4 + random() * 1.5;
-      const transfer = { slot, storyIndex, gapIndex, group, front, cloth, coverGeo, pageGeo, faceGeo, faceMat, pageMat: pages.material,
-        state: 'leaving', kinematic: true, start: flockTime, duration, from, to,
-        flockDuration: 8 + random() * 4, returnDuration: 5.5 + random() * 1.5,
-        position: group.position, quaternion: group.quaternion, velocity: new THREE.Vector3(), target: new THREE.Vector3(),
-        radius: Math.hypot(source.w, source.h, source.d) * .5 + .02,
-        phase: Math.sign(source.x) * Math.PI / 2 - (flockTime + duration) * .115 + (random() - .5) * .5,
-        band: Math.floor(random() * 5), tilt: random() * Math.PI * 2, rotation: new THREE.Euler(),
-        fromQ: group.quaternion.clone(), toQ: new THREE.Quaternion(), entry: new THREE.Vector3(),
-        controlA: new THREE.Vector3(source.x * .8, source.y + .15, source.z), controlB: new THREE.Vector3() };
-      flockTarget(transfer, flockTime + duration, transfer.entry);
-      orientInSchool(transfer, flockTime + duration, transfer.toQ);
-      transfer.controlB.set(transfer.entry.x + Math.sign(source.x) * 1.2, transfer.entry.y + .6, transfer.entry.z - 1.5);
-      shelfTransfers.push(transfer); lastShelfSide = Math.sign(source.x);
-      nextShelfTransfer = flockTime + 2.2 + random() * 1.2;
-      return;
-    }
-    nextShelfTransfer = flockTime + 2;
-  }
-  function removeShelfTransfer(transfer, restoreSlot = true) {
-    if (restoreSlot) updateShelfSlot(transfer.slot, false);
-    scene.remove(transfer.group);
-    for (const resource of [transfer.cloth, transfer.coverGeo, transfer.pageGeo, transfer.faceGeo, transfer.faceMat, transfer.pageMat]) { resource.dispose(); resources.delete(resource); }
-    shelfTransfers.splice(shelfTransfers.indexOf(transfer), 1);
-  }
-  function updateShelfTransfers() {
-    if (shelfTransfers.length < maxShelfTransfers && flockTime >= nextShelfTransfer) startShelfTransfer();
-    for (let i = shelfTransfers.length - 1; i >= 0; i--) {
-      const transfer = shelfTransfers[i];
-      if (transfer.state === 'flocking') {
-        if (flockTime - transfer.start < transfer.flockDuration) continue;
-        transfer.state = 'returning'; transfer.kinematic = true; transfer.start = flockTime; transfer.duration = transfer.returnDuration;
-        transfer.from.copy(transfer.position); transfer.fromQ.copy(transfer.quaternion);
-        const book = shelfBooks[transfer.slot];
-        transfer.toQ.setFromEuler(new THREE.Euler(0, transfer.to.x < 0 ? Math.PI : 0, transfer.to.x < 0 ? -book.tilt : book.tilt));
-        transfer.controlA.set(transfer.from.x + Math.sign(transfer.to.x) * 1.6, transfer.from.y + .8, transfer.from.z - 1.2);
-        transfer.controlB.set(transfer.to.x * .8, transfer.to.y + .15, transfer.to.z);
-      }
-      const elapsed = flockTime - transfer.start;
-      const progress = clamp(elapsed / transfer.duration, 0, 1), t = ease(progress);
-      // Artwork emerges from the plain shelf binding and fades back into it.
-      // Each book has its own material; flock time also freezes fades on pause.
-      const coverTime = transfer.state === 'leaving' ? elapsed : transfer.duration - elapsed;
-      transfer.faceMat.opacity = ease(clamp(coverTime / shelfCoverFadeDuration, 0, 1));
-      bezier(transfer.position, transfer.from, transfer.controlA, transfer.controlB, transfer.state === 'leaving' ? transfer.entry : transfer.to, t);
-      transfer.quaternion.slerpQuaternions(transfer.fromQ, transfer.toQ, t);
-      if (progress < 1) continue;
-      if (transfer.state === 'leaving') {
-        transfer.state = 'flocking'; transfer.kinematic = false; transfer.start = flockTime;
-        const phase = transfer.phase + flockTime * .115;
-        transfer.velocity.set(Math.cos(phase) * .6, 0, -Math.sin(phase) * .22);
-        continue;
-      }
-      const book = shelfBooks[transfer.slot];
-      shelfGaps[transfer.gapIndex] = { x: book.x, bottom: book.y - book.h / 2, z: book.z, width: book.d };
-      book.x = transfer.to.x; book.y = transfer.to.y; book.z = transfer.to.z;
-      removeShelfTransfer(transfer);
-    }
+    renderer.shadowMap.needsUpdate = true;
   }
 
   // A monumental arch frames a brass loom and its softly luminous threads.
@@ -1001,6 +928,7 @@ function createLibrary() {
     const pixels = ctx.getImageData(0, 0, sample.width, sample.height).data;
     const shadeColor = new THREE.Color();
     stories.forEach((story, storyIndex) => {
+      if (!Number.isInteger(story.slot)) return;
       const col = story.slot % data.atlas.cols, row = Math.floor(story.slot / data.atlas.cols);
       const buckets = new Map();
       // The background around the heading usually carries the cover's main
@@ -1045,29 +973,25 @@ function createLibrary() {
         if (shade.l < .18) color.setHSL(shade.h, shade.s, .18, THREE.SRGBColorSpace);
       }
     });
-    shelfBooks.forEach((book, slot) => {
-      const color = bindingColors[book.storyIndex]; book.color = `#${color.getHexString()}`;
-      shelfMesh.setColorAt(slot, color);
-    });
-    stories.forEach((story, i) => schoolBindings.setColorAt(i, bindingColors[i]));
-    shelfMesh.instanceColor.needsUpdate = schoolBindings.instanceColor.needsUpdate = true;
+    shelfBooks.forEach((book, slot) => updateShelfSlot(slot));
+    renderedStories.length = 0;
     for (const book of [hero, outgoing]) if (book) book.binding.color.copy(bindingColors[book.storyIndex]);
-    for (const transfer of shelfTransfers) transfer.cloth.color.copy(bindingColors[transfer.storyIndex]);
   }
-  const count = total;
+  const count = places.swarm.length;
+  const movingCapacity = count + 1;
   const frontGeometry = keep(new THREE.PlaneGeometry(1.245 * 9 / 16, 1.245)); frontGeometry.translate(0, 0, .117);
-  const uvSlots = new Float32Array(count * 4);
-  const coverReveals = new Float32Array(count);
+  const uvSlots = new Float32Array(total * 4);
+  const visibleUv = new Float32Array(movingCapacity * 4);
+  const coverReveals = new Float32Array(movingCapacity);
   stories.forEach((story, i) => {
-    if (!atlas) return;
+    if (!atlas || !Number.isInteger(story.slot)) return;
     const col = story.slot % data.atlas.cols, row = Math.floor(story.slot / data.atlas.cols);
     uvSlots.set([(col + .008) / data.atlas.cols, (data.atlas.rows - 1 - row + .005) / data.atlas.rows, .984 / data.atlas.cols, .99 / data.atlas.rows], i * 4);
   });
-  frontGeometry.setAttribute('aCoverUv', new THREE.InstancedBufferAttribute(uvSlots, 4));
+  frontGeometry.setAttribute('aCoverUv', new THREE.InstancedBufferAttribute(visibleUv, 4).setUsage(THREE.DynamicDrawUsage));
   frontGeometry.setAttribute('aCoverReveal', new THREE.InstancedBufferAttribute(coverReveals, 1).setUsage(THREE.DynamicDrawUsage));
   const frontMat = keep(new THREE.MeshStandardMaterial({ map: atlas, transparent: true, depthWrite: false, alphaTest: .01, roughness: .74, metalness: .03, envMapIntensity: .25, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
-  const shelfCoverMaterial = keep(new THREE.MeshStandardMaterial({ map: atlas, transparent: true, opacity: 0, depthWrite: false, roughness: .74, metalness: .03, envMapIntensity: .25, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
-  frontMat.visible = shelfCoverMaterial.visible = Boolean(atlas);
+  frontMat.visible = Boolean(atlas);
   frontMat.onBeforeCompile = shader => {
     shader.vertexShader = `attribute vec4 aCoverUv;\nattribute float aCoverReveal;\nvarying float vCoverReveal;\n${shader.vertexShader}`.replace('#include <uv_vertex>', '#include <uv_vertex>\nvCoverReveal = aCoverReveal;\n#ifdef USE_MAP\nvMapUv = aCoverUv.xy + uv * aCoverUv.zw;\n#endif');
     shader.fragmentShader = `varying float vCoverReveal;\n${shader.fragmentShader}`.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.a *= vCoverReveal;');
@@ -1084,11 +1008,17 @@ function createLibrary() {
   const bindingsGeometry = keep(new THREE.BufferGeometry());
   for (const [name, values] of Object.entries(bindingAttributes)) bindingsGeometry.setAttribute(name, new THREE.Float32BufferAttribute(values, name === 'uv' ? 2 : 3));
   const pagesGeometry = keep(new THREE.BoxGeometry(.675, 1.20, .152)); pagesGeometry.translate(.016, 0, 0);
-  const schoolBindings = new THREE.InstancedMesh(bindingsGeometry, material('#ffffff', .77), count);
-  const schoolPages = new THREE.InstancedMesh(pagesGeometry, material('#dbc9a2', .9), count);
-  const schoolFronts = new THREE.InstancedMesh(frontGeometry, frontMat, count);
-  const school = new THREE.Group(); school.add(schoolBindings, schoolPages, schoolFronts); scene.add(school);
-  [schoolBindings, schoolPages, schoolFronts].forEach(mesh => { mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false; });
+  const schoolBindings = new THREE.InstancedMesh(bindingsGeometry, material('#ffffff', .77), movingCapacity);
+  const schoolPages = new THREE.InstancedMesh(pagesGeometry, material('#dbc9a2', .9), movingCapacity);
+  const schoolFronts = new THREE.InstancedMesh(frontGeometry, frontMat, movingCapacity);
+  const schoolMeshes = [schoolBindings, schoolPages, schoolFronts];
+  const school = new THREE.Group(); school.add(...schoolMeshes); scene.add(school);
+  schoolMeshes.forEach(mesh => {
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false;
+    mesh.count = 0;
+    // Raycasting must account for live poses without recomputing three bounds per frame.
+    mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 5, -6), 31);
+  });
   const schoolShape = { centerZ: 3, width: 4.55, height: .55, rowHeight: .33, depth: 1.55, rowDepth: .55, rowWidth: .2, wobble: .2 };
   const mouseRay = new THREE.Ray();
   const mouseTargetRay = new THREE.Ray();
@@ -1096,49 +1026,27 @@ function createLibrary() {
   const mouseField = { radius: 2.55, force: 2.8, response: 5, follow: 8 };
   let mouseActive = false;
   let mouseStrength = 0;
-  // Give every opening book its own real shelf position. Alternating the
-  // shuffled sides sends small, staggered streams into the room's center.
-  const arrivalShelves = [-1, 1].map(side => {
-    const slots = shelfBooks.flatMap((book, i) => Math.sign(book.x) === side && Math.abs(book.x) > 9
-      && book.z < 1 && book.z > -17 && book.y > 3 && book.y < 11.4 ? [i] : []);
-    for (let i = slots.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [slots[i], slots[j]] = [slots[j], slots[i]]; }
-    return slots;
-  });
-  const arrivalOrder = stories.map((story, i) => i);
-  for (let i = arrivalOrder.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [arrivalOrder[i], arrivalOrder[j]] = [arrivalOrder[j], arrivalOrder[i]]; }
-  const arrivalRanks = new Uint32Array(count);
-  arrivalOrder.forEach((storyIndex, rank) => { arrivalRanks[storyIndex] = rank; });
-  let arrivalsRemaining = 0;
-  const boids = stories.map((story, i) => {
-    const phase = i / count * Math.PI * 2;
-    const band = Math.floor(random() * 5);
-    const size = bookSize;
-    const rank = arrivalRanks[i], slot = arrivalShelves[rank % 2].pop();
-    const source = shelfBooks[slot];
-    schoolBindings.setColorAt(i, bindingColors[i]);
-    if (source) { source.storyIndex = i; source.color = `#${bindingColors[i].getHexString()}`; }
-    const body = { position: new THREE.Vector3(), displayScale: new THREE.Vector3(size, size, size), coverReveal: 1,
-      velocity: new THREE.Vector3(), target: new THREE.Vector3(), phase, band, size, radius: size * .75, tilt: random() * Math.PI * 2,
-      quaternion: new THREE.Quaternion(), rotation: new THREE.Euler(), matrix: new THREE.Matrix4() };
-    if (source) {
-      const start = .18 + rank / count * .7, duration = 1.55 + random() * .25;
-      const from = new THREE.Vector3(source.x, source.y, source.z);
-      const fromQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, source.x < 0 ? Math.PI : 0, source.x < 0 ? -source.tilt : source.tilt));
-      const entry = flockTarget(body, start + duration, new THREE.Vector3());
-      const entryQ = orientInSchool(body, start + duration, new THREE.Quaternion());
-      body.arrival = { slot, start, duration, departed: false, from, fromQ, entry, entryQ,
-        controlA: new THREE.Vector3(source.x * .8, source.y + .15, source.z),
-        controlB: new THREE.Vector3(entry.x + Math.sign(source.x) * 1.5, entry.y + .6, entry.z - 1.5) };
-      body.position.copy(from); body.quaternion.copy(fromQ);
-      body.coverReveal = 0; body.kinematic = true; arrivalsRemaining++;
-    } else flockTarget(body, 0, body.position);
-    return body;
-  });
   const dummy = new THREE.Object3D();
   const schoolQuaternion = new THREE.Quaternion();
   const separation = new THREE.Vector3(), alignment = new THREE.Vector3(), difference = new THREE.Vector3();
+  const renderedStories = [];
   let flockTime = 0;
-  let schoolInitialized = false;
+  const openingDelay = .44;
+  const openingBooks = new Map();
+  const initialShelf = places.homes[index].slot;
+  const openingSlots = [...visibleShelfSlots, ...shelfSequence.filter(slot => !nearAisle(slot))]
+    .filter(slot => slot !== initialShelf).slice(0, count);
+  const boids = openingSlots.map((shelfSlot, slot) => {
+    const phase = slot / count * Math.PI * 2;
+    const opening = { shelfSlot, start: openingDelay + .14 + slot / count * .85, duration: 1.45 + random() * .45 };
+    const body = { slot, position: new THREE.Vector3(), velocity: new THREE.Vector3(), target: new THREE.Vector3(),
+      phase, band: slot % 5, scale: bookSize, radius: bookSize * .75, tilt: random() * Math.PI * 2,
+      quaternion: new THREE.Quaternion(), rotation: new THREE.Euler(), coverReveal: 1, opening, travel: null };
+    flockTarget(body, 0, body.position);
+    orientInSchool(body, 0);
+    openingBooks.set(places.shelves[shelfSlot], body);
+    return body;
+  });
   function flockTarget(body, time, target = body.target) {
     const phase = body.phase + time * .115, lane = body.band - 2;
     return target.set(Math.sin(phase) * (schoolShape.width + lane * schoolShape.rowWidth),
@@ -1156,46 +1064,100 @@ function createLibrary() {
     body.rotation.set(Math.sin(phase + body.tilt) * .46, Math.sin(phase) * .8, Math.sin(phase * 1.7 + body.tilt) * .55);
     body.rotation.y += clamp(body.velocity.x * .18, -.18, .18);
     body.rotation.z -= clamp(body.velocity.x * .12, -.14, .14);
-    quaternion.setFromEuler(body.rotation);
-    return quaternion;
+    return quaternion.setFromEuler(body.rotation);
   }
-  function vacateArrivalShelf(arrival) {
-    if (arrival.departed) return;
-    arrival.departed = true;
-    const book = shelfBooks[arrival.slot];
-    vacatedShelfSlots.add(arrival.slot); updateShelfSlot(arrival.slot, true);
-    shelfGaps.push({ x: book.x, bottom: book.y - book.h / 2, z: book.z, width: book.d });
+  function startFromShelf(body, shelfSlot, start, duration, offset) {
+    const shelf = shelfBooks[shelfSlot];
+    const to = flockTarget(body, start + duration, new THREE.Vector3());
+    if (offset) to.add(offset);
+    const tangent = flockVelocity(body, start + duration, new THREE.Vector3());
+    body.position.copy(shelf.position);
+    body.quaternion.copy(shelf.quaternion);
+    body.velocity.set(0, 0, 0);
+    body.scale = shelf.size;
+    body.radius = shelf.size * .75;
+    body.coverReveal = 0;
+    body.travel = { start, duration, from: shelf.position, to, fromQ: shelf.quaternion,
+      toQ: orientInSchool(body, start + duration, new THREE.Quaternion()), fromSize: shelf.size, toSize: bookSize,
+      controlA: shelf.position.clone().addScaledVector(shelf.outward, 3.1),
+      controlB: to.clone().addScaledVector(tangent, -duration / 3),
+      toShelf: false };
   }
-  function finishBookArrival(body, snapToSchool = false) {
-    if (!body.arrival) return;
-    vacateArrivalShelf(body.arrival);
-    if (snapToSchool) { body.position.copy(body.arrival.entry); body.quaternion.copy(body.arrival.entryQ); }
-    body.arrival = null; body.kinematic = false; body.radius = body.size * .75;
-    body.displayScale.setScalar(body.size); body.coverReveal = 1;
-    if (--arrivalsRemaining === 0) nextShelfTransfer = flockTime + 2;
+  function launchOpeningBook(body, start) {
+    const { shelfSlot, duration } = body.opening;
+    places.exchange(shelfSlot, body.slot);
+    startFromShelf(body, shelfSlot, start, duration, body.formationOffset);
+    body.opening = null;
+    updateShelfSlot(shelfSlot);
+  }
+  function moveTravelingBook(body) {
+    const travel = body.travel;
+    const elapsed = flockTime - travel.start;
+    const progress = reducedMotion.matches ? 1 : clamp(elapsed / travel.duration, 0, 1);
+    const t = travel.toShelf ? ease(progress) : progress * progress * (2 - progress);
+    bezier(body.position, travel.from, travel.controlA, travel.controlB, travel.to, t);
+    body.quaternion.slerpQuaternions(travel.fromQ, travel.toQ, t);
+    body.scale = THREE.MathUtils.lerp(travel.fromSize, travel.toSize, t);
+    body.radius = body.scale * .75;
+    const fade = travel.toShelf ? travel.duration * (1 - progress) : travel.duration * progress;
+    body.coverReveal = ease(clamp(fade / .5, 0, 1));
+    return progress >= 1;
   }
   function updateBookArrivals() {
-    if (reducedMotion.matches && arrivalsRemaining) {
-      boids.forEach(body => finishBookArrival(body, true)); schoolInitialized = false;
-      return;
-    }
     for (const body of boids) {
-      const arrival = body.arrival;
-      if (!arrival || flockTime < arrival.start) continue;
-      vacateArrivalShelf(arrival);
-      const elapsed = flockTime - arrival.start, progress = clamp(elapsed / arrival.duration, 0, 1);
-      // Ease out of the shelf, then meet the school's moving tangent without
-      // easing to a standstill at the end of the route.
-      const t = progress * progress * (2 - progress);
-      bezier(body.position, arrival.from, arrival.controlA, arrival.controlB, arrival.entry, t);
-      body.quaternion.slerpQuaternions(arrival.fromQ, arrival.entryQ, t);
-      body.coverReveal = ease(clamp(elapsed / shelfCoverFadeDuration, 0, 1));
-      if (progress >= 1) {
-        finishBookArrival(body);
-        body.velocity.copy(arrival.velocity);
+      if (body.opening && (reducedMotion.matches || flockTime >= body.opening.start)) {
+        launchOpeningBook(body, body.opening.start);
       }
+      if (!body.travel || !moveTravelingBook(body)) continue;
+      body.travel = null;
+      flockVelocity(body, flockTime);
+      openingBooks.delete(places.swarm[body.slot]);
+    }
+    if (shelfFlight && moveTravelingBook(shelfFlight)) {
+      const { shelfSlot } = shelfFlight;
+      shelfFlight = null;
+      updateShelfSlot(shelfSlot);
     }
   }
+
+  const exchangeInterval = 3.2;
+  let nextShelfExchange = openingDelay + 4.4;
+  // Give the first few exchanges visible locations and cycle through the full room.
+  const firstExchangeSlots = visibleShelfSlots.slice(-24);
+  const nextShelfSlot = cycleSlots([...firstExchangeSlots, ...shelfSequence.filter(slot => !firstExchangeSlots.includes(slot))]);
+  const nextSwarmSlot = cycleSlots(shuffled(boids.keys(), random));
+  function cycleSlots(slots) {
+    let offset = 0;
+    return eligible => {
+      for (let i = 0; i < slots.length; i++) {
+        const slot = slots[offset];
+        offset = (offset + 1) % slots.length;
+        if (eligible(slot)) return slot;
+      }
+      return undefined;
+    };
+  }
+  function startShelfExchange() {
+    nextShelfExchange = flockTime + exchangeInterval;
+    const shelfSlot = nextShelfSlot(slot => places.shelves[slot] !== null && !onDesk(places.shelves[slot]));
+    if (shelfSlot === undefined) return;
+    const swarmSlot = nextSwarmSlot(slot => !onDesk(places.swarm[slot]) && !boids[slot].travel);
+    if (swarmSlot === undefined) return;
+    const body = boids[swarmSlot], shelf = shelfBooks[shelfSlot];
+    const from = body.position.clone(), fromQ = body.quaternion.clone();
+    shelfFlight = {
+      shelfSlot, storyIndex: places.swarm[swarmSlot], scale: body.scale, radius: body.radius, coverReveal: 1,
+      position: from.clone(), quaternion: fromQ.clone(), velocity: body.velocity.clone(), kinematic: true,
+      travel: { start: flockTime, duration: 1.95, from, to: shelf.position, fromQ, toQ: shelf.quaternion,
+        fromSize: body.scale, toSize: shelf.size,
+        controlA: from.clone().lerp(shelf.position, .32).add(new THREE.Vector3(0, 1.4, -.9)),
+        controlB: shelf.position.clone().addScaledVector(shelf.outward, 2.35), toShelf: true },
+    };
+    places.exchange(shelfSlot, swarmSlot);
+    startFromShelf(body, shelfSlot, flockTime + .12, 1.65);
+    updateShelfSlot(shelfSlot);
+  }
+
   const collisionGrid = new SpatialGrid(), neighborGrid = new SpatialGrid();
   const neighborRadius = Math.sqrt(1.6);
   function separateBooks(members, iterations) {
@@ -1224,114 +1186,122 @@ function createLibrary() {
     }
   }
   function updateSchool(dt, elapsed = dt) {
-    // Opening flights use elapsed time even on slower frames. Steering keeps
-    // a bounded timestep, so the short entrance cannot stretch into a minute.
+    // Flying paths keep their pace even on slow frames. Steering uses a bounded timestep.
     flockTime += elapsed;
     mouseStrength += ((mouseActive ? 1 : 0) - mouseStrength) * (1 - Math.exp(-dt * mouseField.response));
     const mouseFollow = 1 - Math.exp(-dt * mouseField.follow);
     mouseRay.origin.lerp(mouseTargetRay.origin, mouseFollow);
     mouseRay.direction.lerp(mouseTargetRay.direction, mouseFollow).normalize();
     updateBookArrivals();
-    if (dt > 0 && !arrivalsRemaining) updateShelfTransfers();
-    // A traveler owns its story until it lands or is selected. Its ordinary
-    // school instance stays hidden and out of the collision simulation.
-    const travelingStories = new Set(shelfTransfers.map(transfer => transfer.storyIndex));
-    const deskStories = new Set([hero?.storyIndex, outgoing?.storyIndex]);
-    for (const storyIndex of deskStories) if (storyIndex !== undefined) {
-      // Keep a moving destination for the return flight, without an invisible
-      // duplicate taking up space in the school.
-      flockTarget(boids[storyIndex], flockTime, boids[storyIndex].position);
-      flockVelocity(boids[storyIndex], flockTime);
-    }
-    const deskBooks = [hero, outgoing].filter(Boolean);
-    for (const book of deskBooks) book.flightBody.radius = Math.max(boids[book.storyIndex].radius, Math.hypot(1.79, 3.18, .36) * .5 * book.group.scale.x);
-    // The upright cover occupies the school's height even while resting.
-    // Keep its clearance active after the arrival flight has finished.
-    const deskObstacles = deskBooks.map(book => book.flightBody);
-    const members = [...boids.filter((body, i) => !deskStories.has(i) && !travelingStories.has(i) && (!body.arrival || body.arrival.departed)), ...shelfTransfers, ...deskObstacles];
-    if (dt > 0 && !arrivalsRemaining) neighborGrid.rebuild(members);
-    for (let i = 0; i < members.length; i++) {
-      const b = members[i];
-      if (b.kinematic) continue;
-      if (arrivalsRemaining) {
-        flockTarget(b, flockTime, b.position).add(b.formationOffset);
-        flockVelocity(b, flockTime);
+    if (count && dt > 0 && !openingBooks.size && !shelfFlight && flockTime >= nextShelfExchange) startShelfExchange();
+    const members = [];
+    for (const body of boids) {
+      const storyIndex = places.swarm[body.slot];
+      if (storyIndex === null) continue;
+      if (onDesk(storyIndex)) {
+        // The desk reserves this book's place in the moving flock.
+        flockTarget(body, flockTime, body.position);
+        flockVelocity(body, flockTime);
+        orientInSchool(body, flockTime);
         continue;
       }
-      flockTarget(b, flockTime);
+      body.kinematic = Boolean(body.travel);
+      members.push(body);
+    }
+    if (shelfFlight) members.push(shelfFlight);
+    const deskObstacles = [hero, outgoing].filter(book => book?.group.visible).map(book => {
+      book.flightBody.radius = Math.hypot(1.79, 3.18, .36) * .5 * book.group.scale.x;
+      return book.flightBody;
+    });
+    members.push(...deskObstacles);
+    if (dt > 0 && !openingBooks.size) neighborGrid.rebuild(members);
+    for (let i = 0; i < members.length; i++) {
+      const body = members[i];
+      if (body.kinematic) continue;
+      if (openingBooks.size) {
+        flockTarget(body, flockTime, body.position).add(body.formationOffset);
+        flockVelocity(body, flockTime);
+        continue;
+      }
+      flockTarget(body, flockTime);
       if (dt > 0) {
         separation.set(0, 0, 0); alignment.set(0, 0, 0); let neighbors = 0;
-        for (const j of neighborGrid.query(b.position, neighborRadius)) {
+        for (const j of neighborGrid.query(body.position, neighborRadius)) {
           if (i === j) continue;
-          difference.subVectors(b.position, members[j].position); const dist = difference.lengthSq();
+          difference.subVectors(body.position, members[j].position); const dist = difference.lengthSq();
           if (dist > .00001 && dist < 1.6) { separation.addScaledVector(difference, 1 / dist); alignment.add(members[j].velocity); neighbors++; }
         }
-        b.velocity.addScaledVector(difference.subVectors(b.target, b.position), dt * .75);
-        if (neighbors) { b.velocity.addScaledVector(separation, dt * .13); alignment.multiplyScalar(1 / neighbors); b.velocity.lerp(alignment, dt * .13); }
+        body.velocity.addScaledVector(difference.subVectors(body.target, body.position), dt * .75);
+        if (neighbors) { body.velocity.addScaledVector(separation, dt * .13); alignment.multiplyScalar(1 / neighbors); body.velocity.lerp(alignment, dt * .13); }
         for (const traveler of deskObstacles) {
-          difference.subVectors(b.position, traveler.position);
-          const distance = difference.length(), radius = b.radius + traveler.radius + .65;
+          difference.subVectors(body.position, traveler.position);
+          const distance = difference.length(), radius = body.radius + traveler.radius + .65;
           if (distance > .001 && distance < radius) {
-            // Yield before contact to keep the resting cover clear and open
-            // a small passage during the fast desk exchange.
             const falloff = 1 - distance / radius;
-            b.velocity.addScaledVector(difference, dt * 5 * falloff * falloff / distance);
+            body.velocity.addScaledVector(difference, dt * 5 * falloff * falloff / distance);
           }
         }
         if (mouseStrength > .001) {
-          // A soft field around the mouse ray works through the school's full
-          // depth. Nearby books part gently, then cohesion brings them back.
-          mouseOffset.subVectors(b.position, mouseRay.origin);
+          mouseOffset.subVectors(body.position, mouseRay.origin);
           mouseOffset.addScaledVector(mouseRay.direction, -mouseOffset.dot(mouseRay.direction));
           const distance = mouseOffset.length(), radius = mouseField.radius;
           if (distance < radius) {
-            if (distance < .001) mouseOffset.set(Math.cos(b.phase), Math.sin(b.phase), 0);
+            if (distance < .001) mouseOffset.set(Math.cos(body.phase), Math.sin(body.phase), 0);
             const falloff = 1 - distance / radius;
-            b.velocity.addScaledVector(mouseOffset, dt * mouseField.force * mouseStrength * falloff * falloff / Math.max(distance, .1));
+            body.velocity.addScaledVector(mouseOffset, dt * mouseField.force * mouseStrength * falloff * falloff / Math.max(distance, .1));
           }
         }
-        b.velocity.multiplyScalar(Math.exp(-dt * 1.5)); b.velocity.clampLength(0, 1.55);
-        b.position.addScaledVector(b.velocity, dt);
+        body.velocity.multiplyScalar(Math.exp(-dt * 1.5)); body.velocity.clampLength(0, 1.55);
+        body.position.addScaledVector(body.velocity, dt);
       }
+      orientInSchool(body, flockTime, schoolQuaternion);
+      body.quaternion.slerp(schoolQuaternion, reducedMotion.matches ? 1 : 1 - Math.exp(-dt * 6));
     }
-    // Entry poses are already spaced apart. Keep the scripted flights smooth;
-    // flock forces and collision corrections take over after they all arrive.
-    if (!arrivalsRemaining) {
-      if (dt > 0 || !schoolInitialized) separateBooks(members, schoolInitialized ? (shelfTransfers.length || flight || mouseStrength > .01 ? 6 : 3) : 60);
-      schoolInitialized = true;
-    }
-    for (let i = 0; i < count; i++) {
-      const b = boids[i];
-      if (!b.arrival) {
-        orientInSchool(b, flockTime, schoolQuaternion);
-        b.quaternion.slerp(schoolQuaternion, reducedMotion.matches ? 1 : 1 - Math.exp(-dt * 6));
-        b.displayScale.setScalar(b.size);
+    if (dt > 0 && !openingBooks.size) separateBooks(members, shelfFlight || flight || mouseStrength > .01 ? 5 : 3);
+    drawFlyingBooks();
+  }
+
+  function drawFlyingBooks() {
+    let instance = 0, coversChanged = false;
+    const add = (body, storyIndex) => {
+      if (renderedStories[instance] !== storyIndex) {
+        renderedStories[instance] = storyIndex;
+        visibleUv.set(uvSlots.subarray(storyIndex * 4, storyIndex * 4 + 4), instance * 4);
+        schoolBindings.setColorAt(instance, bindingColors[storyIndex]);
+        coversChanged = true;
       }
-      const hidden = i === hero?.storyIndex || i === outgoing?.storyIndex || travelingStories.has(i) || (b.arrival && !b.arrival.departed);
-      dummy.position.copy(b.position); dummy.quaternion.copy(b.quaternion); dummy.scale.copy(b.displayScale).multiplyScalar(hidden ? 0 : 1);
-      coverReveals[i] = hidden ? 0 : b.coverReveal;
-      dummy.updateMatrix(); b.matrix.copy(dummy.matrix);
-      schoolBindings.setMatrixAt(i, dummy.matrix); schoolPages.setMatrixAt(i, dummy.matrix); schoolFronts.setMatrixAt(i, dummy.matrix);
+      dummy.position.copy(body.position);
+      dummy.quaternion.copy(body.quaternion);
+      dummy.scale.setScalar(body.scale);
+      dummy.updateMatrix();
+      for (const mesh of schoolMeshes) mesh.setMatrixAt(instance, dummy.matrix);
+      coverReveals[instance++] = body.coverReveal;
+    };
+    for (const body of boids) {
+      const storyIndex = places.swarm[body.slot];
+      if (storyIndex !== null && !onDesk(storyIndex)) add(body, storyIndex);
     }
-    shelfTransfers.forEach(transfer => { if (transfer.state === 'flocking') orientInSchool(transfer, flockTime); });
-    [schoolBindings, schoolPages, schoolFronts].forEach(mesh => { mesh.instanceMatrix.needsUpdate = true; });
+    if (shelfFlight) add(shelfFlight, shelfFlight.storyIndex);
+    renderedStories.length = instance;
+    for (const mesh of schoolMeshes) {
+      mesh.count = instance;
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    if (coversChanged) {
+      schoolBindings.instanceColor.needsUpdate = true;
+      frontGeometry.getAttribute('aCoverUv').needsUpdate = true;
+    }
     frontGeometry.getAttribute('aCoverReveal').needsUpdate = true;
   }
 
-  // Spread the final poses once, before the room opens, instead of pushing
-  // arriving books into place on every frame.
-  const arrivalTargets = boids.map(body => ({ position: flockTarget(body, 3.2, new THREE.Vector3()),
-    velocity: new THREE.Vector3(), radius: body.radius + .025, kinematic: false }));
+  // Space the initial landing positions so the books can travel in from the shelves naturally.
+  const arrivalTargets = boids.map(body => ({
+    position: flockTarget(body, 2.8, new THREE.Vector3()),
+    velocity: new THREE.Vector3(), radius: body.radius + .025,
+  }));
   separateBooks(arrivalTargets, 60);
   boids.forEach((body, i) => {
-    body.formationOffset = arrivalTargets[i].position.clone().sub(flockTarget(body, 3.2, new THREE.Vector3()));
-    if (!body.arrival) return;
-    const arrival = body.arrival;
-    const end = arrival.start + arrival.duration;
-    flockTarget(body, end, arrival.entry).add(body.formationOffset);
-    arrival.velocity = flockVelocity(body, end, new THREE.Vector3());
-    body.velocity.copy(arrival.velocity); orientInSchool(body, end, arrival.entryQ); body.velocity.set(0, 0, 0);
-    arrival.controlB.copy(arrival.entry).addScaledVector(arrival.velocity, -arrival.duration / 3);
+    body.formationOffset = arrivalTargets[i].position.sub(flockTarget(body, 2.8, new THREE.Vector3()));
   });
 
   const pageCanvas = document.createElement('canvas'); pageCanvas.width = 128; pageCanvas.height = 512;
@@ -1365,6 +1335,9 @@ function createLibrary() {
   let hero = null;
   let outgoing = null;
   let flight = null;
+  function onDesk(storyIndex) {
+    return (hero?.group.visible && hero.storyIndex === storyIndex) || outgoing?.storyIndex === storyIndex;
+  }
   function makeBook(storyIndex) {
     const group = new THREE.Group(); const binding = material(bindingColors[storyIndex], .53, .13);
     group.userData.storyIndex = storyIndex;
@@ -1374,43 +1347,127 @@ function createLibrary() {
     }
     const pages = new THREE.Mesh(heroPageGeometry, heroPages); pages.position.x = .02; pages.castShadow = true; group.add(pages);
     const spine = new THREE.Mesh(heroSpineGeometry, binding); group.add(spine);
-    const face = new THREE.Mesh(heroFrontGeometry, faceMat); group.add(face);
+    const [u, v, width, height] = uvSlots.subarray(storyIndex * 4, storyIndex * 4 + 4);
+    const thumbnail = width ? keep(heroFrontGeometry.clone()) : null;
+    if (thumbnail) {
+      const uv = thumbnail.getAttribute('uv');
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, u + uv.getX(i) * width, v + uv.getY(i) * height);
+      faceMat.map = atlas;
+    }
+    const face = new THREE.Mesh(thumbnail || heroFrontGeometry, faceMat);
+    face.visible = Boolean(thumbnail);
+    group.add(face);
     scene.add(group);
     const flightBody = { position: group.position, velocity: new THREE.Vector3(), radius: 0, kinematic: true, fixed: true };
-    const book = { group, storyIndex, binding, faceMat, flightBody, disposed: false };
-    coverTexture(storyIndex).then(texture => { if (!book.disposed && texture) { faceMat.map = texture; faceMat.needsUpdate = true; wake(); } });
+    const book = { group, storyIndex, binding, faceMat, thumbnail, flightBody, disposed: false };
+    coverTexture(storyIndex).then(texture => {
+      if (book.disposed || !texture) return;
+      face.geometry = heroFrontGeometry;
+      faceMat.map = texture;
+      faceMat.needsUpdate = face.visible = true;
+      wake();
+    });
     return book;
   }
   function disposeBook(book) {
     if (!book || book.disposed) return;
-    if (book.shelfSlot !== undefined) updateShelfSlot(book.shelfSlot, false);
-    book.disposed = true; scene.remove(book.group); book.binding.dispose(); book.faceMat.dispose(); resources.delete(book.binding); resources.delete(book.faceMat);
+    book.disposed = true;
+    scene.remove(book.group);
+    for (const resource of [book.binding, book.faceMat, book.thumbnail]) if (resource) {
+      resource.dispose();
+      resources.delete(resource);
+    }
   }
-  hero = makeBook(index); hero.group.position.copy(deskPosition); hero.group.quaternion.copy(deskQuaternion); hero.group.scale.setScalar(deskScale);
-  finishBookArrival(boids[index], true);
-  function select(storyIndex) {
-    const boid = boids[storyIndex];
-    const transfer = shelfTransfers.find(book => book.storyIndex === storyIndex);
-    const returning = outgoing?.storyIndex === storyIndex ? outgoing : null;
-    const from = (transfer?.position || returning?.group.position || boid.position).clone();
-    const fromQ = (transfer?.quaternion || returning?.group.quaternion || boid.quaternion).clone();
-    const fromScale = transfer ? shelfBooks[transfer.slot].w / 1.79 : returning ? returning.group.scale.x : boid.displayScale.x * .7 / 1.79;
-    const shelfSlot = transfer?.slot ?? returning?.shelfSlot;
-    // Preserve a borrowed shelf slot when a returning book is selected again.
-    if (returning) returning.shelfSlot = undefined;
-    finishBookArrival(boid, true);
+  function pose(group) {
+    return { position: group.position.clone(), quaternion: group.quaternion.clone(), scale: group.scale.x };
+  }
+  function bookScale(size) { return size * .72 / 1.79; }
+  function beginDeskFlight(now, outward) {
+    flight = { start: now, duration: reducedMotion.matches ? 90 : deskFlightDuration,
+      incoming: pose(hero.group), returning: outgoing ? pose(outgoing.group) : null, outward };
     root.classList.add('is-book-flying');
+  }
+  function placeOnDesk(book, scale = deskScale) {
+    book.group.position.copy(deskPosition);
+    book.group.quaternion.copy(deskQuaternion);
+    book.group.scale.setScalar(scale);
+  }
+  hero = makeBook(index);
+  hero.group.visible = false;
+  root.classList.add('is-book-flying');
+  function openDeskBook(now) {
+    const shelf = shelfBooks[initialShelf];
+    hero.group.visible = true;
+    updateShelfSlot(initialShelf);
+    if (paused || reducedMotion.matches) {
+      placeOnDesk(hero);
+      root.classList.remove('is-book-flying');
+      return;
+    }
+    hero.group.position.copy(shelf.position);
+    hero.group.quaternion.copy(shelf.quaternion);
+    hero.group.scale.setScalar(bookScale(shelf.size));
+    beginDeskFlight(now, shelf.outward);
+  }
+  if (reducedMotion.matches) openDeskBook(performance.now());
+
+  function pickUpBook(storyIndex) {
+    const planned = openingBooks.get(storyIndex);
+    const openingShelf = planned?.opening && shelfBooks[planned.opening.shelfSlot];
+    if (openingShelf) launchOpeningBook(planned, flockTime);
+    openingBooks.delete(storyIndex);
+    if (shelfFlight?.storyIndex === storyIndex) {
+      const moving = shelfFlight;
+      shelfFlight = null;
+      return moving;
+    }
+    const home = places.homes[storyIndex];
+    if (home.shelf) return shelfBooks[home.slot];
+    const body = boids[home.slot];
+    body.travel = null;
+    return openingShelf || body;
+  }
+  function finishReturningBook(landed = false) {
+    if (!outgoing) return;
+    const home = places.homes[outgoing.storyIndex];
+    if (!home.shelf) {
+      const body = boids[home.slot];
+      if (landed && !reducedMotion.matches) {
+        body.position.copy(outgoing.group.position);
+        body.quaternion.copy(outgoing.group.quaternion);
+      }
+      body.scale = bookSize;
+      body.radius = bookSize * .75;
+      body.coverReveal = 1;
+      flockVelocity(body, flockTime);
+    }
     disposeBook(outgoing);
-    outgoing = hero;
-    hero = makeBook(storyIndex);
-    hero.shelfSlot = shelfSlot;
-    hero.group.position.copy(from); hero.group.quaternion.copy(fromQ); hero.group.scale.setScalar(fromScale);
-    if (transfer) removeShelfTransfer(transfer, false);
-    // Settle the book before the next 525 ms wheel step is accepted.
-    flight = { start: performance.now(), duration: reducedMotion.matches ? 90 : 500,
-      from: hero.group.position.clone(), fromQ: hero.group.quaternion.clone(), fromScale: hero.group.scale.x,
-      oldFrom: outgoing.group.position.clone(), oldQ: outgoing.group.quaternion.clone(), oldScale: outgoing.group.scale.x };
-    preloadNeighbors(storyIndex); wake();
+    outgoing = null;
+    if (home.shelf) updateShelfSlot(home.slot);
+  }
+  function select(storyIndex) {
+    let next, outward;
+    if (outgoing?.storyIndex === storyIndex) {
+      // Picking up a returning book uses its current position along the flight.
+      next = outgoing;
+      outgoing = null;
+    } else {
+      finishReturningBook();
+      const from = pickUpBook(storyIndex);
+      next = makeBook(storyIndex);
+      next.group.position.copy(from.position);
+      next.group.quaternion.copy(from.quaternion);
+      next.group.scale.setScalar(bookScale(from.size ?? from.scale));
+      outward = from.outward;
+    }
+    if (hero.group.visible) outgoing = hero;
+    else disposeBook(hero);
+    hero = next;
+    const home = places.homes[storyIndex];
+    if (home.shelf) updateShelfSlot(home.slot);
+    beginDeskFlight(performance.now(), outward);
+    preloadNeighbors(storyIndex);
+    wake();
   }
   function preloadNeighbors(storyIndex) {
     [wrap(storyIndex - 1), wrap(storyIndex + 1)].forEach(n => {
@@ -1429,28 +1486,33 @@ function createLibrary() {
     if (!flight) return;
     renderer.shadowMap.needsUpdate = true;
     if (flight.complete) {
-      // Let the school clear the final flight pose for one frame before its
-      // ordinary instance returns, so the handoff keeps the same opening.
-      const returned = boids[outgoing.storyIndex];
-      if (!reducedMotion.matches) { returned.position.copy(outgoing.group.position); returned.quaternion.copy(outgoing.group.quaternion); }
-      flockVelocity(returned, flockTime);
-      disposeBook(outgoing); outgoing = null; flight = null; root.classList.remove('is-book-flying');
+      finishReturningBook(true);
+      flight = null;
+      root.classList.remove('is-book-flying');
       return;
     }
-    const progress = clamp((now - flight.start) / flight.duration, 0, 1); const t = ease(progress);
+    const progress = clamp((now - flight.start) / flight.duration, 0, 1), t = ease(progress);
+    const from = flight.incoming;
     if (reducedMotion.matches) {
-      hero.group.position.copy(deskPosition); hero.group.quaternion.copy(deskQuaternion); hero.group.scale.setScalar(t * deskScale);
-      outgoing.group.scale.setScalar(1 - t);
+      placeOnDesk(hero, Math.max(.001, t * deskScale));
+      if (outgoing) outgoing.group.scale.setScalar(Math.max(.001, flight.returning.scale * (1 - t)));
     } else {
-      controlA.set(flight.from.x * .5, Math.max(flight.from.y, 7.4), THREE.MathUtils.lerp(flight.from.z, deskPosition.z, .3)); controlB.set(.65, 4.3, deskPosition.z + .25);
-      bezier(hero.group.position, flight.from, controlA, controlB, deskPosition, t);
-      hero.group.quaternion.slerpQuaternions(flight.fromQ, deskQuaternion, ease(clamp(t * 1.15, 0, 1)));
-      hero.group.scale.setScalar(THREE.MathUtils.lerp(flight.fromScale, deskScale, t));
-      const oldBoid = boids[outgoing.storyIndex];
-      controlA.set(-1.6, 5.5, flight.oldFrom.z - .65); controlB.set(oldBoid.position.x * .6 - 1, oldBoid.position.y + .7, oldBoid.position.z + .8);
-      bezier(outgoing.group.position, flight.oldFrom, controlA, controlB, oldBoid.position, t);
-      outgoing.group.quaternion.slerpQuaternions(flight.oldQ, oldBoid.quaternion, t);
-      outgoing.group.scale.setScalar(THREE.MathUtils.lerp(flight.oldScale, oldBoid.size * .7 / 1.79, t));
+      if (flight.outward) controlA.copy(from.position).addScaledVector(flight.outward, 3);
+      else controlA.set(from.position.x * .5, Math.max(from.position.y, 7.4), THREE.MathUtils.lerp(from.position.z, deskPosition.z, .3));
+      controlB.set(.65, 4.3, deskPosition.z + .25);
+      bezier(hero.group.position, from.position, controlA, controlB, deskPosition, t);
+      hero.group.quaternion.slerpQuaternions(from.quaternion, deskQuaternion, ease(clamp(t * 1.15, 0, 1)));
+      hero.group.scale.setScalar(THREE.MathUtils.lerp(from.scale, deskScale, t));
+      if (outgoing) {
+        const old = flight.returning, home = places.homes[outgoing.storyIndex];
+        const to = home.shelf ? shelfBooks[home.slot] : boids[home.slot];
+        controlA.set(-1.6, 5.5, old.position.z - .65);
+        if (home.shelf) controlB.copy(to.position).addScaledVector(to.outward, 2.7);
+        else controlB.set(to.position.x * .6 - 1, to.position.y + .7, to.position.z + .8);
+        bezier(outgoing.group.position, old.position, controlA, controlB, to.position, t);
+        outgoing.group.quaternion.slerpQuaternions(old.quaternion, to.quaternion, t);
+        outgoing.group.scale.setScalar(THREE.MathUtils.lerp(old.scale, bookScale(to.size ?? bookSize), t));
+      }
     }
     if (progress >= 1) flight.complete = true;
   }
@@ -1467,9 +1529,9 @@ function createLibrary() {
   let magicSeed = 7193;
   const magicRandom = () => ((magicSeed = (1664525 * magicSeed + 1013904223) >>> 0) / 4294967296);
   const magicBudgets = {
-    full: { swarm: 1152, cursor: 96, emitters: 18, openingEmitters: 96, interval: .2, openingInterval: .06 },
-    balanced: { swarm: 640, cursor: 64, emitters: 12, openingEmitters: 56, interval: .24, openingInterval: .09 },
-    economy: { swarm: 256, cursor: 32, emitters: 8, openingEmitters: 26, interval: .3, openingInterval: .12 },
+    full: { swarm: 1152, cursor: 96, emitters: 18, openingEmitters: 36, interval: .2, openingInterval: .06 },
+    balanced: { swarm: 640, cursor: 64, emitters: 12, openingEmitters: 28, interval: .24, openingInterval: .09 },
+    economy: { swarm: 256, cursor: 32, emitters: 8, openingEmitters: 16, interval: .3, openingInterval: .12 },
   };
   const magicUniforms = {
     uTime: { value: 0 }, uPixelRatio: { value: renderer.getPixelRatio() }, uOpacity: { value: 1 },
@@ -1556,13 +1618,13 @@ function createLibrary() {
     }
     swarmCredit = 0; cursorFollowing = false;
   }
-  function emitBookSpark(body, size = body.size, assemblyGlow = 0) {
+  function emitBookSpark(body, size = body.scale, assemblyGlow = 0) {
     // Shed light from the binding and page corners, then leave it behind as
     // the book moves on. Waiting books glint along the exposed shelf spine.
-    if (body.arrival && !body.arrival.departed) {
-      const source = shelfBooks[body.arrival.slot];
-      sparkPosition.set(source.x - Math.sign(source.x) * (source.w * .55 + .04),
-        source.y + (magicRandom() - .5) * source.h, source.z + (magicRandom() - .5) * source.d);
+    if (body.opening) {
+      const source = shelfBooks[body.opening.shelfSlot];
+      sparkPosition.copy(source.position).addScaledVector(source.outward, source.size * .42);
+      sparkPosition.y += (magicRandom() - .5) * source.h;
     } else sparkPosition.set((magicRandom() - .5) * .65 * size, -size * .56, .13 * size)
       .applyQuaternion(body.quaternion).add(body.position);
     emitSpark(swarmSparkles, sparkPosition, 7 + magicRandom() * 9 + assemblyGlow * 20,
@@ -1582,35 +1644,35 @@ function createLibrary() {
     // these glints partway through their fade-in makes the magic immediate.
     if (!openingMagicPrimed) {
       openingMagicPrimed = true;
-      if (arrivalsRemaining) for (let n = 0; n < profile.openingEmitters; n++) {
-        const body = boids[Math.floor(n * count / profile.openingEmitters)];
-        if (!body.arrival) continue;
+      const emitters = Math.min(count, profile.openingEmitters);
+      if (openingBooks.size) for (let n = 0; n < emitters; n++) {
+        const body = boids[Math.floor(n * count / emitters)];
+        if (!body.opening) continue;
         for (let j = 0; j < 3; j++) {
           const slot = swarmSparkles.next;
-          emitBookSpark(body, body.size, 1);
+          emitBookSpark(body, body.scale, 1);
           swarmSparkles.sparks[slot * 4] -= .18 + magicRandom() * .18;
         }
       }
     }
     // Celebrate the shelf departures, then settle over 3.5 seconds into a
     // quieter shimmer. The taper follows the actual end of the assembly.
-    if (arrivalsRemaining) assemblySettledAt = null;
+    if (openingBooks.size) assemblySettledAt = null;
     else if (assemblySettledAt === null) assemblySettledAt = magicTime;
     const assemblyGlow = assemblySettledAt === null ? 1 : 1 - ease(clamp((magicTime - assemblySettledAt) / 3.5, 0, 1));
     const interval = THREE.MathUtils.lerp(profile.interval, profile.openingInterval, assemblyGlow);
-    const emitters = Math.round(THREE.MathUtils.lerp(profile.emitters, profile.openingEmitters, assemblyGlow));
+    const emitters = Math.min(count, Math.round(THREE.MathUtils.lerp(profile.emitters, profile.openingEmitters, assemblyGlow)));
     magicUniforms.uOpacity.value = .8 + assemblyGlow * .3;
     swarmCredit += dt;
     if (swarmCredit >= interval) {
       swarmCredit %= interval;
       for (let n = 0; n < emitters; n++) {
         const i = Math.floor(n * count / emitters), body = boids[i];
-        if (i === hero?.storyIndex || i === outgoing?.storyIndex
-          || shelfTransfers.some(transfer => transfer.storyIndex === i)) continue;
-        emitBookSpark(body, body.size, assemblyGlow);
+        if (onDesk(places.swarm[i])) continue;
+        emitBookSpark(body, body.scale, assemblyGlow);
       }
-      for (const transfer of shelfTransfers) emitBookSpark(transfer, shelfBooks[transfer.slot].h / 1.27);
-      if (flight) for (const book of [hero, outgoing]) if (book) emitBookSpark({
+      if (shelfFlight) emitBookSpark(shelfFlight);
+      if (flight) for (const book of [hero, outgoing]) if (book?.group.visible) emitBookSpark({
         position: book.group.position, quaternion: book.group.quaternion, velocity: book.flightBody.velocity,
       }, book.group.scale.x * 2.5);
     }
@@ -1641,11 +1703,18 @@ function createLibrary() {
     raycaster.setFromCamera(pointer, camera);
     // Pick the nearest complete book, so backs, page edges, and bindings do
     // not let a click pass through to an unrelated cover behind them.
-    const books = [schoolBindings, schoolPages, schoolFronts, ...shelfTransfers.map(transfer => transfer.group), hero.group];
+    const books = [...schoolMeshes, shelfMesh];
+    if (hero.group.visible) books.push(hero.group);
     if (outgoing) books.push(outgoing.group);
-    const found = raycaster.intersectObjects(books, true)[0];
-    if (found) found.storyIndex = found.instanceId ?? found.object.parent.userData.storyIndex;
-    return found;
+    for (const found of raycaster.intersectObjects(books, true)) {
+      if (found.object === shelfMesh) {
+        const storyIndex = places.shelves[found.instanceId];
+        if (storyIndex === null || onDesk(storyIndex) || shelfFlight?.storyIndex === storyIndex) continue;
+        found.storyIndex = storyIndex;
+      } else if (found.instanceId !== undefined) found.storyIndex = renderedStories[found.instanceId];
+      else found.storyIndex = found.object.parent.userData.storyIndex;
+      return found;
+    }
   }
   canvas.addEventListener('pointermove', event => {
     if (event.pointerType === 'touch' || dialog.open) return;
@@ -1757,11 +1826,11 @@ function createLibrary() {
     const workStart = performance.now();
     const elapsed = Math.max((now - previousTime) / 1000, 0), dt = Math.min(elapsed, .055); previousTime = now; lastDraw = now;
     const animate = ready && !paused && !reducedMotion.matches && !dialog.open;
+    if (ready && !hero.group.visible && (paused || flockTime >= openingDelay)) openDeskBook(now);
     updateFlight(now); updateSchool(animate ? dt : 0, animate ? elapsed : 0);
     updateMagic(dt, animate || (!ready && !paused && !reducedMotion.matches && !dialog.open));
     if (animate) { dust.rotation.y += dt * .006; threadMat.opacity = .86 + Math.sin(flockTime * .7) * .04; }
-    hero.group.updateMatrixWorld();
-    projectPaper($('ll-read'), hero.group, 1.77, 3.146, 360, 640, .18);
+    if (hero.group.visible) projectPaper($('ll-read'), hero.group, 1.77, 3.146, 360, 640, .18);
     try { renderer.render(scene, camera); }
     catch (error) {
       lost = true; sceneController?.dispose(); sceneController = undefined;
@@ -1771,7 +1840,7 @@ function createLibrary() {
       recovering = false;
       root.classList.remove('is-fallback'); $('ll-fallback').hidden = true; positionDeskContent();
     }
-    if (animate && !flight && !arrivalsRemaining && now > qualityWarmUntil) {
+    if (animate && !flight && !openingBooks.size && now > qualityWarmUntil) {
       if (budget.observe(now, elapsed * 1000, performance.now() - workStart)) applyQuality();
     } else budget.reset();
     // Let the browser paint this fully textured frame before exposing the
