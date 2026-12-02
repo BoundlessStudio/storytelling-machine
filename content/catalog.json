@@ -96,7 +96,12 @@
       "title": "The Tune She Kept",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 22,
+      "promptSource": {
+        "recordedAt": "2026-10-11T14:38:53-04:00",
+        "basis": "prompt commit",
+        "commit": "a987aa46f1452e7b74b75d1284d4b08826db21aa",
+        "path": "stories/the-tune-she-kept/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "General",
       "canon": false,
@@ -110,6 +115,12 @@
       "title": "Daughter of the Sun",
       "created": "2026-06-23",
       "createdAt": "2026-06-23",
+      "promptSource": {
+        "recordedAt": "2026-07-22",
+        "basis": "prompt capture",
+        "commit": "3423c1ce2a340e2e438bed5793a055289bda68a1",
+        "path": "stories/daughter-of-the-sun/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Teen",
       "canon": false,
@@ -160,7 +171,12 @@
       "title": "The Administrators",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-30T15:13:40-04:00",
+        "basis": "prompt commit",
+        "commit": "75213d0aeb1a49a5cfd882381eef802dfea606a3",
+        "path": "stories/the-administrators/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Teen",
       "canon": false,
@@ -174,7 +190,12 @@
       "title": "Aetherveil’s First Shadow",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-10-28T14:14:51-04:00",
+        "basis": "prompt commit",
+        "commit": "80f77ae197900137805573a7060cadf078ad7fc0",
+        "path": "stories/aetherveils-first-shadow/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Teen",
       "canon": false,
@@ -206,7 +227,12 @@
       "title": "After the Party",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-09-28T10:47:31-04:00",
+        "basis": "prompt commit",
+        "commit": "cf1fdfa40c9e2151f0a2d437656e5c65fbcafc77",
+        "path": "stories/guild-safety-regulations/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Teen",
       "canon": false,
@@ -256,7 +282,12 @@
       "title": "All Accounts Due",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-08-05",
+        "basis": "prompt capture",
+        "commit": "a647a2849061b9e37c8b6bc13441ed05256b4611",
+        "path": "stories/all-accounts-due/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -378,7 +409,12 @@
       "title": "Anatomy of a God",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 5,
+      "promptSource": {
+        "recordedAt": "2026-08-07T10:39:11-04:00",
+        "basis": "early draft",
+        "commit": "ecb367bf3517a84335f0ce9a01332343eb95fc5d",
+        "path": "stories/anatomy-of-a-god/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -392,7 +428,12 @@
       "title": "The Angels Arrived",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-30T22:23:37-04:00",
+        "basis": "prompt commit",
+        "commit": "ea0ef1e74a9f0f55d570cfa630610e3ff46ee272",
+        "path": "stories/the-angels-arrived/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -406,7 +447,12 @@
       "title": "Angels at Fashion Week",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 2,
+      "promptSource": {
+        "recordedAt": "2026-11-09T13:47:07-05:00",
+        "basis": "prompt commit",
+        "commit": "c30beecc86658ed01db0289006d7f6b9ae1da599",
+        "path": "stories/angels-at-fashion-week/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -492,7 +538,12 @@
       "title": "The Antique Camera",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-28T07:34:02-04:00",
+        "basis": "prompt commit",
+        "commit": "03ddb5a78e681b5b4e579de5d179087c3a431dda",
+        "path": "stories/the-antique-camera/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -524,7 +575,12 @@
       "title": "Apes in Orbit",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 5,
+      "promptSource": {
+        "recordedAt": "2026-08-09T14:15:31-04:00",
+        "basis": "early draft",
+        "commit": "bb0288feb4087f337ca858aaf17b7b423f690bcf",
+        "path": "stories/apes-in-orbit/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -646,7 +702,12 @@
       "title": "The Astral Valkyrie",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-13T20:16:14-04:00",
+        "basis": "early draft",
+        "commit": "7da8b27665617393850ee81691184f50b361c9db",
+        "path": "stories/the-astral-valkyrie/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -696,7 +757,12 @@
       "title": "The Attendance Ledger",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-07-30T22:14:39-04:00",
+        "basis": "prompt commit",
+        "commit": "e1f09fa723c9c7fb783676d287ab2e3fc93cf82a",
+        "path": "stories/the-attendance-ledger/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -746,7 +812,12 @@
       "title": "The Back Row",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-11-16T17:03:39-05:00",
+        "basis": "prompt commit",
+        "commit": "84270afd6331e94c857d67f90c75da91353b6466",
+        "path": "stories/the-back-row/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -868,7 +939,12 @@
       "title": "The Bait Remembers",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-29T19:58:24-04:00",
+        "basis": "prompt commit",
+        "commit": "e7471884f2cc99b7ecd98f7644c39910c8f1be41",
+        "path": "stories/the-bait-remembers/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -918,7 +994,12 @@
       "title": "The Bass Part",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-11-20T21:23:40-05:00",
+        "basis": "prompt commit",
+        "commit": "87b237be99ded92a26dd6ea99eb0a894a826ff1e",
+        "path": "stories/the-bass-part/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -932,7 +1013,12 @@
       "title": "The Bat at the Door",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-12T17:23:23-04:00",
+        "basis": "early draft",
+        "commit": "a18d44da99991ae77ab5bd212f04fedb039afc9e",
+        "path": "stories/the-bat-at-the-door/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -946,7 +1032,12 @@
       "title": "The Bed by the Wall",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-11T16:31:59-04:00",
+        "basis": "prompt commit",
+        "commit": "7b1e2eb22c7fd58312905d37da13bc7c154356dc",
+        "path": "stories/the-bed-by-the-wall/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -996,7 +1087,12 @@
       "title": "Before Lunch",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 5,
+      "promptSource": {
+        "recordedAt": "2026-09-15T15:15:32-04:00",
+        "basis": "early draft",
+        "commit": "e8ff4702a28719d6d4b811658223367d3aff5b27",
+        "path": "stories/before-lunch/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -1010,7 +1106,12 @@
       "title": "Before She Gets Tired",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 5,
+      "promptSource": {
+        "recordedAt": "2026-08-12T18:58:30-04:00",
+        "basis": "early draft",
+        "commit": "ec01c62fc60ed43319086bc820cb15ff81d2f99e",
+        "path": "stories/before-she-gets-tired/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -1024,7 +1125,12 @@
       "title": "Before She Paints the Ending",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 5,
+      "promptSource": {
+        "recordedAt": "2026-10-24T01:31:36-04:00",
+        "basis": "prompt commit",
+        "commit": "0cc8fda9260e410e98d0a90a5af801998ae5de40",
+        "path": "stories/before-she-paints-the-ending/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -1038,7 +1144,12 @@
       "title": "Before the First Breath",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 5,
+      "promptSource": {
+        "recordedAt": "2026-10-24T01:44:41-04:00",
+        "basis": "prompt commit",
+        "commit": "a425d9daaface5ab63a4a28f86168d6d9ae45634",
+        "path": "stories/before-the-first-breath/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -1070,7 +1181,12 @@
       "title": "A Beginner of Considerable Age",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 1,
+      "promptSource": {
+        "recordedAt": "2026-09-20T10:43:21-04:00",
+        "basis": "early draft",
+        "commit": "1fa407d98b85534cc9cfc003755258dc7b1e4316",
+        "path": "stories/a-beginner-of-considerable-age/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -1192,7 +1308,12 @@
       "title": "Beneath the Golden Stars",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 5,
+      "promptSource": {
+        "recordedAt": "2026-11-16T20:17:18-05:00",
+        "basis": "prompt commit",
+        "commit": "c1507f86b382a590b8d110d37de151c0fb3aee9a",
+        "path": "stories/beneath-the-golden-stars/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -1242,7 +1363,12 @@
       "title": "Between the Colors",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 5,
+      "promptSource": {
+        "recordedAt": "2026-09-17T23:06:17-04:00",
+        "basis": "early draft",
+        "commit": "75c8857a4966c86af4e9d176a51de182f60fae91",
+        "path": "stories/between-the-colors/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -1256,7 +1382,12 @@
       "title": "Bifurcated",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 5,
+      "promptSource": {
+        "recordedAt": "2026-10-28T14:37:31-04:00",
+        "basis": "prompt commit",
+        "commit": "e2fc5aeddecac3bd22c811b86b48a0fed3c9a739",
+        "path": "stories/bifurcated/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -1360,7 +1491,12 @@
       "title": "The Black Dahlia",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-11-21T23:54:41-05:00",
+        "basis": "prompt commit",
+        "commit": "f665a0c7c073700f6c2dda09edb9a61516ab7651",
+        "path": "stories/the-black-dahlia/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -1374,7 +1510,12 @@
       "title": "Blade Calls Your Name",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 4,
+      "promptSource": {
+        "recordedAt": "2026-08-17T17:55:09-04:00",
+        "basis": "early draft",
+        "commit": "b2821b40f10ccba603b3e0375652fbc29e2238a2",
+        "path": "stories/blade-calls-your-name/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -1388,7 +1529,12 @@
       "title": "Blood Types of Immortality",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 4,
+      "promptSource": {
+        "recordedAt": "2026-08-16T08:32:33-04:00",
+        "basis": "early draft",
+        "commit": "69059c062cca7b319bfc637af0eeccac7e3fec0e",
+        "path": "stories/blood-types-of-immortality/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -1510,7 +1656,12 @@
       "title": "The Body Called One",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-20T08:43:19-04:00",
+        "basis": "early draft",
+        "commit": "fb1ec86477c9d02357b14e81ee6cfd077ef7637e",
+        "path": "stories/the-body-called-one/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -1542,7 +1693,12 @@
       "title": "Book of Eternity",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 4,
+      "promptSource": {
+        "recordedAt": "2026-10-26T07:51:06-04:00",
+        "basis": "prompt commit",
+        "commit": "a263ef7178b9b553f26f572f985831b7855dbc98",
+        "path": "stories/book-of-eternity/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -1700,7 +1856,12 @@
       "title": "The Box at the Hangar",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-11-20T21:24:23-05:00",
+        "basis": "prompt commit",
+        "commit": "f35b9606fe6feebec961166f81b8084c1cacdc15",
+        "path": "stories/the-box/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -1822,7 +1983,12 @@
       "title": "Break My Bones",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 4,
+      "promptSource": {
+        "recordedAt": "2026-10-26T07:57:05-04:00",
+        "basis": "prompt commit",
+        "commit": "c4c887000f4e11944c63ff609ae4dddc60798564",
+        "path": "stories/break-my-bones/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -1836,7 +2002,12 @@
       "title": "The Briar’s Terms",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-19T07:20:25-04:00",
+        "basis": "prompt commit",
+        "commit": "c3dc3e774cf1e0231a0057380b5a016531ec9055",
+        "path": "stories/the-briars-terms/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -1850,7 +2021,12 @@
       "title": "The Bride Who Came Back",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-27T20:31:12-04:00",
+        "basis": "early draft",
+        "commit": "38a93fe693c12759feec8c8a6f5b75d639c07740",
+        "path": "stories/the-bride-who-came-back/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -1972,7 +2148,12 @@
       "title": "A Busy Year for Dying",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-09-21T22:10:35-04:00",
+        "basis": "early draft",
+        "commit": "514f1733cf1ebc4c698cb008129f2f6e45793ddd",
+        "path": "stories/a-busy-year-for-dying/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2040,7 +2221,12 @@
       "title": "By Tooth and Threshold",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 4,
+      "promptSource": {
+        "recordedAt": "2026-08-10T18:48:27-04:00",
+        "basis": "early draft",
+        "commit": "2560dd0f590471f116eabf96a2e1035fd3620893",
+        "path": "stories/by-tooth-and-threshold/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2054,7 +2240,12 @@
       "title": "Caelorum",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 4,
+      "promptSource": {
+        "recordedAt": "2026-10-23T18:07:32-04:00",
+        "basis": "prompt commit",
+        "commit": "2147c1eecfce9c4f4c3cc2c954a8a6c61ff270d6",
+        "path": "stories/caelorum/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2086,7 +2277,12 @@
       "title": "Call Your Pocket",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 4,
+      "promptSource": {
+        "recordedAt": "2026-11-21T23:47:14-05:00",
+        "basis": "prompt commit",
+        "commit": "4aded37d6c7086ebe16c71f165c6f4903532e2ce",
+        "path": "stories/call-your-pocket/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2154,7 +2350,12 @@
       "title": "Captive Couples",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 4,
+      "promptSource": {
+        "recordedAt": "2026-08-13T08:45:05-04:00",
+        "basis": "early draft",
+        "commit": "72b90b896f830fa5f1b64c6fcc58027c3d937d4c",
+        "path": "stories/captive-couples/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2204,7 +2405,12 @@
       "title": "The Cat Who Had Enough",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-11T19:54:31-04:00",
+        "basis": "early draft",
+        "commit": "4c1c79bc2e13511afc647c8f0f7d18bcacf22d3d",
+        "path": "stories/the-cat-who-had-enough/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2218,7 +2424,12 @@
       "title": "The Cat Who Kept the Door",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-11T14:22:51-04:00",
+        "basis": "early draft",
+        "commit": "98c338a1f780276f86b3b35626ff9fcb17adf0d2",
+        "path": "stories/the-cat-who-kept-the-door/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2232,7 +2443,12 @@
       "title": "The Cat Who Kept Up",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-29T08:16:45-04:00",
+        "basis": "prompt commit",
+        "commit": "d74c0dd7c2f36cdb7a986aab850b60349a63ff4b",
+        "path": "stories/the-cat-who-kept-up/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2246,7 +2462,12 @@
       "title": "Catch Me",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 4,
+      "promptSource": {
+        "recordedAt": "2026-10-05T09:47:38-04:00",
+        "basis": "prompt commit",
+        "commit": "8d712685a6327eef022b4ce18628f880f6745a94",
+        "path": "stories/catch-me/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2314,7 +2535,12 @@
       "title": "The Chair at the Back",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-20T08:59:55-04:00",
+        "basis": "early draft",
+        "commit": "7bd800d800a53ae36c68094b22c369d75e336a2e",
+        "path": "stories/the-chair-at-the-back/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2472,7 +2698,12 @@
       "title": "The City of Eleven Foundations",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-07-24",
+        "basis": "early draft",
+        "commit": "90e530f643a4bd32644ba44e9936414d40c1e4b6",
+        "path": "stories/the-city-of-eleven-foundations/05-story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2486,7 +2717,12 @@
       "title": "Civilized Folk",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 4,
+      "promptSource": {
+        "recordedAt": "2026-10-26T07:53:35-04:00",
+        "basis": "prompt commit",
+        "commit": "73c058499a2d833bc21d38629b3fa572346f5b15",
+        "path": "stories/civilized-folk/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2536,7 +2772,12 @@
       "title": "Cleric’s Infernal Ex",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 6,
+      "promptSource": {
+        "recordedAt": "2026-08-03",
+        "basis": "prompt capture",
+        "commit": "bf2fdea14d6811c5291d5edd67ed113b29a86e13",
+        "path": "stories/clerics-infernal-ex/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2568,7 +2809,12 @@
       "title": "Coiled Together",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 6,
+      "promptSource": {
+        "recordedAt": "2026-08-13T10:44:25-04:00",
+        "basis": "early draft",
+        "commit": "d6c42e372fb1b291a227c36b58fd81175502131b",
+        "path": "stories/coiled-together/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2600,7 +2846,12 @@
       "title": "The Color That Comes Home",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-13T16:59:22-04:00",
+        "basis": "early draft",
+        "commit": "c319c8538c7f89045a18d1b5b2338b1f9cd5bafe",
+        "path": "stories/the-color-that-comes-home/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2668,7 +2919,12 @@
       "title": "The Contracts of Saint Nocturne",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-23T18:04:45-04:00",
+        "basis": "prompt commit",
+        "commit": "ab8aaf0a8391efc48b21e6c54a3343f286178a75",
+        "path": "stories/the-contracts-of-saint-nocturne/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2736,7 +2992,12 @@
       "title": "Cosmic Reaper",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 6,
+      "promptSource": {
+        "recordedAt": "2026-11-21T13:10:06-05:00",
+        "basis": "prompt commit",
+        "commit": "bfaf8cbeef7da7e24e14362c45940aecaadd92da",
+        "path": "stories/cosmic-reaper/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2750,7 +3011,12 @@
       "title": "The Count Was 131,072",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-16T22:39:15-04:00",
+        "basis": "early draft",
+        "commit": "4379625feac7ae174cfe5a255e4bb83893159a54",
+        "path": "stories/the-count-was-131072/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2764,7 +3030,12 @@
       "title": "The Courtesy of Blades",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-01T21:04:45-04:00",
+        "basis": "prompt commit",
+        "commit": "e01533f5d936d73c1262bd14be45447ce6ffc4f7",
+        "path": "stories/the-courtesy-of-blades/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2796,7 +3067,12 @@
       "title": "The Credit Book",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-20T12:31:09-04:00",
+        "basis": "early draft",
+        "commit": "3f0cef8002279e39c92cdc876e1df2b22bf1a80f",
+        "path": "stories/the-credit-book/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -2972,7 +3248,12 @@
       "title": "A Crown for the Endless Fire",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-08-09T15:32:15-04:00",
+        "basis": "early draft",
+        "commit": "08900bc86df2f7cf856f9a26cebdbfd662430eac",
+        "path": "stories/a-crown-for-the-endless-fire/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3004,7 +3285,12 @@
       "title": "A Crown in the Bargain",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-08-20T08:44:48-04:00",
+        "basis": "early draft",
+        "commit": "719bd97bfad56b9ee50b6db1812cd77f7c5a049e",
+        "path": "stories/a-crown-in-the-bargain/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3072,7 +3358,12 @@
       "title": "A Curse Before Breakfast",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-09-21T22:11:15-04:00",
+        "basis": "early draft",
+        "commit": "0f34459ae301c1f339dd777abb8180c13bc068b4",
+        "path": "stories/a-curse-before-breakfast/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3140,7 +3431,12 @@
       "title": "Dakota’s Bounty",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 6,
+      "promptSource": {
+        "recordedAt": "2026-11-21T12:33:50-05:00",
+        "basis": "prompt commit",
+        "commit": "0a5d55ba7817adbe28accb2ed7ff834e5bfd2919",
+        "path": "stories/dakotas-bounty/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3190,7 +3486,12 @@
       "title": "A Darkness Written Under Skin",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-08-06T16:03:43-04:00",
+        "basis": "prompt commit",
+        "commit": "a99c107b75906d6167197f23ef5582d7098b3a34",
+        "path": "stories/a-darkness-written-under-skin/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3204,7 +3505,12 @@
       "title": "Dead Man’s Entry",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 6,
+      "promptSource": {
+        "recordedAt": "2026-11-19T15:16:05-05:00",
+        "basis": "prompt commit",
+        "commit": "e28ee55e8fc81df198ed2d39050c7666258e1c40",
+        "path": "stories/dead-mans-entry/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3236,7 +3542,12 @@
       "title": "Death’s Patron",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 6,
+      "promptSource": {
+        "recordedAt": "2026-08-08T12:06:45-04:00",
+        "basis": "early draft",
+        "commit": "b45dab7256a9d6787f095a54fbf3236588082234",
+        "path": "stories/deaths-patron/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3268,7 +3579,12 @@
       "title": "Déjà Vu, Too Late",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 6,
+      "promptSource": {
+        "recordedAt": "2026-08-18T10:19:13-04:00",
+        "basis": "early draft",
+        "commit": "d4254ade1117bb636e3f076def9451e54900a162",
+        "path": "stories/deja-vu-too-late/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3318,7 +3634,12 @@
       "title": "Devil’s Thief",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 6,
+      "promptSource": {
+        "recordedAt": "2026-11-01T09:41:24-05:00",
+        "basis": "prompt commit",
+        "commit": "03952cf62114ea0d053bb12b834df8b6404d984d",
+        "path": "stories/devils-thief/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3332,7 +3653,12 @@
       "title": "The Devourer’s Table",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-11-04T18:56:38-05:00",
+        "basis": "prompt commit",
+        "commit": "3e1f05811a2416f0612f02fd28c6c048be9ba1c7",
+        "path": "stories/the-devourers-table/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3436,7 +3762,12 @@
       "title": "The Door in the Ivy",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 2,
+      "promptSource": {
+        "recordedAt": "2026-09-07T18:28:58-04:00",
+        "basis": "early draft",
+        "commit": "1a9f71d67c0c911152de1cfd253bdfb8d25cc2f4",
+        "path": "stories/the-door-in-the-ivy/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3450,7 +3781,12 @@
       "title": "The Door Knows Home",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-16T22:40:08-04:00",
+        "basis": "early draft",
+        "commit": "3f39b40ab003c62454daa67cfcb12e2a40288548",
+        "path": "stories/the-door-knows-home/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3554,7 +3890,12 @@
       "title": "The Dress They Brought Her",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-27T20:12:07-04:00",
+        "basis": "early draft",
+        "commit": "37dbea81fcd0cc3caa6168b31880dbfad061734d",
+        "path": "stories/the-dress-they-brought-her/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3568,7 +3909,12 @@
       "title": "The Driver the City Could Not See",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-20T08:42:41-04:00",
+        "basis": "early draft",
+        "commit": "ac4c0ffef2fa300ec5bc557c16da1aebdaa3b035",
+        "path": "stories/the-driver-the-city-could-not-see/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3582,7 +3928,12 @@
       "title": "Drone Down",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 6,
+      "promptSource": {
+        "recordedAt": "2026-08-23T17:29:45-04:00",
+        "basis": "early draft",
+        "commit": "7a78fa34944d8f807b142177ae353c8256401fad",
+        "path": "stories/drone-down/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3704,7 +4055,12 @@
       "title": "Eleven Hours at the Gates",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 8,
+      "promptSource": {
+        "recordedAt": "2026-11-14T13:54:23-05:00",
+        "basis": "prompt commit",
+        "commit": "426f4ae554c898824b7f83823e3fba9bd5a174f0",
+        "path": "stories/eleven-hours-at-the-gates/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3790,7 +4146,12 @@
       "title": "Elven In-Laws",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 8,
+      "promptSource": {
+        "recordedAt": "2026-11-20T21:25:47-05:00",
+        "basis": "prompt commit",
+        "commit": "407ff7b69b4218dd01e8e92f1ec002c7f38b7587",
+        "path": "stories/elven-in-laws/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3804,7 +4165,12 @@
       "title": "Empire Within",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 8,
+      "promptSource": {
+        "recordedAt": "2026-08-16T08:57:40-04:00",
+        "basis": "early draft",
+        "commit": "9b185aeddb45cca58ffc6fbfad93aa31f1ee7d91",
+        "path": "stories/empire-within/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3836,7 +4202,12 @@
       "title": "The Engine Under the Sand",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-30T18:56:33-04:00",
+        "basis": "prompt commit",
+        "commit": "bd1584cd72335f96170d5dfe6039ab01472c2f76",
+        "path": "stories/the-engine-under-the-sand/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3850,7 +4221,12 @@
       "title": "Every Flower She Knew",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 8,
+      "promptSource": {
+        "recordedAt": "2026-08-09T19:39:41-04:00",
+        "basis": "early draft",
+        "commit": "1d523b0ae09ac3e292c82605d4ede4734f02876d",
+        "path": "stories/every-flower-she-knew/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3900,7 +4276,12 @@
       "title": "Everyone Knows Her",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 8,
+      "promptSource": {
+        "recordedAt": "2026-08-09T22:03:08-04:00",
+        "basis": "early draft",
+        "commit": "a72bef7b8b3bb1c91c7d783487d13c64cf996c5b",
+        "path": "stories/everyone-knows-her/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3914,7 +4295,12 @@
       "title": "Exchange Program",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 8,
+      "promptSource": {
+        "recordedAt": "2026-11-04T18:57:24-05:00",
+        "basis": "prompt commit",
+        "commit": "536561c02604a7388c846ed4d0b2f85af3825dee",
+        "path": "stories/exchange-program/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3946,7 +4332,12 @@
       "title": "The Eyes of God",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-29T18:45:24-04:00",
+        "basis": "prompt commit",
+        "commit": "a0a6d1893952c1e8334d3cd3a67c9f1d7b735f08",
+        "path": "stories/the-eyes-of-god/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -3960,7 +4351,12 @@
       "title": "Faith and Demon",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 8,
+      "promptSource": {
+        "recordedAt": "2026-09-29T21:32:19-04:00",
+        "basis": "prompt commit",
+        "commit": "b800bbdaa30792fadab8265ab922b44db2c8f04e",
+        "path": "stories/faith-and-demon/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4046,7 +4442,12 @@
       "title": "Feast of the Noble Blades",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 8,
+      "promptSource": {
+        "recordedAt": "2026-10-07T07:56:24-04:00",
+        "basis": "prompt commit",
+        "commit": "68ac3b2bcd1f0b7145065a46ba33739830828a64",
+        "path": "stories/feast-of-the-noble-blades/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4060,7 +4461,12 @@
       "title": "Festival of Lights",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 8,
+      "promptSource": {
+        "recordedAt": "2026-11-12T12:46:25-05:00",
+        "basis": "prompt commit",
+        "commit": "26204f23f6c943951d2b3eed997bcbf7f75688f5",
+        "path": "stories/festival-of-lights/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4092,7 +4498,12 @@
       "title": "Fifty-Seven Minutes",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 8,
+      "promptSource": {
+        "recordedAt": "2026-08-16T22:43:34-04:00",
+        "basis": "early draft",
+        "commit": "d4e658eddd8c604972267e61ab9ab149338ea0ad",
+        "path": "stories/fifty-seven-minutes/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4124,7 +4535,12 @@
       "title": "The Final Familiar",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-21T14:50:01-04:00",
+        "basis": "prompt commit",
+        "commit": "16fb2273ce60d2993f18b330b81b94ff9dd6a9e3",
+        "path": "stories/the-final-familiar/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4174,7 +4590,12 @@
       "title": "The First Broken Oath",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-11-19T08:32:14-05:00",
+        "basis": "prompt commit",
+        "commit": "ace77bb5007f8ddb8da189b0156254cc23d86929",
+        "path": "stories/the-first-broken-oath/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4188,7 +4609,12 @@
       "title": "The First Cold",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-13T10:20:27-04:00",
+        "basis": "prompt commit",
+        "commit": "e16a11a424ab16cb618296214213c94755236c1f",
+        "path": "stories/the-first-cold/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4220,7 +4646,12 @@
       "title": "First Deployment",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 10,
+      "promptSource": {
+        "recordedAt": "2026-11-01T09:52:03-05:00",
+        "basis": "prompt commit",
+        "commit": "e90d01fc418a83b709898e8f4206b682d37210d8",
+        "path": "stories/first-deployment/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4234,7 +4665,12 @@
       "title": "The First Kingdom Was Late on Taxes",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-16T22:41:18-04:00",
+        "basis": "early draft",
+        "commit": "3e35b8a7b37e58ef9c03ef914b8a3bd8232018ba",
+        "path": "stories/the-first-kingdom-was-late-on-taxes/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4320,7 +4756,12 @@
       "title": "The First People",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-31T21:44:43-04:00",
+        "basis": "early draft",
+        "commit": "df89892b6e928192571a864996a7a028bf53224b",
+        "path": "stories/the-first-people/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4388,7 +4829,12 @@
       "title": "The First Winter",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-12T23:10:51-04:00",
+        "basis": "early draft",
+        "commit": "fa1a71837a82f9275a2337e7e04a5f6fdd992397",
+        "path": "stories/the-first-winter/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4402,7 +4848,12 @@
       "title": "The First Wound",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-16T11:13:50-04:00",
+        "basis": "early draft",
+        "commit": "eab50094763ac3f53073af4dd8972fdf89738402",
+        "path": "stories/the-first-wound/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4416,7 +4867,12 @@
       "title": "The First Year",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-19T08:01:33-04:00",
+        "basis": "prompt commit",
+        "commit": "9cc7af441673a4f066196888141e8978daa043c7",
+        "path": "stories/the-wheel-that-fled/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4574,7 +5030,12 @@
       "title": "Five Minutes to Curtain",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 10,
+      "promptSource": {
+        "recordedAt": "2026-10-11T16:25:59-04:00",
+        "basis": "prompt commit",
+        "commit": "c64237f8aa9583be8b7d699bf2d3f87ddee5ebb2",
+        "path": "stories/five-minutes-to-curtain/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4588,7 +5049,12 @@
       "title": "The Five-Minute Warranty",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-02",
+        "basis": "prompt capture",
+        "commit": "2be8252fb894e10a865041bd89bfceaff42e2443",
+        "path": "stories/the-five-minute-warranty/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4674,7 +5140,12 @@
       "title": "For My Own Use",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 10,
+      "promptSource": {
+        "recordedAt": "2026-10-08T22:41:56-04:00",
+        "basis": "prompt commit",
+        "commit": "a3df09d963fd9400402bd5a8405509aa3d48e111",
+        "path": "stories/make-yourself-at-home/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4724,7 +5195,12 @@
       "title": "Found the Spares",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 10,
+      "promptSource": {
+        "recordedAt": "2026-10-03T20:52:26-04:00",
+        "basis": "prompt commit",
+        "commit": "0f1c6ac4c1938f7aea9340a41ed2f38f0b714361",
+        "path": "stories/found-the-spares/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4738,7 +5214,12 @@
       "title": "Four Crowns in Hiding",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 10,
+      "promptSource": {
+        "recordedAt": "2026-08-20T08:45:23-04:00",
+        "basis": "early draft",
+        "commit": "0eb3dcee0250be180c20a6642d88cb283526f20b",
+        "path": "stories/four-crowns-in-hiding/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4752,7 +5233,12 @@
       "title": "Four Million Falling",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 10,
+      "promptSource": {
+        "recordedAt": "2026-08-04",
+        "basis": "prompt capture",
+        "commit": "b7aa45685e10ada8c3fef09c27e1f0176ebd87c8",
+        "path": "stories/four-million-falling/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4874,7 +5360,12 @@
       "title": "The Fourth Beat",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-26T07:56:35-04:00",
+        "basis": "prompt commit",
+        "commit": "fb65f9dcdef846cf281c420f85c14f6a3c14cea9",
+        "path": "stories/the-fourth-beat/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4888,7 +5379,12 @@
       "title": "Fourth House",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 10,
+      "promptSource": {
+        "recordedAt": "2026-08-09T09:18:25-04:00",
+        "basis": "early draft",
+        "commit": "2d9a67b34bc52913b4227a263d0edc608578c1d4",
+        "path": "stories/fourth-house/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4938,7 +5434,12 @@
       "title": "The Fox That Stood Up",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-28T17:03:01-04:00",
+        "basis": "prompt commit",
+        "commit": "146fe5dd645a1d45098c71af4f393b94d4a28681",
+        "path": "stories/the-fox-that-stood-up/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -4988,7 +5489,12 @@
       "title": "The Friends I Built",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-07-25",
+        "basis": "early draft",
+        "commit": "90e530f643a4bd32644ba44e9936414d40c1e4b6",
+        "path": "stories/the-friends-i-built/05-story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -5002,7 +5508,12 @@
       "title": "Friends of the Night",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 10,
+      "promptSource": {
+        "recordedAt": "2026-08-07T09:03:57-04:00",
+        "basis": "early draft",
+        "commit": "3e137d229a205e6b577c49190f690dded1b39ab2",
+        "path": "stories/friends-of-the-night/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -5052,7 +5563,12 @@
       "title": "The Funny Part",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-26T08:00:25-04:00",
+        "basis": "prompt commit",
+        "commit": "ea5ff0ae762a224980ba4e2c3d93a8c3c58e8b59",
+        "path": "stories/the-funny-part/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -5066,7 +5582,12 @@
       "title": "The Future That Refused Us",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-07-28T20:25:40-04:00",
+        "basis": "prompt commit",
+        "commit": "beb50d503d711ddcbd8bcee5406ed1f5e9c43a3d",
+        "path": "stories/the-future-that-refused-us/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -5080,7 +5601,12 @@
       "title": "Gallery of Hours",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 10,
+      "promptSource": {
+        "recordedAt": "2026-11-19T15:23:35-05:00",
+        "basis": "prompt commit",
+        "commit": "e714b9e385a26375f7fb565936d66e1c4cf834e0",
+        "path": "stories/preserved-hours/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -5130,7 +5656,12 @@
       "title": "Garage Championship",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 10,
+      "promptSource": {
+        "recordedAt": "2026-10-11T16:20:22-04:00",
+        "basis": "prompt commit",
+        "commit": "c70771c094d6b1e4d888d3359ab047192cec8480",
+        "path": "stories/garage-championship/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -5162,7 +5693,12 @@
       "title": "The Gentlest Terror",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-07-28T20:28:48-04:00",
+        "basis": "prompt commit",
+        "commit": "9a2fe5cb3df42ff49185c279389a320f3756f0a0",
+        "path": "stories/the-gentlest-terror/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -5248,7 +5784,12 @@
       "title": "Gods Afraid of Grandma",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 9,
+      "promptSource": {
+        "recordedAt": "2026-09-01T11:37:12-04:00",
+        "basis": "early draft",
+        "commit": "4aad70ccb51bcc36c2ee5ff022dd997aefabb5df",
+        "path": "stories/gods-afraid-of-grandma/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -5280,7 +5821,12 @@
       "title": "Golden Lion",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 9,
+      "promptSource": {
+        "recordedAt": "2026-08-24T23:42:05-04:00",
+        "basis": "early draft",
+        "commit": "152205ba0f8beeb86dfdb94fe09efec1c439a3b6",
+        "path": "stories/golden-lion/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -5294,7 +5840,12 @@
       "title": "The Golden Mechanism",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-11-21T12:48:02-05:00",
+        "basis": "prompt commit",
+        "commit": "70cef0a03ee4a2ab303643f6ec5fb42c39c28b72",
+        "path": "stories/the-golden-mechanism/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -6028,7 +6579,12 @@
       "title": "Great Winter Contest",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 9,
+      "promptSource": {
+        "recordedAt": "2026-10-04T00:33:58-04:00",
+        "basis": "prompt commit",
+        "commit": "3233ccac344e84255a8addd9c1f6032f79dc2ece",
+        "path": "stories/great-winter-contest/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -6042,7 +6598,12 @@
       "title": "The Greatest Conquest",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-19T16:24:07-04:00",
+        "basis": "prompt commit",
+        "commit": "bcf34e967ec4832ef503924b8019a254cada56e7",
+        "path": "stories/the-greatest-conquest/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -6128,7 +6689,12 @@
       "title": "The Gutter School",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-20T10:43:53-04:00",
+        "basis": "early draft",
+        "commit": "cbcaac3b853b74466949f4806c2ce7363754e6e3",
+        "path": "stories/the-gutter-school/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -6394,7 +6960,12 @@
       "title": "Head Priests in Love",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 9,
+      "promptSource": {
+        "recordedAt": "2026-08-14T08:35:35-04:00",
+        "basis": "early draft",
+        "commit": "245f507e57309b7556fb0f69c583da74c64d5def",
+        "path": "stories/head-priests-in-love/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -6444,7 +7015,12 @@
       "title": "The Help Network",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-25T08:53:06-04:00",
+        "basis": "early draft",
+        "commit": "0aef99339004f81fa5449f381279efe0fdf5d1a5",
+        "path": "stories/the-help-network/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -6494,7 +7070,12 @@
       "title": "His Infernal Majesty Says No",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 9,
+      "promptSource": {
+        "recordedAt": "2026-08-14T08:47:25-04:00",
+        "basis": "early draft",
+        "commit": "829ae086c88b4ae993f5905d1661977071a5d2a8",
+        "path": "stories/his-infernal-majesty-says-no/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -6544,7 +7125,12 @@
       "title": "The Hoarder’s House",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-20T08:44:21-04:00",
+        "basis": "early draft",
+        "commit": "fe3a4f927df7de23a0c245f0c2955ee738ce3f44",
+        "path": "stories/the-hoarders-house/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -6630,7 +7216,12 @@
       "title": "The House Beneath the Horns",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-09-11T10:53:08-04:00",
+        "basis": "prompt commit",
+        "commit": "0dcafc628386a2ab9b8f4b7d81521796d1430eed",
+        "path": "stories/the-house-beneath-the-horns/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -6680,7 +7271,12 @@
       "title": "Human Assimilation",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 9,
+      "promptSource": {
+        "recordedAt": "2026-11-04T18:43:59-05:00",
+        "basis": "prompt commit",
+        "commit": "c8a6d2e5e94e9affc4bc6d55adc4fcc5f1d91a99",
+        "path": "stories/human-assimilation/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -6694,7 +7290,12 @@
       "title": "I Really Need a Sidekick",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 9,
+      "promptSource": {
+        "recordedAt": "2026-09-10T18:40:34-04:00",
+        "basis": "early draft",
+        "commit": "5723f78707bda871f6b11b17ad1a57793c75af89",
+        "path": "stories/i-really-need-a-sidekick/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -6762,7 +7363,12 @@
       "title": "Imperial Geisha",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 9,
+      "promptSource": {
+        "recordedAt": "2026-11-21T10:08:50-05:00",
+        "basis": "prompt commit",
+        "commit": "6d5e8d73405af42f8bf8436e7795e3aed81b7ca9",
+        "path": "stories/imperial-geisha/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -6794,7 +7400,12 @@
       "title": "The Inheritance Remembers",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-08-20T08:45:02-04:00",
+        "basis": "early draft",
+        "commit": "405207af281fc518816436116e1f492db0aea696",
+        "path": "stories/the-inheritance-remembers/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -6808,7 +7419,12 @@
       "title": "The Ink That Walked",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-10-21T11:26:51-04:00",
+        "basis": "prompt commit",
+        "commit": "78ba67f76bc242d5b046e542e888a310051d8710",
+        "path": "stories/the-ink-that-walked/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -6948,7 +7564,12 @@
       "title": "The Kill She Wouldn’t Take",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 2,
+      "promptSource": {
+        "recordedAt": "2026-08-23T17:13:06-04:00",
+        "basis": "early draft",
+        "commit": "8af27bb29358a1935ca29273606bee0e41f7e325",
+        "path": "stories/the-kill-she-wouldnt-take/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -6962,7 +7583,12 @@
       "title": "The Kingdom of Later",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-08-14T08:38:26-04:00",
+        "basis": "early draft",
+        "commit": "4c866aedac9fd558a2726435170bb162267e6c53",
+        "path": "stories/the-kingdom-of-later/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -6976,7 +7602,12 @@
       "title": "The Kingdom Was the Easy Part",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 2,
+      "promptSource": {
+        "recordedAt": "2026-08-24T19:43:11-04:00",
+        "basis": "early draft",
+        "commit": "0206b7654b9bd6cafa6fd0f9d5d3ccfb24c268e4",
+        "path": "stories/the-kingdom-was-the-easy-part/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7026,7 +7657,12 @@
       "title": "Kite Letters Below",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 9,
+      "promptSource": {
+        "recordedAt": "2026-08-09T11:47:16-04:00",
+        "basis": "early draft",
+        "commit": "773fa8c64d797284af6e69ed7637160d6b8434fa",
+        "path": "stories/kite-letters-below/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7058,7 +7694,12 @@
       "title": "A Knock at Six",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-11-16T08:57:53-05:00",
+        "basis": "prompt commit",
+        "commit": "18035720e0c9b9b4a0388c71a27b95861377c171",
+        "path": "stories/three-hundred-years/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7090,7 +7731,12 @@
       "title": "A Knock in Someone Else’s Sleep",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-09-07T19:00:21-04:00",
+        "basis": "early draft",
+        "commit": "6e85b88ac2445c9821b5adc184744a4bbf1bfe51",
+        "path": "stories/a-knock-in-someone-elses-sleep/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7140,7 +7786,12 @@
       "title": "The Last Flames",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-08-20T09:11:20-04:00",
+        "basis": "early draft",
+        "commit": "94d6980d68590e7ef2d1cca4d0e58702cc87883f",
+        "path": "stories/the-last-flames/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7154,7 +7805,12 @@
       "title": "The Last Monster",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-08-03",
+        "basis": "prompt capture",
+        "commit": "684f0451cf41fd3a9853faa7db42e4af9393d677",
+        "path": "stories/the-last-monster/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7168,7 +7824,12 @@
       "title": "The Last Passenger",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-10-04T07:20:34-04:00",
+        "basis": "prompt commit",
+        "commit": "d708945e1abcedc337e500a27ef6559ac210015c",
+        "path": "stories/the-last-passenger/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7200,7 +7861,12 @@
       "title": "Last Stormweaver",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 9,
+      "promptSource": {
+        "recordedAt": "2026-11-17T13:20:25-05:00",
+        "basis": "prompt commit",
+        "commit": "a489e79c5e6e9482a9b72d942abe0f8d8f40e2c5",
+        "path": "stories/last-stormweaver/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7214,7 +7880,12 @@
       "title": "The Last Thing Heaven Saw",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-10-21T11:24:22-04:00",
+        "basis": "prompt commit",
+        "commit": "e9ec43280313c6fd91381b76c954e1a737509c01",
+        "path": "stories/what-she-kept/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7228,7 +7899,12 @@
       "title": "The Last Thing I Could Fix",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 15,
+      "promptSource": {
+        "recordedAt": "2026-07-31",
+        "basis": "early draft",
+        "commit": "e01533f5d936d73c1262bd14be45447ce6ffc4f7",
+        "path": "stories/the-last-thing-i-could-fix/05-story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7260,7 +7936,12 @@
       "title": "The Last Watch",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 15,
+      "promptSource": {
+        "recordedAt": "2026-10-03T23:49:15-04:00",
+        "basis": "prompt commit",
+        "commit": "e2beb599b2356780f7ffc03ed090de059acc4cc0",
+        "path": "stories/the-last-watch/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7274,7 +7955,12 @@
       "title": "Last Watcher of Jupiter",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 11,
+      "promptSource": {
+        "recordedAt": "2026-08-20T08:42:14-04:00",
+        "basis": "early draft",
+        "commit": "448ab3cd420c0909505898e57c30b7f943f11004",
+        "path": "stories/last-watcher-of-jupiter/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7306,7 +7992,12 @@
       "title": "The Late Familiar",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 15,
+      "promptSource": {
+        "recordedAt": "2026-10-16T18:04:56-04:00",
+        "basis": "prompt commit",
+        "commit": "f386f699b2fd915ee06ba899af619ac248c6531f",
+        "path": "stories/the-late-familiar/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7320,7 +8011,12 @@
       "title": "Late for Dinner",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 11,
+      "promptSource": {
+        "recordedAt": "2026-08-28T09:31:13-04:00",
+        "basis": "early draft",
+        "commit": "5fc6cade7e19eb0e4984118b22d01acb691bc330",
+        "path": "stories/late-for-dinner/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7334,7 +8030,12 @@
       "title": "Late Onset",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 11,
+      "promptSource": {
+        "recordedAt": "2026-10-19T07:20:47-04:00",
+        "basis": "prompt commit",
+        "commit": "893bdcdc83b5220dbbe258af0740f8f7ea911606",
+        "path": "stories/late-onset/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7348,7 +8049,12 @@
       "title": "Laughing Clouds",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 11,
+      "promptSource": {
+        "recordedAt": "2026-08-09T13:35:36-04:00",
+        "basis": "early draft",
+        "commit": "481dcf36ff0149eaeaebbf8474e17befb8f92e4b",
+        "path": "stories/laughing-clouds/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7380,7 +8086,12 @@
       "title": "Le Nexus",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 11,
+      "promptSource": {
+        "recordedAt": "2026-11-14T09:24:46-05:00",
+        "basis": "prompt commit",
+        "commit": "e1c3bf4e7a727484c5e6ef16da9788a9e224e681",
+        "path": "stories/le-nexus/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7430,7 +8141,12 @@
       "title": "Leave the Names",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 11,
+      "promptSource": {
+        "recordedAt": "2026-08-16T22:40:40-04:00",
+        "basis": "early draft",
+        "commit": "792f2aec43615626e57b86c94b3dba766e422906",
+        "path": "stories/leave-the-names/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7516,7 +8232,12 @@
       "title": "Let It Burn",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 11,
+      "promptSource": {
+        "recordedAt": "2026-10-13T10:15:52-04:00",
+        "basis": "prompt commit",
+        "commit": "4f684250b3187224fc5373cb0dfc09d88eda70e9",
+        "path": "stories/let-it-burn/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7566,7 +8287,12 @@
       "title": "Letters to My Shadow",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 11,
+      "promptSource": {
+        "recordedAt": "2026-11-04T19:04:43-05:00",
+        "basis": "prompt commit",
+        "commit": "e44e84f7614be2b8e36bf2f4e38070e1eab988e7",
+        "path": "stories/letters-to-my-shadow/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7616,7 +8342,12 @@
       "title": "A Life of Her Own",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-11-01T09:34:29-05:00",
+        "basis": "prompt commit",
+        "commit": "8985e04083dd50f60323a395c135e2ccf94d605d",
+        "path": "stories/a-life-of-her-own/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7630,7 +8361,12 @@
       "title": "Life with a Girlfriend with Shrinking Powers",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 11,
+      "promptSource": {
+        "recordedAt": "2026-08-02",
+        "basis": "prompt capture",
+        "commit": "b47ced3c6bdcc247b06074878591ac5b4623baf1",
+        "path": "stories/life-with-a-girlfriend-with-shrinking-powers/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7644,7 +8380,12 @@
       "title": "Lightning Carries One",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 11,
+      "promptSource": {
+        "recordedAt": "2026-08-24T22:18:55-04:00",
+        "basis": "early draft",
+        "commit": "bf60ac0c8f00ba2af4a45f86a95de7e6ef4a5929",
+        "path": "stories/lightning-carries-one/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7658,7 +8399,12 @@
       "title": "The Lights Beyond",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 15,
+      "promptSource": {
+        "recordedAt": "2026-09-07T18:30:48-04:00",
+        "basis": "early draft",
+        "commit": "b25a0da3d6ad0ca08d0669d1ad0b75eea202bd7e",
+        "path": "stories/the-lights-beyond/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7726,7 +8472,12 @@
       "title": "The Lion’s Last Constellation",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 15,
+      "promptSource": {
+        "recordedAt": "2026-08-23T17:28:58-04:00",
+        "basis": "early draft",
+        "commit": "3398de3425ee934542a5e233785531e005e80f62",
+        "path": "stories/the-lions-last-constellation/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -7902,7 +8653,12 @@
       "title": "A Little More Room",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-09-03T13:51:14-04:00",
+        "basis": "early draft",
+        "commit": "b3e5faef49e8f0d64419c700b191f87e49ec3649",
+        "path": "stories/a-little-more-room/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8042,7 +8798,12 @@
       "title": "A Little Winter for Sale",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-07-29",
+        "basis": "early draft",
+        "commit": "e1f09fa723c9c7fb783676d287ab2e3fc93cf82a",
+        "path": "stories/a-little-winter-for-sale/05-story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8092,7 +8853,12 @@
       "title": "A Lock on the Inside",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-08-24T22:14:43-04:00",
+        "basis": "early draft",
+        "commit": "9b92019fad6619800d725845bc152d4d7131cdc9",
+        "path": "stories/a-lock-on-the-inside/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8160,7 +8926,12 @@
       "title": "The Machine Princess",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 15,
+      "promptSource": {
+        "recordedAt": "2026-11-16T16:59:01-05:00",
+        "basis": "prompt commit",
+        "commit": "3dab7f2be79658813f87b8b03ef6b8f7b1376419",
+        "path": "stories/the-machine-princess/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8174,7 +8945,12 @@
       "title": "Magic V Steel",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-11-08T11:17:21-05:00",
+        "basis": "prompt commit",
+        "commit": "d6cfd32d1c82818f496474b61c6d9570f8ebe4c4",
+        "path": "stories/magic-v-steel/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8188,7 +8964,12 @@
       "title": "Magical Girl PR",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-03T23:26:02-04:00",
+        "basis": "prompt commit",
+        "commit": "369e2c6d87353665eb94300cffc332868e02754c",
+        "path": "stories/magical-girl-pr/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8310,7 +9091,12 @@
       "title": "The Memory Under Line Zero",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-09T11:01:24-04:00",
+        "basis": "early draft",
+        "commit": "6623dc502ee276ec31f0369ba9debcf148909ada",
+        "path": "stories/the-foundations-remember/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8324,7 +9110,12 @@
       "title": "The Mercy Circuit",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 15,
+      "promptSource": {
+        "recordedAt": "2026-08-17T18:16:58-04:00",
+        "basis": "early draft",
+        "commit": "03e8c5a1ffcee1edb416a26fbc4168fb8475a647",
+        "path": "stories/the-mercy-circuit/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8464,7 +9255,12 @@
       "title": "Monsters in the Sewer",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-11-04T19:01:04-05:00",
+        "basis": "prompt commit",
+        "commit": "e0d99860308e7e396c95af5f28bcbcee1fce65f4",
+        "path": "stories/monsters-in-the-sewer/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8478,7 +9274,12 @@
       "title": "The Moon Before Its Time",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 15,
+      "promptSource": {
+        "recordedAt": "2026-10-09T10:22:18-04:00",
+        "basis": "prompt commit",
+        "commit": "ef2848ae18e23c37b645d15b0c7eedf04b46a396",
+        "path": "stories/the-moon-before-its-time/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8528,7 +9329,12 @@
       "title": "The Morning Her Hand Moved",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 15,
+      "promptSource": {
+        "recordedAt": "2026-08-09T18:58:22-04:00",
+        "basis": "early draft",
+        "commit": "fd24e57e0d435c50dc5df43cb65d0ea0fc0975bd",
+        "path": "stories/the-morning-her-hand-moved/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8542,7 +9348,12 @@
       "title": "Mother of Monsters",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-10T08:08:33-04:00",
+        "basis": "early draft",
+        "commit": "512d0b2f80234f4b8c98b73aff6a81d945ac7251",
+        "path": "stories/mother-of-monsters/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8556,7 +9367,12 @@
       "title": "The Name I Kept",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 15,
+      "promptSource": {
+        "recordedAt": "2026-08-07T07:19:47-04:00",
+        "basis": "prompt commit",
+        "commit": "3e42dce1b5cf4ffb9e0ee47069c830f12ed95cd0",
+        "path": "stories/the-name-i-kept/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8570,7 +9386,12 @@
       "title": "The Name the Water Took",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 16,
+      "promptSource": {
+        "recordedAt": "2026-08-09T14:44:11-04:00",
+        "basis": "early draft",
+        "commit": "364339f3b2b1693e8c8b90f129717f8f7bd1faa9",
+        "path": "stories/the-name-the-water-took/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8602,7 +9423,12 @@
       "title": "The Names on the Cups",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 16,
+      "promptSource": {
+        "recordedAt": "2026-07-22",
+        "basis": "prompt capture",
+        "commit": "3423c1ce2a340e2e438bed5793a055289bda68a1",
+        "path": "stories/the-names-on-the-cups/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8670,7 +9496,12 @@
       "title": "Never a Mascot",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-11T15:36:03-04:00",
+        "basis": "early draft",
+        "commit": "1ece9d1940931854c75b0f5e431e2cc71e96fe05",
+        "path": "stories/never-a-mascot/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8684,7 +9515,12 @@
       "title": "A New Body",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 3,
+      "promptSource": {
+        "recordedAt": "2026-11-03T17:58:15-05:00",
+        "basis": "prompt commit",
+        "commit": "e99efe9a31bf8ae1d7d10a796c2fade966431384",
+        "path": "stories/a-new-body/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8698,7 +9534,12 @@
       "title": "New Eden Moon",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 2,
+      "promptSource": {
+        "recordedAt": "2026-11-09T19:53:40-05:00",
+        "basis": "prompt commit",
+        "commit": "2ada41bcfaad558f8f6d8a7f5fe3bd2a4c24ee46",
+        "path": "stories/new-eden-moon/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8730,7 +9571,12 @@
       "title": "The Next Train",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 2,
+      "promptSource": {
+        "recordedAt": "2026-09-15T23:01:43-04:00",
+        "basis": "early draft",
+        "commit": "f4fe8a04e701121a81ba9e28cac63f67330099aa",
+        "path": "stories/the-next-train/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8762,7 +9608,12 @@
       "title": "The Night Harvest",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 16,
+      "promptSource": {
+        "recordedAt": "2026-08-06T11:51:00-04:00",
+        "basis": "prompt commit",
+        "commit": "336b43f23542218ad03925f86c530f1b36b99bc5",
+        "path": "stories/the-night-harvest/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8776,7 +9627,12 @@
       "title": "The Night She Knew",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 16,
+      "promptSource": {
+        "recordedAt": "2026-08-23T17:29:57-04:00",
+        "basis": "early draft",
+        "commit": "d1bfd4c601ca589f376148e5313e31a6ceb9f071",
+        "path": "stories/the-night-she-knew/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8808,7 +9664,12 @@
       "title": "The Ninety Year Barrier",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 16,
+      "promptSource": {
+        "recordedAt": "2026-08-08T11:37:14-04:00",
+        "basis": "early draft",
+        "commit": "8da88d81c951fbfe7d7d29168eb42983f0cfe330",
+        "path": "stories/the-ninety-year-barrier/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8822,7 +9683,12 @@
       "title": "No Need to Worry",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-09T23:01:01-04:00",
+        "basis": "early draft",
+        "commit": "d3e2d66dff856b4c34700db37802941ae6869e10",
+        "path": "stories/no-need-to-worry/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8836,7 +9702,12 @@
       "title": "No One Like Me",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-12T23:39:18-04:00",
+        "basis": "early draft",
+        "commit": "343849305ff852b07193d5e435e27fb45ee5404a",
+        "path": "stories/no-one-like-me/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8868,7 +9739,12 @@
       "title": "No Vacancy",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-04T00:17:03-04:00",
+        "basis": "prompt commit",
+        "commit": "4bb639759a457779dc240b60aefccae83b0401e9",
+        "path": "stories/no-vacancy/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8918,7 +9794,12 @@
       "title": "Not About That",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-28T09:29:57-04:00",
+        "basis": "early draft",
+        "commit": "8adfc91440a44404d7d5237f676d157e26321b1b",
+        "path": "stories/not-about-that/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8932,7 +9813,12 @@
       "title": "Not Today",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-26T08:02:35-04:00",
+        "basis": "prompt commit",
+        "commit": "31820063d805cbc003b7d631bd28bed4197907de",
+        "path": "stories/not-today/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -8946,7 +9832,12 @@
       "title": "A Note of Spite",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 3,
+      "promptSource": {
+        "recordedAt": "2026-08-31T12:31:25-04:00",
+        "basis": "early draft",
+        "commit": "612c0815241c0c2663bad5688fc62011572a1bee",
+        "path": "stories/a-note-of-spite/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -9050,7 +9941,12 @@
       "title": "The Old Percentage",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 16,
+      "promptSource": {
+        "recordedAt": "2026-09-10T18:49:48-04:00",
+        "basis": "early draft",
+        "commit": "b6f18eed8fca674f272c396f8e6758af9bc1b3f9",
+        "path": "stories/the-old-percentage/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -9190,7 +10086,12 @@
       "title": "One Cargo at a Time",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 12,
+      "promptSource": {
+        "recordedAt": "2026-10-28T14:16:04-04:00",
+        "basis": "prompt commit",
+        "commit": "290be11faf07a99a7379a9e8581d10140a1cde25",
+        "path": "stories/one-cargo-at-a-time/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -9312,7 +10213,12 @@
       "title": "One Good Scream",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 12,
+      "promptSource": {
+        "recordedAt": "2026-10-08T22:40:41-04:00",
+        "basis": "prompt commit",
+        "commit": "33476e2d5dc4cbc9d5f1468f98ded2db87b585f8",
+        "path": "stories/one-good-scream/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -9344,7 +10250,12 @@
       "title": "One Hundred and Seventy-Nine",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 12,
+      "promptSource": {
+        "recordedAt": "2026-11-04T10:42:12-05:00",
+        "basis": "prompt commit",
+        "commit": "77c061467cfa1d71f72fb4c177ae839534b7afca",
+        "path": "stories/one-hundred-and-seventy-nine/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -9538,7 +10449,12 @@
       "title": "The One Who Gets Tired",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 16,
+      "promptSource": {
+        "recordedAt": "2026-09-07T19:00:59-04:00",
+        "basis": "early draft",
+        "commit": "5e85b10c7bcfc11c7732b2170b6ce6f0ea1984d2",
+        "path": "stories/the-one-who-gets-tired/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -9624,7 +10540,12 @@
       "title": "Only Eighteen",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 12,
+      "promptSource": {
+        "recordedAt": "2026-08-31T12:31:46-04:00",
+        "basis": "early draft",
+        "commit": "37c0c33dad532ab3d696ab71b31cb450a92eaf9e",
+        "path": "stories/only-eighteen/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -9656,7 +10577,12 @@
       "title": "Onyx Peace",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 12,
+      "promptSource": {
+        "recordedAt": "2026-09-28T16:52:47-04:00",
+        "basis": "prompt commit",
+        "commit": "b01f161d932140dab038412dfc4d9f45efee809d",
+        "path": "stories/onyx-peace/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -9706,7 +10632,12 @@
       "title": "An Opening",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-10-04T07:18:26-04:00",
+        "basis": "prompt commit",
+        "commit": "6671da778859f3fed23808f46a3619960873f8e0",
+        "path": "stories/an-opening/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -9720,7 +10651,12 @@
       "title": "An Ordinary Education",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-08-31T12:30:56-04:00",
+        "basis": "early draft",
+        "commit": "07cf98caa21904a58dcdc5b4c72a2333dc40dcf7",
+        "path": "stories/an-ordinary-education/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -9752,7 +10688,12 @@
       "title": "The Ordinary Slime",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 16,
+      "promptSource": {
+        "recordedAt": "2026-08-17T17:56:05-04:00",
+        "basis": "early draft",
+        "commit": "51ffa72210f87d9d39f36f9fb0646088ba093341",
+        "path": "stories/the-ordinary-slime/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -9874,7 +10815,12 @@
       "title": "The Other Half",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 16,
+      "promptSource": {
+        "recordedAt": "2026-10-07T07:56:33-04:00",
+        "basis": "prompt commit",
+        "commit": "c616699560f0c610d888e199c8884133e1667159",
+        "path": "stories/the-other-half/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -9888,7 +10834,12 @@
       "title": "The Other Hand",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 17,
+      "promptSource": {
+        "recordedAt": "2026-10-07T08:12:31-04:00",
+        "basis": "prompt commit",
+        "commit": "abaf72b4899f4264daf110340643cfb88c60fe58",
+        "path": "stories/the-other-hand/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -9902,7 +10853,12 @@
       "title": "The Other Majority",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 17,
+      "promptSource": {
+        "recordedAt": "2026-10-19T07:23:13-04:00",
+        "basis": "prompt commit",
+        "commit": "36a7481820d56463811d1d685314b39fdcc0b52a",
+        "path": "stories/the-other-majority/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -9952,7 +10908,12 @@
       "title": "The Other Twin",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 17,
+      "promptSource": {
+        "recordedAt": "2026-08-13T13:15:52-04:00",
+        "basis": "early draft",
+        "commit": "51878e37c864bcc6a1fa06ed04a117a1bbf90a93",
+        "path": "stories/the-other-twin/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -9966,7 +10927,12 @@
       "title": "Own Transformation",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 12,
+      "promptSource": {
+        "recordedAt": "2026-11-01T09:52:28-05:00",
+        "basis": "prompt commit",
+        "commit": "04c60657296aa5fce1e8e2179ac3f86addf6d3be",
+        "path": "stories/own-transformation/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -9998,7 +10964,12 @@
       "title": "The Painted Dead",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 17,
+      "promptSource": {
+        "recordedAt": "2026-10-27T11:52:21-04:00",
+        "basis": "prompt commit",
+        "commit": "042c02feba9e615a0dbf54a808fb3332d540f56f",
+        "path": "stories/the-painted-dead/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -10012,7 +10983,12 @@
       "title": "The Paladin’s Trousers",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 18,
+      "promptSource": {
+        "recordedAt": "2026-08-27T07:36:40-04:00",
+        "basis": "early draft",
+        "commit": "2829b7d74bced9bed0812e7c405a867382067367",
+        "path": "stories/the-seventh-night/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -10170,7 +11146,12 @@
       "title": "The Peace They Could Sleep Through",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 17,
+      "promptSource": {
+        "recordedAt": "2026-07-27",
+        "basis": "early draft",
+        "commit": "9b548620befd3ec8d05daf14c90ef3f71f10ba04",
+        "path": "stories/the-peace-they-could-sleep-through/05-story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -10292,7 +11273,12 @@
       "title": "A Penny to Boo",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 3,
+      "promptSource": {
+        "recordedAt": "2026-11-05T22:05:05-05:00",
+        "basis": "prompt commit",
+        "commit": "9642e94b4b77fd650637f0a67a005034a9f053ed",
+        "path": "stories/a-penny-to-boo/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -10360,7 +11346,12 @@
       "title": "A Perfectly Normal Hobby",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 3,
+      "promptSource": {
+        "recordedAt": "2026-10-19T07:55:03-04:00",
+        "basis": "prompt commit",
+        "commit": "501300e988e1267733675ae8f19545c611f59baf",
+        "path": "stories/a-perfectly-normal-hobby/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -10374,7 +11365,12 @@
       "title": "A Pet Human",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 3,
+      "promptSource": {
+        "recordedAt": "2026-09-14T20:15:53-04:00",
+        "basis": "early draft",
+        "commit": "75eae662393d67db441106985d8744d95421d599",
+        "path": "stories/a-pet-human/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -10460,7 +11456,12 @@
       "title": "Pine Hollow Warning",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 12,
+      "promptSource": {
+        "recordedAt": "2026-11-19T15:11:36-05:00",
+        "basis": "prompt commit",
+        "commit": "9e928261c9dd14e4995b26780234a3bfaf09719a",
+        "path": "stories/pine-hollow-warning/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -10528,7 +11529,12 @@
       "title": "A Place for Sunday",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 3,
+      "promptSource": {
+        "recordedAt": "2026-09-17T09:09:52-04:00",
+        "basis": "early draft",
+        "commit": "9f2ce26a36f275c94deadb9154a8e8e9322dbb9e",
+        "path": "stories/a-place-for-sunday/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -10560,7 +11566,12 @@
       "title": "A Place for the Living",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 3,
+      "promptSource": {
+        "recordedAt": "2026-07-26T21:53:12-04:00",
+        "basis": "prompt commit",
+        "commit": "90e530f643a4bd32644ba44e9936414d40c1e4b6",
+        "path": "stories/a-place-for-the-living/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -10574,7 +11585,12 @@
       "title": "The Place Laid for Her",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 17,
+      "promptSource": {
+        "recordedAt": "2026-09-24T17:18:38-04:00",
+        "basis": "early draft",
+        "commit": "8d4ee540c508b38e6ea2284e04f9cb14cd75b5df",
+        "path": "stories/the-place-laid-for-her/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -10588,7 +11604,12 @@
       "title": "The Place We Keep",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 17,
+      "promptSource": {
+        "recordedAt": "2026-09-12T09:52:22-04:00",
+        "basis": "early draft",
+        "commit": "1e322fadfd1fc0d7d118ca2787fcdc11a22b10ec",
+        "path": "stories/the-place-we-keep/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -10602,7 +11623,12 @@
       "title": "The Players Above",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 17,
+      "promptSource": {
+        "recordedAt": "2026-08-12T14:22:23-04:00",
+        "basis": "early draft",
+        "commit": "b6ad130e50dfc39b99289f11b41c165e16f0d358",
+        "path": "stories/the-players-above/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -10688,7 +11714,12 @@
       "title": "Pool Sovereign",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 12,
+      "promptSource": {
+        "recordedAt": "2026-09-10T19:33:11-04:00",
+        "basis": "early draft",
+        "commit": "11a598fe1e3beadc209ab517bcdf222b3c1788c5",
+        "path": "stories/pool-sovereign/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -10720,7 +11751,12 @@
       "title": "Postcard Garden",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 12,
+      "promptSource": {
+        "recordedAt": "2026-09-14T14:14:00-04:00",
+        "basis": "early draft",
+        "commit": "fc787baa9d9e30a0a3966358c9c3bd25c9138f2b",
+        "path": "stories/postcard-garden/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -10734,7 +11770,12 @@
       "title": "A Practical Anatomy",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 3,
+      "promptSource": {
+        "recordedAt": "2026-10-11T15:42:05-04:00",
+        "basis": "prompt commit",
+        "commit": "6b2f50efbc139298b055b117d8bbd0a5a6eb67d4",
+        "path": "stories/a-practical-anatomy/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -10838,7 +11879,12 @@
       "title": "Professional Farmer",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 12,
+      "promptSource": {
+        "recordedAt": "2026-10-13T10:35:33-04:00",
+        "basis": "prompt commit",
+        "commit": "2bd6074f69facce8b289b7bc1f77f13d1c7ae959",
+        "path": "stories/professional-farmer/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -10978,7 +12024,12 @@
       "title": "The Queen They Knew",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 17,
+      "promptSource": {
+        "recordedAt": "2026-10-20T10:00:06-04:00",
+        "basis": "prompt commit",
+        "commit": "95f5e1afa7f25404a4c9d3550f1c5eb5caf7d700",
+        "path": "stories/the-queen-they-knew/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11010,7 +12061,12 @@
       "title": "An R with Four Legs",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-08-05",
+        "basis": "prompt capture",
+        "commit": "2ebad27c06a415ecf245c5a20b58fde4aa977bae",
+        "path": "stories/the-hollow-cask/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11060,7 +12116,12 @@
       "title": "Realms",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-07-22",
+        "basis": "prompt capture",
+        "commit": "3423c1ce2a340e2e438bed5793a055289bda68a1",
+        "path": "stories/realms/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11074,7 +12135,12 @@
       "title": "A Reasonable Declaration",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 3,
+      "promptSource": {
+        "recordedAt": "2026-09-15T10:00:15-04:00",
+        "basis": "early draft",
+        "commit": "f8e69d8b41a89471e9eb7e373f3cf353dc3f1cdc",
+        "path": "stories/a-reasonable-declaration/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11106,7 +12172,12 @@
       "title": "The Red Dot",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 17,
+      "promptSource": {
+        "recordedAt": "2026-09-20T11:56:04-04:00",
+        "basis": "early draft",
+        "commit": "6ad05d3830c94ac5bc597f6d4804bae58670f872",
+        "path": "stories/the-red-dot/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11192,7 +12263,12 @@
       "title": "The Renewal",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 18,
+      "promptSource": {
+        "recordedAt": "2026-11-16T17:05:54-05:00",
+        "basis": "prompt commit",
+        "commit": "163094f10d8d4f0a05583ce069b0505f5b4115c5",
+        "path": "stories/the-renewal/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11206,7 +12282,12 @@
       "title": "Retired Magical Girl",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-11-07T11:43:10-05:00",
+        "basis": "prompt commit",
+        "commit": "d5aebef66a53a97701c41eedcd475090dd6a17da",
+        "path": "stories/retired-magical-girl/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11220,7 +12301,12 @@
       "title": "The Return Tray",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 18,
+      "promptSource": {
+        "recordedAt": "2026-10-04T07:20:39-04:00",
+        "basis": "prompt commit",
+        "commit": "0348f3bddf0deb23b7a4c604fdbe381ab1e61cdd",
+        "path": "stories/the-return-tray/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11252,7 +12338,12 @@
       "title": "rgbknights",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-04T00:25:48-04:00",
+        "basis": "prompt commit",
+        "commit": "7d6081e740af26d44a91580cbdd21171999011eb",
+        "path": "stories/rgbknights/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11266,7 +12357,12 @@
       "title": "Right of Way",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-30T12:23:06-04:00",
+        "basis": "prompt commit",
+        "commit": "15531304e0abcb5b1e6348dcdea197278dddb7ca",
+        "path": "stories/right-of-way/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11280,7 +12376,12 @@
       "title": "The Ring Between Lives",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 18,
+      "promptSource": {
+        "recordedAt": "2026-09-10T23:25:24-04:00",
+        "basis": "early draft",
+        "commit": "8418f8ff3e5c5d732b92212906b9e80bf32fa0c1",
+        "path": "stories/the-ring-between-lives/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11312,7 +12413,12 @@
       "title": "Roads Under Impossible Stars",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-12T16:25:30-04:00",
+        "basis": "early draft",
+        "commit": "ed9cf643d558400a29124ce86474291c8dc75017",
+        "path": "stories/roads-under-impossible-stars/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11398,7 +12504,12 @@
       "title": "The Room That Waited",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 18,
+      "promptSource": {
+        "recordedAt": "2026-08-24T22:12:42-04:00",
+        "basis": "early draft",
+        "commit": "a14a7c947caf2181f26201c9d57babc006015c55",
+        "path": "stories/the-room-that-waited/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11412,7 +12523,12 @@
       "title": "Room to Move",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-14T17:38:04-04:00",
+        "basis": "prompt commit",
+        "commit": "d92ad1b1aacbd5d99369999d623a3284a8f5717a",
+        "path": "stories/room-to-move/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11444,7 +12560,12 @@
       "title": "Rooms Before Sunrise",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-09T12:28:24-04:00",
+        "basis": "early draft",
+        "commit": "aac97a13e9fec397c4e13c8b7d78a5db7d47f3ca",
+        "path": "stories/rooms-before-sunrise/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11476,7 +12597,12 @@
       "title": "The Rule Between Courses",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 18,
+      "promptSource": {
+        "recordedAt": "2026-08-24T20:07:35-04:00",
+        "basis": "prompt commit",
+        "commit": "409add1090d5ddcb51b9456c99ac10609777ad35",
+        "path": "stories/the-rule-between-courses/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11508,7 +12634,12 @@
       "title": "A Safe Place to Burn",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 3,
+      "promptSource": {
+        "recordedAt": "2026-10-19T07:19:29-04:00",
+        "basis": "prompt commit",
+        "commit": "c6205f385592c126ba6961e7bd75fe84e3ee30e4",
+        "path": "stories/a-safe-place-to-burn/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11522,7 +12653,12 @@
       "title": "Saint and Demon",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-23T17:29:10-04:00",
+        "basis": "early draft",
+        "commit": "230fd6b3583da30189d22b1934cc3e7948b9539e",
+        "path": "stories/saint-and-demon/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11536,7 +12672,12 @@
       "title": "Sakura Hearted",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-07T18:29:52-04:00",
+        "basis": "early draft",
+        "commit": "bf8a16ebab726afacd28267c2cddb8284ddafb7b",
+        "path": "stories/sakura-hearted/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11568,7 +12709,12 @@
       "title": "Sarah Elizondo",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-26T13:39:19-04:00",
+        "basis": "prompt commit",
+        "commit": "18ea79f56e855befd45f69d7a6a57e3bd193b418",
+        "path": "stories/sarah-elizondo/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11618,7 +12764,12 @@
       "title": "Save That Dragon",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-13T12:27:14-04:00",
+        "basis": "early draft",
+        "commit": "bd4822bcc4b334c43f3a02e860bc404fd10061f8",
+        "path": "stories/save-that-dragon/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11632,7 +12783,12 @@
       "title": "Scarlet Tower",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-11-19T13:19:30-05:00",
+        "basis": "prompt commit",
+        "commit": "75d2dfba6ad3a7a4f1b218f9b79593789e5d659b",
+        "path": "stories/scarlet-tower/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11646,7 +12802,12 @@
       "title": "A Seat by the Door",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-11-01T09:41:07-05:00",
+        "basis": "prompt commit",
+        "commit": "67edfecb84084a6b6d7235d8a4e82b4173feb499",
+        "path": "stories/a-seat-by-the-door/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11660,7 +12821,12 @@
       "title": "A Seat for the Sun",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-09-12T09:45:02-04:00",
+        "basis": "early draft",
+        "commit": "7155e8a01cb91fbc2dd4859c69c0fc9210456ffb",
+        "path": "stories/a-seat-for-the-sun/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11728,7 +12894,12 @@
       "title": "The Second Door",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 18,
+      "promptSource": {
+        "recordedAt": "2026-10-03T23:26:23-04:00",
+        "basis": "prompt commit",
+        "commit": "21dfa248f0e34bde0240aa1bd25b59e00931ec58",
+        "path": "stories/terms-of-entry/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11832,7 +13003,12 @@
       "title": "The Second Rule",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-27T21:38:58-04:00",
+        "basis": "prompt commit",
+        "commit": "4613f5025efe2ee157de50611fb5a846494f3f5a",
+        "path": "stories/the-closed-day/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11864,7 +13040,12 @@
       "title": "The Second Wearing",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 18,
+      "promptSource": {
+        "recordedAt": "2026-08-31T21:34:20-04:00",
+        "basis": "early draft",
+        "commit": "11bf5ea236f2d8ed78cf3e60e07524d8a5e90a2c",
+        "path": "stories/the-second-wearing/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11896,7 +13077,12 @@
       "title": "Self-Reflection",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-07-22",
+        "basis": "prompt capture",
+        "commit": "3423c1ce2a340e2e438bed5793a055289bda68a1",
+        "path": "stories/self-reflection/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -11928,7 +13114,12 @@
       "title": "The Seraph of the Infinite Gear",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-13T19:47:27-04:00",
+        "basis": "early draft",
+        "commit": "f0859f2599fdd3593478ba8a8d30f85698fc004a",
+        "path": "stories/seraph-infinite-gear/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -12104,7 +13295,12 @@
       "title": "The Shadow Girl’s Promise",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 18,
+      "promptSource": {
+        "recordedAt": "2026-10-24T22:45:24-04:00",
+        "basis": "prompt commit",
+        "commit": "887bf59b262c8b58757a24930327fb88c43fafb0",
+        "path": "stories/the-shadow-girls-promise/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -12136,7 +13332,12 @@
       "title": "The Shadow That Nested",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 18,
+      "promptSource": {
+        "recordedAt": "2026-08-16T22:39:57-04:00",
+        "basis": "early draft",
+        "commit": "941eff14ce72c86999534afb911acc0eb0163e8e",
+        "path": "stories/the-shadow-that-nested/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -12168,7 +13369,12 @@
       "title": "The Shape of Mercy",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-07-23",
+        "basis": "early draft",
+        "commit": "c0158d0d8456b340965d11cbf1ca97825114983a",
+        "path": "stories/the-shape-of-mercy/05-story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -12182,7 +13388,12 @@
       "title": "She Literally Has Wings",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-07T11:09:02-04:00",
+        "basis": "early draft",
+        "commit": "9860ab78e32e24b2f3024cee74c9fe8cf48e0dfd",
+        "path": "stories/she-literally-has-wings/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -12196,7 +13407,12 @@
       "title": "Shenanigans",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-04T16:46:31-04:00",
+        "basis": "prompt commit",
+        "commit": "1e9333a50d74dd03e5f043ee863322fb90a17063",
+        "path": "stories/shenanigans/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -12336,7 +13552,12 @@
       "title": "Silver Armor Archivist",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-11-14T09:45:55-05:00",
+        "basis": "prompt commit",
+        "commit": "a3ecd831c8a5ca752fc513715a65495227ebb098",
+        "path": "stories/silver-armor-archivist/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -12350,7 +13571,12 @@
       "title": "Silver Gown",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-28T14:29:12-04:00",
+        "basis": "prompt commit",
+        "commit": "e4c8778039efee43fd99eb1abcd17fa1d55b3992",
+        "path": "stories/silver-gown/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -12382,7 +13608,12 @@
       "title": "A Single Grain",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-10-26T07:51:54-04:00",
+        "basis": "prompt commit",
+        "commit": "a314c03e995ec460087a8121ad81e6f7c86cb72e",
+        "path": "stories/a-single-grain/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -12414,7 +13645,12 @@
       "title": "The Sister Behind Her Smile",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-08-20T08:45:03-04:00",
+        "basis": "early draft",
+        "commit": "521f30d7f39ec3ce59f52b0cbcb40e2102216bce",
+        "path": "stories/the-sister-behind-her-smile/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -12644,7 +13880,12 @@
       "title": "The Sky Remembers Us",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-08-24T13:33:19-04:00",
+        "basis": "early draft",
+        "commit": "00af452251d0008d1d905afcaf735c9e9c9d45e5",
+        "path": "stories/the-sky-remembers-us-return/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -12694,7 +13935,12 @@
       "title": "The Sleeping Future",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-11-21T12:46:19-05:00",
+        "basis": "prompt commit",
+        "commit": "8d75f24abb11d1eae2da661d14bb0967d6d0ea38",
+        "path": "stories/the-sleeping-future/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -12744,7 +13990,12 @@
       "title": "The Small Moon Rose First",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-07-22",
+        "basis": "prompt capture",
+        "commit": "3423c1ce2a340e2e438bed5793a055289bda68a1",
+        "path": "stories/the-small-moon-rose-first/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -12794,7 +14045,12 @@
       "title": "Solstice Evening Bell",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-07-25",
+        "basis": "early draft",
+        "commit": "90e530f643a4bd32644ba44e9936414d40c1e4b6",
+        "path": "stories/solstice-evening-bell/05-story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -12916,7 +14172,12 @@
       "title": "Sophie’s Yellow Jeep",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-11-12T12:20:28-05:00",
+        "basis": "prompt commit",
+        "commit": "2b418ffc25ad65425051955075f3e0f595fc18f5",
+        "path": "stories/sophies-yellow-jeep/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13020,7 +14281,12 @@
       "title": "Spells from Every Block",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-29T09:14:32-04:00",
+        "basis": "prompt commit",
+        "commit": "4f0b8220790f71219ccafaf685152b0766328f31",
+        "path": "stories/spells-from-every-block/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13034,7 +14300,12 @@
       "title": "The Spider’s Hunger",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-09-09T22:54:31-04:00",
+        "basis": "early draft",
+        "commit": "ffe5b8fad446480d24a68956b27a3c6bec0172f9",
+        "path": "stories/the-spiders-hunger/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13048,7 +14319,12 @@
       "title": "Spirit Heart",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-28T14:38:24-04:00",
+        "basis": "prompt commit",
+        "commit": "e2cd3a0a67049af2ee4a9a420bfe4aab2302a280",
+        "path": "stories/spirit-heart/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13134,7 +14410,12 @@
       "title": "Standing Theory",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-11-02T14:59:43-05:00",
+        "basis": "prompt commit",
+        "commit": "678cd65e38e3824e7f28af362faa2553c8dd92b0",
+        "path": "stories/standing-theory/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13166,7 +14447,12 @@
       "title": "The Star That Followed the Bells",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-08-16T22:42:29-04:00",
+        "basis": "early draft",
+        "commit": "653fb1ebdd66398f995daf3e3c0f8db68f28b91f",
+        "path": "stories/the-star-that-followed-the-bells/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13216,7 +14502,12 @@
       "title": "The Station Between",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-07-25",
+        "basis": "early draft",
+        "commit": "90e530f643a4bd32644ba44e9936414d40c1e4b6",
+        "path": "stories/the-station-between/05-story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13230,7 +14521,12 @@
       "title": "The Statue at the Corner",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-10-03T20:53:03-04:00",
+        "basis": "prompt commit",
+        "commit": "32ff3e5b2cd53006d1c5c5d4c78336a7e2261d89",
+        "path": "stories/the-statue-at-the-corner/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13244,7 +14540,12 @@
       "title": "Stay Out of My City",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-07T19:00:37-04:00",
+        "basis": "early draft",
+        "commit": "dd6ddb1209ddd4bd3aeccf42038d3387c4c4a1c8",
+        "path": "stories/stay-out-of-my-city/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13276,7 +14577,12 @@
       "title": "Still Taking Runaways",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-12T23:13:07-04:00",
+        "basis": "early draft",
+        "commit": "efa15e43239e0adad7929ce59b9ea3262e927962",
+        "path": "stories/still-taking-runaways/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13290,7 +14596,12 @@
       "title": "Storm Warning",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-19T21:37:45-04:00",
+        "basis": "early draft",
+        "commit": "734de85289da3b004b81aaab60b3cc5e6cf862cf",
+        "path": "stories/storm-warning/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13340,7 +14651,12 @@
       "title": "Strength of Ten",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-05",
+        "basis": "prompt capture",
+        "commit": "92ac59f1a0fee3fad4b3b94ec1ec74b9734ee4d4",
+        "path": "stories/strength-of-ten/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13372,7 +14688,12 @@
       "title": "The Sun at Her Back",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-11-11T12:53:28-05:00",
+        "basis": "prompt commit",
+        "commit": "2aabe8c2d926fdf1025d9208b3bb38ee15dceeb1",
+        "path": "stories/the-sun-at-her-back/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13386,7 +14707,12 @@
       "title": "The Sun in the Crowd",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 22,
+      "promptSource": {
+        "recordedAt": "2026-09-26T20:12:07-04:00",
+        "basis": "early draft",
+        "commit": "b918204d7dfa4039adcd3a268ceb778b4c58185b",
+        "path": "stories/the-sun-in-the-crowd/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13400,7 +14726,12 @@
       "title": "Super Speed Dating",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-11-10T07:42:03-05:00",
+        "basis": "prompt commit",
+        "commit": "291f6bf388b7c965a9da363022cf2f2471799eb9",
+        "path": "stories/super-speed-dating/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13468,7 +14799,12 @@
       "title": "Swan and Sword",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-11-01T09:36:46-05:00",
+        "basis": "prompt commit",
+        "commit": "e4556c26d7f5ad74808a049c310dd9f7924887f6",
+        "path": "stories/swan-and-sword/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13554,7 +14890,12 @@
       "title": "Take Your Time",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-11T14:38:12-04:00",
+        "basis": "prompt commit",
+        "commit": "a2289acfbcbd3e56214398679052ee10abc86f8c",
+        "path": "stories/take-your-time/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13568,7 +14909,12 @@
       "title": "Tea for the First Guest",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-07T11:28:36-04:00",
+        "basis": "early draft",
+        "commit": "9f9bba5a692d8ccf33b24bea06fc0ea44a6fd5b7",
+        "path": "stories/tea-for-the-first-guest/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13618,7 +14964,12 @@
       "title": "Temporary Appointments",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-10-16T08:59:34-04:00",
+        "basis": "prompt commit",
+        "commit": "3ff7374918a1076a25b9318e891c522dd9a209a0",
+        "path": "stories/temporary-appointments/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13632,7 +14983,12 @@
       "title": "The Ten-Thousand-Year Queen",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 22,
+      "promptSource": {
+        "recordedAt": "2026-08-26T18:15:48-04:00",
+        "basis": "early draft",
+        "commit": "b513e7962dbb420e16b8e36d6e363609453bda69",
+        "path": "stories/the-ten-thousand-year-queen/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13646,7 +15002,12 @@
       "title": "Tenth World Lesson",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-02",
+        "basis": "prompt capture",
+        "commit": "02db00eddb8c7d1cbd3aa5cdb84261532d96c5d9",
+        "path": "stories/tenth-world-lesson/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13660,7 +15021,12 @@
       "title": "Terms at Four",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-14T07:42:00-04:00",
+        "basis": "early draft",
+        "commit": "9aec37d82b3ebd29d9181584b45201a771dd8663",
+        "path": "stories/terms-at-four/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13692,7 +15058,12 @@
       "title": "There Goes Your Name",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 25,
+      "promptSource": {
+        "recordedAt": "2026-08-06T14:30:04-04:00",
+        "basis": "prompt commit",
+        "commit": "cc1a8753798090470f82758cb2d8aeaf5ff58968",
+        "path": "stories/there-goes-your-name/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13706,7 +15077,12 @@
       "title": "There’s a Goose",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 14,
+      "promptSource": {
+        "recordedAt": "2026-07-30",
+        "basis": "early draft",
+        "commit": "a1af447e0835fe3a8d5655ff41ff89c10acb44ef",
+        "path": "stories/the-last-bus-to-briar-hill/05-story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13810,7 +15186,12 @@
       "title": "Thirteen Years Borrowed",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 25,
+      "promptSource": {
+        "recordedAt": "2026-08-16T14:19:16-04:00",
+        "basis": "early draft",
+        "commit": "fae1602768eac629b82b50ff793c84de113311fc",
+        "path": "stories/thirteen-years-borrowed/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13824,7 +15205,12 @@
       "title": "The Thirteenth Command",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 22,
+      "promptSource": {
+        "recordedAt": "2026-07-27",
+        "basis": "early draft",
+        "commit": "9b548620befd3ec8d05daf14c90ef3f71f10ba04",
+        "path": "stories/the-thirteenth-command/05-story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13874,7 +15260,12 @@
       "title": "The Thousandth Fall",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 22,
+      "promptSource": {
+        "recordedAt": "2026-08-06T22:18:08-04:00",
+        "basis": "prompt commit",
+        "commit": "6b0dd71432e0d4d8c0729bd280230e80fda845ef",
+        "path": "stories/the-thousandth-fall/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -13888,7 +15279,12 @@
       "title": "The Thread That Held",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 22,
+      "promptSource": {
+        "recordedAt": "2026-09-16T08:29:30-04:00",
+        "basis": "early draft",
+        "commit": "35201c7099300080c21a9da11c82f3dc30fee13d",
+        "path": "stories/the-thread-that-held/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -14046,7 +15442,12 @@
       "title": "Three Heartbeats",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 25,
+      "promptSource": {
+        "recordedAt": "2026-10-29T10:30:52-04:00",
+        "basis": "prompt commit",
+        "commit": "678f7b8f75f0cb5e00ebcce32ba1431e180badc8",
+        "path": "stories/three-heartbeats/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -14150,7 +15551,12 @@
       "title": "A Throne Neither Wanted",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-08-07T08:29:26-04:00",
+        "basis": "early draft",
+        "commit": "3e8c92fefd23bedef052ea98c33c52e435396e22",
+        "path": "stories/a-throne-neither-wanted/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -14200,7 +15606,12 @@
       "title": "Time for One Thing",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-09-17T23:05:38-04:00",
+        "basis": "early draft",
+        "commit": "0211812e797db33137ca9b76ad2e05564ebcd12b",
+        "path": "stories/the-emerald-relic/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -14304,7 +15715,12 @@
       "title": "The Town Beneath the Dance",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 22,
+      "promptSource": {
+        "recordedAt": "2026-10-14T17:23:00-04:00",
+        "basis": "prompt commit",
+        "commit": "18cddb3a40844d515b4d6ddf0b303918ee98208e",
+        "path": "stories/the-town-beneath-the-dance/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -14336,7 +15752,12 @@
       "title": "Transitions in Common",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 25,
+      "promptSource": {
+        "recordedAt": "2026-08-03",
+        "basis": "prompt capture",
+        "commit": "88f8e730b78904efa5bf6b0298c272ea7994902e",
+        "path": "stories/transitions-in-common/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -14350,7 +15771,12 @@
       "title": "The Trouble with Tuesdays",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 22,
+      "promptSource": {
+        "recordedAt": "2026-07-22",
+        "basis": "prompt capture",
+        "commit": "3423c1ce2a340e2e438bed5793a055289bda68a1",
+        "path": "stories/the-trouble-with-tuesdays/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -14436,7 +15862,12 @@
       "title": "Twelve in the Room",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 25,
+      "promptSource": {
+        "recordedAt": "2026-09-13T00:04:03-04:00",
+        "basis": "early draft",
+        "commit": "93ab8249fbfe097431d10401e4b392fd971c5f57",
+        "path": "stories/twelve-in-the-room/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -14846,7 +16277,12 @@
       "title": "Ultimate Evil Dog",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 25,
+      "promptSource": {
+        "recordedAt": "2026-08-12T10:52:57-04:00",
+        "basis": "early draft",
+        "commit": "f03e159492006c0fae0806f12b09ae290330ad71",
+        "path": "stories/ultimate-evil-dog/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -14968,7 +16404,12 @@
       "title": "Undisclosed",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 25,
+      "promptSource": {
+        "recordedAt": "2026-09-10T08:52:49-04:00",
+        "basis": "early draft",
+        "commit": "df3ec85d76011fa0daeb3be7dc5db7cfd433a950",
+        "path": "stories/undisclosed/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -14982,7 +16423,12 @@
       "title": "The Unfinished Sunset",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 22,
+      "promptSource": {
+        "recordedAt": "2026-08-16T22:41:37-04:00",
+        "basis": "early draft",
+        "commit": "520c688ed19e79ef20c7fb707cbe59d2ad9747f2",
+        "path": "stories/the-unfinished-sunset/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -14996,7 +16442,12 @@
       "title": "The Unfixed Face",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 22,
+      "promptSource": {
+        "recordedAt": "2026-08-20T08:44:16-04:00",
+        "basis": "early draft",
+        "commit": "1c5b3d11cc0294f03f708ae3eed47ecf3fb8a109",
+        "path": "stories/the-unfixed-face/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15010,7 +16461,12 @@
       "title": "The Unfixed Song",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 21,
+      "promptSource": {
+        "recordedAt": "2026-08-09T13:08:03-04:00",
+        "basis": "early draft",
+        "commit": "7665769646dfaddafc59dd6fd42dd52a15af2c69",
+        "path": "stories/the-unfixed-song/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15042,7 +16498,12 @@
       "title": "The Unoffered Hand",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 21,
+      "promptSource": {
+        "recordedAt": "2026-09-15T09:33:26-04:00",
+        "basis": "early draft",
+        "commit": "8e2b062490aecfe194d4b19368b19094ac179757",
+        "path": "stories/the-unoffered-hand/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15056,7 +16517,12 @@
       "title": "The Unopened Ring",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 21,
+      "promptSource": {
+        "recordedAt": "2026-09-15T21:11:26-04:00",
+        "basis": "early draft",
+        "commit": "abd6cec96528ecea66277f334df46b77c4e416bf",
+        "path": "stories/the-unopened-ring/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15070,7 +16536,12 @@
       "title": "The Unread",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 21,
+      "promptSource": {
+        "recordedAt": "2026-10-23T18:09:03-04:00",
+        "basis": "prompt commit",
+        "commit": "a876d433a9dfe00ace152846bdebfaa4a60a6cce",
+        "path": "stories/the-unread/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15084,7 +16555,12 @@
       "title": "An Unreasonable Detour",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 5,
+      "promptSource": {
+        "recordedAt": "2026-10-16T08:14:06-04:00",
+        "basis": "prompt commit",
+        "commit": "a440fbf3cbfbcde0303a91e398125edddb81ea0c",
+        "path": "stories/an-unreasonable-detour/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15098,7 +16574,12 @@
       "title": "The Unspent Star",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 21,
+      "promptSource": {
+        "recordedAt": "2026-10-03T12:02:55-04:00",
+        "basis": "prompt commit",
+        "commit": "2881e73a1202de2eba6ff88b75ec62b19f74f019",
+        "path": "stories/the-weather-in-her-hands/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15148,7 +16629,12 @@
       "title": "Until I’m Big",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 25,
+      "promptSource": {
+        "recordedAt": "2026-10-11T15:37:32-04:00",
+        "basis": "prompt commit",
+        "commit": "32b8828e71fb634df361aba33178ae3e1fcae034",
+        "path": "stories/sister-spell/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15234,7 +16720,12 @@
       "title": "The Upward Rain",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 21,
+      "promptSource": {
+        "recordedAt": "2026-08-16T22:41:51-04:00",
+        "basis": "early draft",
+        "commit": "82dca43acc3ece82ecfc55fe788620fd088fd1e9",
+        "path": "stories/the-upward-rain/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15266,7 +16757,12 @@
       "title": "The Vacant Throne",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 21,
+      "promptSource": {
+        "recordedAt": "2026-08-06T13:36:39-04:00",
+        "basis": "prompt commit",
+        "commit": "8af3573cf52db632ce309eb9f2236a2be1d5adcc",
+        "path": "stories/the-vacant-throne/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15370,7 +16866,12 @@
       "title": "The Village’s Only Mage",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 21,
+      "promptSource": {
+        "recordedAt": "2026-08-18T10:15:20-04:00",
+        "basis": "early draft",
+        "commit": "6cfa4d79a6134e56999e12365677fc4b984b9f63",
+        "path": "stories/the-villages-only-mage/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15438,7 +16939,12 @@
       "title": "Voice of Silence",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 25,
+      "promptSource": {
+        "recordedAt": "2026-08-02",
+        "basis": "prompt capture",
+        "commit": "76a162d8b06ef82ffe2192332a53b4fd478bffa8",
+        "path": "stories/voice-of-silence/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15470,7 +16976,12 @@
       "title": "The Walls Are Thick Enough",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 21,
+      "promptSource": {
+        "recordedAt": "2026-08-17T17:54:32-04:00",
+        "basis": "early draft",
+        "commit": "f24ed62c4c64dbce1c7350bbc177fb07545f93f3",
+        "path": "stories/the-walls-are-thick-enough/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15538,7 +17049,12 @@
       "title": "The Warmest Person in the Room",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 21,
+      "promptSource": {
+        "recordedAt": "2026-08-23T17:31:29-04:00",
+        "basis": "early draft",
+        "commit": "7ccbd1eca63ed36a3b5d490a3b7ce6e18a8a0eeb",
+        "path": "stories/the-warmest-person-in-the-room/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15552,7 +17068,12 @@
       "title": "The Way Around",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 24,
+      "promptSource": {
+        "recordedAt": "2026-08-26T08:00:10-04:00",
+        "basis": "early draft",
+        "commit": "46c87d7298099a70406a48948e8d8a6899efb474",
+        "path": "stories/the-way-around/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15566,7 +17087,12 @@
       "title": "The Weight of Everyone",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 24,
+      "promptSource": {
+        "recordedAt": "2026-10-19T08:03:10-04:00",
+        "basis": "prompt commit",
+        "commit": "c4da569f2c26dc0665737b89e89eacbc48d840a3",
+        "path": "stories/the-weight-of-everyone/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15580,7 +17106,12 @@
       "title": "The Weight of Falling Up (Rune Shoes)",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 24,
+      "promptSource": {
+        "recordedAt": "2026-07-23T22:31:17-04:00",
+        "basis": "prompt commit",
+        "commit": "c6417162d8c2e6c18d4a045f9e8664c62e232c02",
+        "path": "stories/the-weight-of-falling-up-rune-shoes/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15594,7 +17125,12 @@
       "title": "The Weight of Here",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 24,
+      "promptSource": {
+        "recordedAt": "2026-10-03T14:13:25-04:00",
+        "basis": "prompt commit",
+        "commit": "371397e6eb2f83ad73f5c1603c5e1ea84dd7536e",
+        "path": "stories/the-weight-of-here/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15608,7 +17144,12 @@
       "title": "The Weight They Never Counted",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 24,
+      "promptSource": {
+        "recordedAt": "2026-08-14T17:57:17-04:00",
+        "basis": "early draft",
+        "commit": "435932c77cf856e9e9c51b4a8e213bd271674950",
+        "path": "stories/the-weight-they-never-counted/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15622,7 +17163,12 @@
       "title": "What Counts as Morning",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 25,
+      "promptSource": {
+        "recordedAt": "2026-09-29T18:34:41-04:00",
+        "basis": "prompt commit",
+        "commit": "07c682bf6ce19af9b131fa2f20177c1d5534bbbd",
+        "path": "stories/what-counts-as-morning/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15636,7 +17182,12 @@
       "title": "What I Hate Most",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 23,
+      "promptSource": {
+        "recordedAt": "2026-08-03",
+        "basis": "prompt capture",
+        "commit": "61ce4bac35e5ffdb2a820c164440ae4e0972aa50",
+        "path": "stories/what-i-hate-most/00-prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15650,7 +17201,12 @@
       "title": "What She Remembered of Peace",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 23,
+      "promptSource": {
+        "recordedAt": "2026-08-10T09:37:28-04:00",
+        "basis": "early draft",
+        "commit": "1f06d14f26fcae4050b59c455923d209fad46186",
+        "path": "stories/what-she-remembered-of-peace/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15664,7 +17220,12 @@
       "title": "What the Gates Keep",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 23,
+      "promptSource": {
+        "recordedAt": "2026-09-16T10:14:21-04:00",
+        "basis": "early draft",
+        "commit": "86a698371593cb49b05b35a87918d61b0f6d380b",
+        "path": "stories/what-the-gates-keep/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15678,7 +17239,12 @@
       "title": "What the Ocean Keeps",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 23,
+      "promptSource": {
+        "recordedAt": "2026-11-10T08:08:03-05:00",
+        "basis": "prompt commit",
+        "commit": "8858111de2bde1f15753775ebbfe495a425d93d6",
+        "path": "stories/what-the-ocean-keeps/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15692,7 +17258,12 @@
       "title": "What the Sun Is Owed",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 23,
+      "promptSource": {
+        "recordedAt": "2026-10-21T14:56:07-04:00",
+        "basis": "prompt commit",
+        "commit": "a3fe5f41c2bc24ba8565b2bea421de16a575ca34",
+        "path": "stories/the-suns-stolen-name/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15706,7 +17277,12 @@
       "title": "What the Town Owed Her",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 23,
+      "promptSource": {
+        "recordedAt": "2026-08-07T00:46:23-04:00",
+        "basis": "prompt commit",
+        "commit": "d74fd41647f232d94c023cda4aafa23510ec2409",
+        "path": "stories/what-the-town-owed-her/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15720,7 +17296,12 @@
       "title": "What the Wind Wanted",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 23,
+      "promptSource": {
+        "recordedAt": "2026-09-09T22:47:31-04:00",
+        "basis": "early draft",
+        "commit": "c5b40c93f724f7c33c8388d85c4f21ef69017acf",
+        "path": "stories/what-the-wind-wanted/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15734,7 +17315,12 @@
       "title": "What Turned Eighteen",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 23,
+      "promptSource": {
+        "recordedAt": "2026-08-20T08:44:31-04:00",
+        "basis": "early draft",
+        "commit": "5b450ac2837cdc74d11c8ec6f102ec1bef488c93",
+        "path": "stories/what-turned-eighteen/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15802,7 +17388,12 @@
       "title": "When the Eagle Bowed",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 2,
+      "promptSource": {
+        "recordedAt": "2026-08-17T07:26:59-04:00",
+        "basis": "early draft",
+        "commit": "106c779e5cb33bb858b38992032ea1be9858b972",
+        "path": "stories/when-the-eagle-bowed/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15834,7 +17425,12 @@
       "title": "When the Needle Finds You",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 23,
+      "promptSource": {
+        "recordedAt": "2026-08-23T17:17:13-04:00",
+        "basis": "early draft",
+        "commit": "040889944c55a4fa8a72a11941451cc6d9942259",
+        "path": "stories/when-the-needle-finds-you/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15884,7 +17480,12 @@
       "title": "Where It Hurts",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 23,
+      "promptSource": {
+        "recordedAt": "2026-08-31T12:30:41-04:00",
+        "basis": "early draft",
+        "commit": "590f74dc0cd3a3534895878ab6a2d7ece2d69a54",
+        "path": "stories/where-it-hurts/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15898,7 +17499,12 @@
       "title": "Where No Unicorn Stands",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 19,
+      "promptSource": {
+        "recordedAt": "2026-08-13T22:30:58-04:00",
+        "basis": "early draft",
+        "commit": "e84883e677255e355b31fa2cdea4829afbe7061e",
+        "path": "stories/where-no-unicorn-stands/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15912,7 +17518,12 @@
       "title": "Where Sleep Takes You",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 19,
+      "promptSource": {
+        "recordedAt": "2026-08-10T07:19:45-04:00",
+        "basis": "early draft",
+        "commit": "cba1ed884466d13659024f5027213c8f4d49e185",
+        "path": "stories/where-sleep-takes-you/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15926,7 +17537,12 @@
       "title": "Where the Gods Left Their Doors",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 19,
+      "promptSource": {
+        "recordedAt": "2026-09-28T23:35:05-04:00",
+        "basis": "prompt commit",
+        "commit": "78afb85b39c04fbf15236fa08100d776770e3be3",
+        "path": "stories/where-the-gods-left-their-doors/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15958,7 +17574,12 @@
       "title": "Where the Paint Runs Out",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 19,
+      "promptSource": {
+        "recordedAt": "2026-11-04T18:44:23-05:00",
+        "basis": "prompt commit",
+        "commit": "14115d31a6d7355578f46aa6f7058f21ec5ad039",
+        "path": "stories/where-the-paint-runs-out/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -15990,7 +17611,12 @@
       "title": "Where the Sun Is Afraid",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 19,
+      "promptSource": {
+        "recordedAt": "2026-11-04T18:53:58-05:00",
+        "basis": "prompt commit",
+        "commit": "78ed6d18035a89201ea0fd83707045ecdb0d065e",
+        "path": "stories/where-the-sun-is-afraid/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -16004,7 +17630,12 @@
       "title": "Where the White Elk Went",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 19,
+      "promptSource": {
+        "recordedAt": "2026-08-23T18:02:05-04:00",
+        "basis": "early draft",
+        "commit": "b8ba15397d8d7bcb3f97286cf733ee6190e64b1b",
+        "path": "stories/where-the-white-elk-went/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -16126,7 +17757,12 @@
       "title": "The White Marble",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 24,
+      "promptSource": {
+        "recordedAt": "2026-11-17T13:21:01-05:00",
+        "basis": "prompt commit",
+        "commit": "4a1bbad7b6c6b60808b8da37d55be7a5378df953",
+        "path": "stories/the-white-marble/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -16284,7 +17920,12 @@
       "title": "Wings Rewrite the Law",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 19,
+      "promptSource": {
+        "recordedAt": "2026-10-21T11:33:02-04:00",
+        "basis": "prompt commit",
+        "commit": "7e9f8fde0247d430a9f304da01eb15567648c214",
+        "path": "stories/wings-rewrite-the-law/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -16316,7 +17957,12 @@
       "title": "Witch Cold",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 19,
+      "promptSource": {
+        "recordedAt": "2026-08-09T20:15:22-04:00",
+        "basis": "early draft",
+        "commit": "6fe92a30aedd9c0834362c5376cff6c9160c7208",
+        "path": "stories/witch-cold/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -16330,7 +17976,12 @@
       "title": "The Witchknight’s Measure",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 13,
+      "promptSource": {
+        "recordedAt": "2026-08-24T13:34:12-04:00",
+        "basis": "early draft",
+        "commit": "1c18c18a8475f1bd17f8c8eab494c6b24f494dfe",
+        "path": "stories/the-healers-measure/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -16362,7 +18013,12 @@
       "title": "Within Sandwich Distance",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 16,
+      "promptSource": {
+        "recordedAt": "2026-11-20T21:24:12-05:00",
+        "basis": "prompt commit",
+        "commit": "47faf12c1519df33dc80a69d5f6c0b18edfb4c90",
+        "path": "stories/the-noon-hare/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -16394,7 +18050,12 @@
       "title": "The Wolf in the Mirror",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 24,
+      "promptSource": {
+        "recordedAt": "2026-08-16T19:19:44-04:00",
+        "basis": "early draft",
+        "commit": "c9c60631b617bd52c8199537912407d9493d86e8",
+        "path": "stories/the-wolf-in-the-mirror/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -16408,7 +18069,12 @@
       "title": "The Wolves Kept Watch",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 24,
+      "promptSource": {
+        "recordedAt": "2026-10-09T10:32:07-04:00",
+        "basis": "prompt commit",
+        "commit": "a64eda4d53a420f33d3347a6b52153db4f6000e3",
+        "path": "stories/the-wolves-kept-watch/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -16422,7 +18088,12 @@
       "title": "The Woman Who Swallowed the Sea",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 24,
+      "promptSource": {
+        "recordedAt": "2026-10-11T14:40:28-04:00",
+        "basis": "prompt commit",
+        "commit": "b5c8ee974db192f54bf3a901da5bda612d7e8f13",
+        "path": "stories/the-woman-who-swallowed-the-sea/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -16436,7 +18107,12 @@
       "title": "A Womanly Career",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 7,
+      "promptSource": {
+        "recordedAt": "2026-10-16T08:09:12-04:00",
+        "basis": "prompt commit",
+        "commit": "bf60baf9066e9e0d498d201d6e464a46884f68a8",
+        "path": "stories/a-womanly-career/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -16450,7 +18126,12 @@
       "title": "Woods at Night",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 19,
+      "promptSource": {
+        "recordedAt": "2026-10-26T07:56:34-04:00",
+        "basis": "prompt commit",
+        "commit": "3fdfd014e8b59b6bb940efb978b5a2149c5e09b8",
+        "path": "stories/woods-at-night/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -16500,7 +18181,12 @@
       "title": "Wrath Limit Break",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 19,
+      "promptSource": {
+        "recordedAt": "2026-10-08T18:07:10-04:00",
+        "basis": "prompt commit",
+        "commit": "ebb9172b536025841b4f3e6a16477e45a3f1929d",
+        "path": "stories/wrath-limit-break/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -16532,7 +18218,12 @@
       "title": "The Wrong Side of the Part",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 24,
+      "promptSource": {
+        "recordedAt": "2026-07-25",
+        "basis": "early draft",
+        "commit": "90e530f643a4bd32644ba44e9936414d40c1e4b6",
+        "path": "stories/the-wrong-side-of-the-part/05-story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -16564,7 +18255,12 @@
       "title": "Yavren’s Return",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 20,
+      "promptSource": {
+        "recordedAt": "2026-09-11T15:45:21-04:00",
+        "basis": "early draft",
+        "commit": "972a28ea6bf67ae4cee43a29ccdc2b9e5461ef71",
+        "path": "stories/yavrens-return/story.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -16632,7 +18328,12 @@
       "title": "Young Immortals",
       "created": "2026-11-29",
       "createdAt": "2026-11-29",
-      "writingOrder": 20,
+      "promptSource": {
+        "recordedAt": "2026-11-14T11:46:18-05:00",
+        "basis": "prompt commit",
+        "commit": "e623cfdde367fe0617b3f597c4b4dede9ef0fb39",
+        "path": "stories/young-immortals/prompt.md"
+      },
       "edited": "2026-11-30",
       "rating": "Unrated",
       "canon": false,
@@ -16682,6 +18383,12 @@
       "title": "For the Other Thing",
       "created": "2026-11-23",
       "createdAt": "2026-11-23T10:28:57-05:00",
+      "promptSource": {
+        "recordedAt": "2026-11-23T08:40:25-05:00",
+        "basis": "prompt commit",
+        "commit": "39b72c1b88734c39980a22844daf2a33e503b694",
+        "path": "stories/headlights-off/prompt.md"
+      },
       "edited": "2026-11-24",
       "rating": "General",
       "canon": false,
@@ -16695,6 +18402,12 @@
       "title": "Party of Four Hundred",
       "created": "2026-11-22",
       "createdAt": "2026-11-22T12:53:15-05:00",
+      "promptSource": {
+        "recordedAt": "2026-11-22T12:40:33-05:00",
+        "basis": "prompt commit",
+        "commit": "a3ab91d2dee537a666a11a3bc9c743a3d06dc0be",
+        "path": "stories/midnight-noodle-truck/prompt.md"
+      },
       "edited": "2026-11-24",
       "rating": "Teen",
       "canon": false,

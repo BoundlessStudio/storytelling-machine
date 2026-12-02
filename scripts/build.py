@@ -142,11 +142,13 @@ def cover_image(cover: str, title: str, *, lazy: bool = False) -> str:
     return f'<img src="{esc(cover)}" alt="Cover for {esc(title)}"{loading}>'
 
 
-def library_date(story: dict) -> tuple[str, str]:
-    if "promptSource" in story:
-        posted_at = story["promptSource"]["postedAt"]
-        return posted_at[:10], posted_at
-    return story["created"], story["createdAt"]
+def library_date(story: dict) -> tuple[str, str, str]:
+    source = story.get("promptSource", {})
+    if posted_at := source.get("postedAt"):
+        return "Prompt posted", posted_at[:10], posted_at
+    if recorded_at := source.get("recordedAt"):
+        return "Prompt recorded", recorded_at[:10], recorded_at
+    return "Written", story["created"], story["createdAt"]
 
 
 def story_card(story: dict, cover: str, base: str) -> str:
@@ -155,8 +157,7 @@ def story_card(story: dict, cover: str, base: str) -> str:
     hidden = " hidden" if story["rating"] == "Explicit" else ""
     image = cover_image(cover, story["title"], lazy=True)
     cover_link = f'<a class="story-cover" href="{url}">{image}</a>' if image else ""
-    day, _ = library_date(story)
-    date_label = "Prompt posted" if "promptSource" in story else "Written"
+    date_label, day, _ = library_date(story)
     return f"""<article class="story-card" data-story-card data-search="{esc(search)}" data-rating="{esc(story['rating'])}"{hidden}>
 {cover_link}
 <div class="card-copy"><p class="eyebrow">{date_label} {esc(day)} · {esc(story['rating'])}</p><h2><a href="{url}">{esc(story['title'])}</a></h2><p class="story-prompt">{esc(story['prompt'])}</p><button class="prompt-toggle" type="button" aria-haspopup="dialog" aria-controls="prompt-dialog" aria-label="Read full prompt for {esc(story['title'])}" hidden>Read full prompt</button></div></article>"""
@@ -164,17 +165,19 @@ def story_card(story: dict, cover: str, base: str) -> str:
 
 def stories_in_library_order(stories: list[dict]) -> list[dict]:
     def chronology(story: dict) -> tuple[str, datetime, int]:
-        day, timestamp = library_date(story)
+        _, day, timestamp = library_date(story)
         instant = datetime.fromisoformat(timestamp)
         if instant.tzinfo is None:
             instant = instant.replace(tzinfo=timezone.utc)
         return day, instant, story.get("writingOrder", 0)
 
-    # Date-only records can share a writing group. Give those ties a stable A–Z order.
+    # Give date-only ties a stable A–Z order.
     # Exact timestamps retain catalog order when their instants coincide.
-    by_title = sorted(stories, key=lambda story: (
-        story["title"].casefold() if "promptSource" not in story and story["createdAt"] == story["created"] else ""
-    ))
+    def date_only_title(story: dict) -> str:
+        _, day, timestamp = library_date(story)
+        return story["title"].casefold() if day == timestamp else ""
+
+    by_title = sorted(stories, key=date_only_title)
     return sorted(by_title, key=chronology, reverse=True)
 
 
@@ -413,12 +416,14 @@ def build_story(story: dict, stories: list[dict], covers: dict[str, str],
                             ("Next", stories[position + 1] if position + 1 < len(stories) else None)):
         if neighbor:
             neighbors.append(f'<a href="{base}stories/{quote(neighbor["slug"])}/"><span>{label} story</span><strong>{esc(neighbor["title"])}</strong></a>')
-    source_link = ""
-    if "promptSource" in story:
-        source = story["promptSource"]
+    source = story.get("promptSource", {})
+    source_note = ""
+    if posted_at := source.get("postedAt"):
         post_url = "https://www.reddit.com/r/WritingPrompts/comments/" + quote(source["postId"], safe="") + "/"
-        source_link = f'<p><a href="{post_url}">Original prompt posted {esc(source["postedAt"][:10])}</a></p>'
-    body = f"""<div class="reader wrap"><p><a class="back-link" href="{base}library/">← Library</a></p><header class="reader-header"><div><p class="eyebrow">Written {esc(story['created'])} · {esc(story['rating'])}</p><h1>{esc(story['title'])}</h1></div>{cover_image(covers[slug], story["title"])}</header><div class="reader-content"><aside class="prompt"><h2>Writing prompt</h2>{prompt_markup(story['prompt'])}{source_link}</aside><article class="prose">{prose_markup(story['body'], story['title'])}</article></div><nav class="reader-neighbors" aria-label="More stories">{''.join(neighbors)}</nav></div>"""
+        source_note = f'<p><a href="{post_url}">Original prompt posted {esc(posted_at[:10])}</a></p>'
+    elif recorded_at := source.get("recordedAt"):
+        source_note = f'<p class="eyebrow">Prompt recorded {esc(recorded_at[:10])}</p>'
+    body = f"""<div class="reader wrap"><p><a class="back-link" href="{base}library/">← Library</a></p><header class="reader-header"><div><p class="eyebrow">Written {esc(story['created'])} · {esc(story['rating'])}</p><h1>{esc(story['title'])}</h1></div>{cover_image(covers[slug], story["title"])}</header><div class="reader-content"><aside class="prompt"><h2>Writing prompt</h2>{prompt_markup(story['prompt'])}{source_note}</aside><article class="prose">{prose_markup(story['body'], story['title'])}</article></div><nav class="reader-neighbors" aria-label="More stories">{''.join(neighbors)}</nav></div>"""
     return shell(story["title"], " ".join(story["prompt"].split())[:200], body,
                  "Library", base, site_url, f"stories/{slug}/", covers[slug],
                  story_count=len(stories), cover_count=cover_count)
@@ -510,7 +515,9 @@ def render_site(output: Path, base: str, site_url: str, *, offline: bool = False
     (output / "cover-feed.json").write_text(json.dumps([
         {"title": story["title"], "rating": story["rating"], "prompt": story["prompt"],
          "createdAt": story["createdAt"],
-         **({"promptPostedAt": story["promptSource"]["postedAt"]} if "promptSource" in story else {}),
+         **{field: story["promptSource"][key] for key, field in (
+             ("postedAt", "promptPostedAt"), ("recordedAt", "promptRecordedAt")
+         ) if key in story.get("promptSource", {})},
          "cover": covers[story["slug"]], "url": base + "stories/" + quote(story["slug"]) + "/"}
         for story in stories
     ], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

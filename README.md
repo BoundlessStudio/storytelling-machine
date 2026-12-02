@@ -8,7 +8,7 @@ The build reads the local publication snapshots in `content/catalog.json` and `c
 
 The library lists stories newest first. Stories from the r/WritingPrompts dataset use the original prompt’s UTC posting date. Each `promptSource` stores the selection’s dataset ID, the Reddit post ID, and the submission’s `postedAt` timestamp. The reader links to the original post. [WritingPrompts selections](https://github.com/BoundlessStudio/story-computing-machine/blob/9cd6c3e2fe22d5a59184bd58b4550b11a01e87e1/stories/suggestions.tsv) · [Archived submissions](https://huggingface.co/datasets/sileod/reddit-WritingPrompts/tree/80d58369614c23d08154c0ede086f3ef068e1158/submissions)
 
-Other stories use the manuscript’s writing date. Store that day in `created` and the original draft timestamp in `createdAt` when it is known. A date alone is valid in `createdAt`. For manuscripts written together, `writingOrder` records the relative order recovered from the Writer’s completed batches. Later groups have larger numbers, and titles within a group appear alphabetically.
+Prompts from the story repository use the original capture date when the prompt names one. Otherwise, the library uses the earliest preserved prompt commit or an earlier timestamp on the draft written from that prompt. The catalog records the date as `promptSource.recordedAt` in Toronto time and keeps the source commit, file path, and type of evidence. Date-only ties appear alphabetically. A story without a prompt record uses its manuscript date in `created` and `createdAt`.
 
 ## Story covers
 
