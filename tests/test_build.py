@@ -67,6 +67,25 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn("Written 2026-06-23", reader)
         self.assertIn("Prompt recorded 2026-07-22", reader)
 
+    def test_remade_stories_keep_their_original_writing_prompts(self) -> None:
+        catalog = {story["slug"]: story for story in site.read_json("catalog.json")["stories"]}
+        originals = {
+            "the-sky-remembers-us": (
+                "Long ago, the Earth was part of the greater magical universe, but were cut off due to a cosmic war, "
+                "leaving them magicless. Recently, the magical universe has started to take action in restoring "
+                "the Earth back to its former glory, much to the dismay of the government."
+            ),
+            "the-witchknights-measure": (
+                "witchknights are not only master mages, but are also the most capable warriors. "
+                "When one chose you to become their apprentice you were confused; You trained to be a healer. "
+                "Apparently that's why they did."
+            ),
+        }
+        for slug, prompt in originals.items():
+            with self.subTest(slug=slug):
+                self.assertEqual(catalog[slug]["prompt"], prompt)
+                self.assertEqual(catalog[slug]["promptSource"]["recordedAt"], "2026-08-03")
+
     def test_empty_build_removes_retired_pages_and_assets(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
