@@ -156,13 +156,12 @@ def library_date(story: dict) -> tuple[str, str, str]:
 def story_card(story: dict, cover: str, base: str) -> str:
     search = (story["title"] + " " + story["prompt"]).casefold()
     url = base + "stories/" + quote(story["slug"]) + "/"
-    hidden = " hidden" if story["rating"] == "Explicit" else ""
     image = cover_image(cover, story["title"], lazy=True)
     cover_link = f'<a class="story-cover" href="{url}">{image}</a>' if image else ""
     date_label, day, _ = library_date(story)
-    return f"""<article class="story-card" data-story-card data-search="{esc(search)}" data-rating="{esc(story['rating'])}"{hidden}>
+    return f"""<article class="story-card" data-story-card data-search="{esc(search)}">
 {cover_link}
-<div class="card-copy"><p class="eyebrow">{date_label} {esc(day)} · {esc(story['rating'])}</p><h2><a href="{url}">{esc(story['title'])}</a></h2><p class="story-prompt">{esc(story['prompt'])}</p><button class="prompt-toggle" type="button" aria-haspopup="dialog" aria-controls="prompt-dialog" aria-label="Read full prompt for {esc(story['title'])}" hidden>Read full prompt</button></div></article>"""
+<div class="card-copy"><p class="eyebrow">{date_label} {esc(day)}</p><h2><a href="{url}">{esc(story['title'])}</a></h2><p class="story-prompt">{esc(story['prompt'])}</p><button class="prompt-toggle" type="button" aria-haspopup="dialog" aria-controls="prompt-dialog" aria-label="Read full prompt for {esc(story['title'])}" hidden>Read full prompt</button></div></article>"""
 
 
 def stories_in_library_order(stories: list[dict]) -> list[dict]:
@@ -189,18 +188,10 @@ def build_index(stories: list[dict], covers: dict[str, str], base: str, site_url
         return shell("Library", "No stories are published.", body, "Library", base, site_url, "library/",
                      story_count=0, cover_count=cover_count)
     cards = "".join(story_card(story, covers[story["slug"]], base) for story in stories_in_library_order(stories))
-    ratings = ("General", "Teen", "Mature", "Explicit")
-    if any(story["rating"] == "Unrated" for story in stories):
-        ratings += ("Unrated",)
-    rating_buttons = "".join(
-        f'<button class="rating-toggle" type="button" data-rating-filter="{rating}" aria-pressed="{str(rating != "Explicit").lower()}">{rating}</button>'
-        for rating in ratings
-    )
-    visible = sum(story["rating"] != "Explicit" for story in stories)
+    count = len(stories)
     body = f"""<section class="page-intro wrap"><p class="eyebrow">Shared-universe fiction</p><h1>Story library</h1><p>Browse the collection, find a story, and stay a while.</p></section>
-<section class="wrap listing" aria-label="Stories"><div class="controls"><label class="search-field">Search stories<input id="story-search" type="search" placeholder="Title or writing prompt" autocomplete="off"></label></div><fieldset class="rating-filters" id="rating-filter" aria-describedby="rating-filter-help"><legend>Audience ratings</legend><div class="rating-toggles">{rating_buttons}</div><p class="filter-hint" id="rating-filter-help">Choose any combination of ratings.</p></fieldset><p class="results" id="story-results" role="status" aria-live="polite">{visible} stories</p><div class="story-grid" id="story-grid">{cards}</div><p class="empty" id="story-empty" hidden>No stories match those filters.</p></section>
-<dialog class="prompt-dialog" id="prompt-dialog" aria-labelledby="prompt-dialog-title" aria-describedby="prompt-dialog-meta"><form method="dialog"><button class="dialog-close" aria-label="Close writing prompt" autofocus>×</button></form><header class="prompt-dialog-heading"><p class="eyebrow">[WP] · Writing prompt</p><h2 id="prompt-dialog-title"></h2><p id="prompt-dialog-meta"></p></header><p class="prompt-dialog-text" id="prompt-dialog-text" tabindex="0"></p><footer class="prompt-dialog-actions"><a id="prompt-dialog-reader">Read the story →</a></footer></dialog>
-<dialog class="rating-warning" id="explicit-warning" aria-labelledby="explicit-warning-title" aria-describedby="explicit-warning-description"><form method="dialog"><h2 id="explicit-warning-title">Explicit material</h2><p id="explicit-warning-description">Stories rated Explicit contain adult material. Do you want to include them in your library results?</p><div class="rating-warning-actions"><button type="submit" value="cancel" autofocus>Keep Explicit hidden</button><button class="confirm-explicit" type="submit" value="confirm">Show Explicit stories</button></div></form></dialog>"""
+<section class="wrap listing" aria-label="Stories"><div class="controls"><label class="search-field">Search stories<input id="story-search" type="search" placeholder="Title or writing prompt" autocomplete="off"></label></div><p class="results" id="story-results" role="status" aria-live="polite">{count} {"story" if count == 1 else "stories"}</p><div class="story-grid" id="story-grid">{cards}</div><p class="empty" id="story-empty" hidden>No stories match your search.</p></section>
+<dialog class="prompt-dialog" id="prompt-dialog" aria-labelledby="prompt-dialog-title" aria-describedby="prompt-dialog-meta"><form method="dialog"><button class="dialog-close" aria-label="Close writing prompt" autofocus>×</button></form><header class="prompt-dialog-heading"><p class="eyebrow">[WP] · Writing prompt</p><h2 id="prompt-dialog-title"></h2><p id="prompt-dialog-meta"></p></header><p class="prompt-dialog-text" id="prompt-dialog-text" tabindex="0"></p><footer class="prompt-dialog-actions"><a id="prompt-dialog-reader">Read the story →</a></footer></dialog>"""
     return shell("Library", "Explore original fiction across a shared universe of magic, mystery, and imagined worlds.", body,
                  "Library", base, site_url, "library/", story_count=len(stories), cover_count=cover_count)
 
@@ -377,7 +368,7 @@ body:not(.is-library-loading) .ll-loading{opacity:0;visibility:hidden;pointer-ev
 </div>
 <div class="ll-desk-content" id="ll-desk-content">
 <div class="ll-references" id="ll-references" aria-label="Reference images for the selected story"></div>
-<aside class="ll-prompt" id="ll-prompt" aria-labelledby="ll-prompt-heading"><div class="ll-prompt-copy"><p id="ll-prompt-text">{esc(first['prompt'])}</p></div><div class="ll-story" id="ll-story"><p class="ll-story-meta" id="ll-story-meta">{esc(first['rating'])} · Original fiction</p><h3 id="ll-story-title">{esc(first['title'])}</h3></div></aside>
+<aside class="ll-prompt" id="ll-prompt" aria-labelledby="ll-prompt-heading"><div class="ll-prompt-copy"><p id="ll-prompt-text">{esc(first['prompt'])}</p></div><div class="ll-story" id="ll-story"><p class="ll-story-meta">Original fiction</p><h3 id="ll-story-title">{esc(first['title'])}</h3></div></aside>
 <h2 class="ll-prompt-label" id="ll-prompt-heading">[WP]</h2>
 <a class="ll-book-link" id="ll-read" href="{first['url']}" aria-label="Read {esc(first['title'])}"><span class="ll-announcement">Read this story</span></a>
 <p class="ll-scroll-hint" id="ll-scroll-hint"><span class="ll-mouse" aria-hidden="true"></span><span>Scroll to Discover</span></p>
@@ -425,7 +416,7 @@ def build_story(story: dict, stories: list[dict], covers: dict[str, str],
         source_note = f'<p><a href="{post_url}">Original prompt posted {esc(posted_at[:10])}</a></p>'
     elif recorded_at := source.get("recordedAt"):
         source_note = f'<p class="eyebrow">Prompt recorded {esc(recorded_at[:10])}</p>'
-    body = f"""<div class="reader wrap"><p><a class="back-link" href="{base}library/">← Library</a></p><header class="reader-header"><div><p class="eyebrow">Written {esc(story['created'])} · {esc(story['rating'])}</p><h1>{esc(story['title'])}</h1></div>{cover_image(covers[slug], story["title"])}</header><div class="reader-content"><aside class="prompt"><h2>Writing prompt</h2>{prompt_markup(story['prompt'])}{source_note}</aside><article class="prose">{prose_markup(story['body'], story['title'])}</article></div><nav class="reader-neighbors" aria-label="More stories">{''.join(neighbors)}</nav></div>"""
+    body = f"""<div class="reader wrap"><p><a class="back-link" href="{base}library/">← Library</a></p><header class="reader-header"><div><p class="eyebrow">Written {esc(story['created'])}</p><h1>{esc(story['title'])}</h1></div>{cover_image(covers[slug], story["title"])}</header><div class="reader-content"><aside class="prompt"><h2>Writing prompt</h2>{prompt_markup(story['prompt'])}{source_note}</aside><article class="prose">{prose_markup(story['body'], story['title'])}</article></div><nav class="reader-neighbors" aria-label="More stories">{''.join(neighbors)}</nav></div>"""
     return shell(story["title"], " ".join(story["prompt"].split())[:200], body,
                  "Library", base, site_url, f"stories/{slug}/", covers[slug],
                  story_count=len(stories), cover_count=cover_count)
