@@ -41,16 +41,6 @@
 
   const storySearch = document.getElementById('story-search');
   if (storySearch) {
-    const ratingButtons = [...document.querySelectorAll('[data-rating-filter]')];
-    const ratingNames = ratingButtons.map(button => button.dataset.ratingFilter);
-    const defaultRatings = ratingNames.filter(rating => rating !== 'Explicit');
-    const explicitWarning = document.getElementById('explicit-warning');
-    const explicitKey = 'story-library-explicit-acknowledged';
-    let explicitAcknowledged = false;
-    function hasExplicitAcknowledgement() {
-      try { explicitAcknowledged ||= localStorage.getItem(explicitKey) === 'true'; } catch { /* Keep the in-page acknowledgement. */ }
-      return explicitAcknowledged;
-    }
     const cards = [...document.querySelectorAll('[data-story-card]')];
     const results = document.getElementById('story-results');
     const empty = document.getElementById('story-empty');
@@ -80,63 +70,23 @@
     }
     const params = new URLSearchParams(location.search);
     storySearch.value = params.get('q') || '';
-    const requestedRatings = params.getAll('rating').flatMap(value => value.split(','));
-    const validRatings = ratingNames.filter(rating => requestedRatings.includes(rating));
-    const selectedRatings = new Set(requestedRatings.includes('all') ? ratingNames
-      : validRatings.length ? validRatings : requestedRatings.includes('none') ? [] : defaultRatings);
-    const warnOnLoad = selectedRatings.has('Explicit') && !hasExplicitAcknowledgement();
-    if (warnOnLoad) selectedRatings.delete('Explicit');
-
-    function warnAboutExplicit() {
-      explicitWarning.returnValue = '';
-      explicitWarning.showModal();
-    }
-    function filterStories(updateUrl = true) {
+    function filterStories() {
       const query = storySearch.value.trim().toLocaleLowerCase();
       let visible = 0;
       cards.forEach(card => {
-        const show = (!query || card.dataset.search.includes(query)) &&
-          selectedRatings.has(card.dataset.rating);
+        const show = card.dataset.search.includes(query);
         card.hidden = !show;
         if (show) visible += 1;
       });
       results.textContent = `${visible} ${visible === 1 ? 'story' : 'stories'}`;
       empty.hidden = visible !== 0;
-      ratingButtons.forEach(button => button.setAttribute('aria-pressed', String(selectedRatings.has(button.dataset.ratingFilter))));
-      if (updateUrl) {
-        const next = new URLSearchParams();
-        if (storySearch.value.trim()) next.set('q', storySearch.value.trim());
-        const activeRatings = ratingNames.filter(rating => selectedRatings.has(rating));
-        if (activeRatings.length !== defaultRatings.length || defaultRatings.some(rating => !selectedRatings.has(rating))) {
-          next.set('rating', activeRatings.join(',') || 'none');
-        }
-        history.replaceState(null, '', location.pathname + (next.size ? `?${next}` : ''));
-      }
     }
-    storySearch.addEventListener('input', () => filterStories());
-    ratingButtons.forEach(button => button.addEventListener('click', () => {
-      const rating = button.dataset.ratingFilter;
-      if (selectedRatings.has(rating)) selectedRatings.delete(rating);
-      else if (rating === 'Explicit' && !hasExplicitAcknowledgement()) {
-        warnAboutExplicit();
-        return;
-      } else selectedRatings.add(rating);
+    storySearch.addEventListener('input', () => {
       filterStories();
-    }));
-    explicitWarning.addEventListener('close', () => {
-      if (explicitWarning.returnValue !== 'confirm') return;
-      explicitAcknowledged = true;
-      try { localStorage.setItem(explicitKey, 'true'); } catch { /* Acknowledge for this page when storage is unavailable. */ }
-      selectedRatings.add('Explicit');
-      filterStories();
+      const query = storySearch.value.trim();
+      const search = query ? '?' + new URLSearchParams({ q: query }) : '';
+      history.replaceState(null, '', location.pathname + search);
     });
-    explicitWarning.addEventListener('click', event => {
-      if (event.target !== explicitWarning) return;
-      const bounds = explicitWarning.getBoundingClientRect();
-      if (event.clientX < bounds.left || event.clientX > bounds.right ||
-          event.clientY < bounds.top || event.clientY > bounds.bottom) explicitWarning.close('cancel');
-    });
-    filterStories(params.has('rating'));
-    if (warnOnLoad) warnAboutExplicit();
+    filterStories();
   }
 })();

@@ -157,10 +157,13 @@ class SiteBuildTests(unittest.TestCase):
                 for control in ("ll-prompt", "ll-references", "ll-scroll-hint", "ll-read"):
                     self.assertIn(f'id="{control}"', home)
                 self.assertNotIn("ll-art-link", home)
+                self.assertIn('<p class="ll-story-meta">Original fiction</p>', home)
                 self.assertIn('class="living-library-body is-library-loading"', home)
                 library = (output / "library/index.html").read_text(encoding="utf-8")
-                self.assertIn('id="rating-filter"', library)
-                self.assertIn('id="explicit-warning"', library)
+                self.assertNotIn('id="rating-filter"', library)
+                self.assertNotIn('id="explicit-warning"', library)
+                self.assertIn('id="story-search"', library)
+                self.assertIn('aria-live="polite">1 story</p>', library)
                 self.assertIn('data-theme-toggle', library)
                 scene = scene_from(home)
                 self.assertEqual(scene["stories"][0]["references"][0]["slug"], "example")
@@ -176,6 +179,9 @@ class SiteBuildTests(unittest.TestCase):
                 for page in (home, library, reader):
                     self.assertIn("1 story · 1 cover", page)
                     self.assertNotIn('href="/test/art/', page)
+                for page in (library, reader):
+                    self.assertIn('<p class="eyebrow">Written 2026-01-01</p>', page)
+                    self.assertNotIn(story["rating"], page)
                 self.assertTrue((output / "stories/example.html").is_file())
                 self.assertFalse((output / "art.json").exists())
                 self.assertEqual(json.loads((output / "guide-catalog.json").read_text())[0]["body"], story["body"])

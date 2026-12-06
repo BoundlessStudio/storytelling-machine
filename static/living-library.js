@@ -97,7 +97,6 @@ function showStory(nextIndex, announce = true) {
   shownIndex = nextIndex;
   const story = stories[nextIndex];
   $('ll-story-title').textContent = story.title;
-  $('ll-story-meta').textContent = `${story.rating} · Original fiction`;
   $('ll-prompt-text').textContent = story.prompt;
   fitPromptText();
   $('ll-read').href = $('ll-book-fallback').href = story.url;
@@ -131,7 +130,7 @@ function showStory(nextIndex, announce = true) {
     container.append(button);
   });
   sceneController?.positionDeskContent();
-  if (announce) $('ll-announcement').textContent = `${nextIndex + 1} of ${total}. ${story.title}. ${story.rating}. ${story.prompt}`;
+  if (announce) $('ll-announcement').textContent = `${nextIndex + 1} of ${total}. ${story.title}. ${story.prompt}`;
 }
 
 function fitPromptText() {
