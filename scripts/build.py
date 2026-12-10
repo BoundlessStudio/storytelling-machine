@@ -473,7 +473,7 @@ def render_site(output: Path, base: str, site_url: str, *, offline: bool = False
     (output / "stories").mkdir()
     for filename in ("styles.css", "app.js", "living-library.js", "living-library.css", "library-performance.js",
                      "library-places.js", "favicon.svg", "favicon-32.png",
-                     "apple-touch-icon.png"):
+                     "apple-touch-icon.png", "_redirects"):
         shutil.copy2(STATIC / filename, output / filename)
     # Version the scene's imports so cached deployments use the matching modules.
     scene_source = (STATIC / "living-library.js").read_text(encoding="utf-8")
